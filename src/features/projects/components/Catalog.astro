@@ -28,9 +28,8 @@ const verifiedDateFormatter = new Intl.DateTimeFormat(resolvedLocale === 'es' ? 
   dateStyle: 'medium',
   timeZone: 'UTC',
 });
-const ownWebsiteCount = ledgerProjects.filter((p) => p.canonicalStatus === 'own-website').length;
-const archivedCount = ledgerProjects.filter((p) => p.canonicalStatus === 'archived' || p.isArchived).length;
-const absorbedCount = ledgerProjects.filter((p) => p.canonicalStatus === 'absorbed').length;
+const ownWebsiteCount = ledgerProjects.filter((p) => !p.repoOnly).length;
+const repoOnlyCount = ledgerProjects.filter((p) => p.repoOnly).length;
 
 function formatVerifiedDate(value: string): string {
   const date = new Date(value);
@@ -40,36 +39,34 @@ function formatVerifiedDate(value: string): string {
 const copy =
   resolvedLocale === 'es'
     ? {
-        eyebrow: 'Trabajo · registro auditado',
-        readoutAria: 'Resumen del registro de proyectos',
+        eyebrow: 'Trabajo · catálogo activo',
+        readoutAria: 'Resumen del catálogo de proyectos',
         readoutKey: 'Clave de lectura',
-        recordsLabel: 'Registros',
-        ownLabel: 'Activos / sitio propio',
-        archivedLabel: 'Archivados',
-        absorbedLabel: 'Absorbidos',
+        recordsLabel: 'Proyectos activos',
+        ownLabel: 'Con sitio propio',
+        repoLabel: 'Repositorios',
         groupLabel: 'Grupo',
         allGroups: 'Todos los grupos',
         noscript: 'El filtrado mejora la búsqueda; todos los grupos son visibles sin JavaScript.',
         colProject: 'Proyecto',
-        colStatus: 'Estado',
+        colStatus: 'Destino',
         colLinks: 'Enlaces',
         caseStudyBadge: 'caso de estudio',
         countSingular: 'proyecto mostrado.',
         countPlural: 'proyectos mostrados.',
       }
     : {
-        eyebrow: 'Work · audited ledger',
-        readoutAria: 'Project ledger readout',
+        eyebrow: 'Work · active catalog',
+        readoutAria: 'Project catalog readout',
         readoutKey: 'Reading key',
-        recordsLabel: 'Records',
-        ownLabel: 'Active / own site',
-        archivedLabel: 'Archived',
-        absorbedLabel: 'Absorbed',
+        recordsLabel: 'Active projects',
+        ownLabel: 'Own website',
+        repoLabel: 'Repositories',
         groupLabel: 'Group',
         allGroups: 'All groups',
         noscript: 'Filtering enhances this page; group headings remain available without JS.',
         colProject: 'Project',
-        colStatus: 'Status',
+        colStatus: 'Destination',
         colLinks: 'Links',
         caseStudyBadge: 'case study',
         countSingular: 'project shown.',
@@ -79,8 +76,7 @@ const copy =
 const statusOptions = [
   { id: '', label: dict.statuses.filterAll },
   { id: 'own-website', label: dict.statuses.ownWebsite },
-  { id: 'archived', label: dict.statuses.archived },
-  { id: 'absorbed', label: dict.statuses.absorbed },
+  { id: 'repository', label: dict.statuses.repository },
 ];
 ---
 
@@ -108,12 +104,8 @@ const statusOptions = [
           <dd>{ownWebsiteCount}</dd>
         </div>
         <div>
-          <dt>{copy.absorbedLabel}</dt>
-          <dd>{absorbedCount}</dd>
-        </div>
-        <div>
-          <dt>{copy.archivedLabel}</dt>
-          <dd>{archivedCount}</dd>
+          <dt>{copy.repoLabel}</dt>
+          <dd>{repoOnlyCount}</dd>
         </div>
       </dl>
     </aside>
@@ -179,8 +171,7 @@ const statusOptions = [
               class="projects-ledger__row"
               aria-labelledby={`project-${p.slug}-title`}
               data-status={p.status}
-              data-canonical-status={p.canonicalStatus}
-              data-is-archived={p.isArchived ? 'true' : 'false'}
+              data-canonical-status={p.repoOnly ? 'repository' : p.canonicalStatus}
               data-visibility={p.visibility}
               data-testid="project-row"
               data-projects-row
@@ -295,10 +286,9 @@ const statusOptions = [
         const section = row.closest('[data-projects-group-section]');
         const groupId = section?.getAttribute('data-group') ?? '';
         const canonicalStatus = row.getAttribute('data-canonical-status') ?? '';
-        const isArchived = row.getAttribute('data-is-archived') === 'true';
         const matchQ = !q || hay.includes(q);
         const matchG = !g || groupId === g;
-        const matchS = !s || canonicalStatus === s || (s === 'archived' && isArchived);
+        const matchS = !s || canonicalStatus === s;
         const show = matchQ && matchG && matchS;
         row.toggleAttribute('hidden', !show);
         if (show) visible += 1;

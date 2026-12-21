@@ -26,28 +26,17 @@ const contactLinks = (
 ).contactLinks;
 
 describe('homepage canonical data', () => {
-  it('projects all ten canonical worlds into a numbered atlas in EN and ES', () => {
+  it('projects all eight active canonical worlds into a numbered atlas in EN and ES', () => {
     expect(atlasWorlds).toBeTypeOf('object');
     if (!atlasWorlds) return;
 
-    expect(atlasWorlds).toHaveLength(10);
+    expect(atlasWorlds).toHaveLength(8);
     expect(atlasWorlds.map((world) => world.id)).toEqual(projectWorlds.map((world) => world.id));
-    expect(atlasWorlds.map((world) => world.number)).toEqual([
-      '01',
-      '02',
-      '03',
-      '04',
-      '05',
-      '06',
-      '07',
-      '08',
-      '09',
-      '10',
-    ]);
-    expect(new Set(atlasWorlds.map((world) => world.path)).size).toBe(10);
+    expect(atlasWorlds.map((world) => world.number)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
+    expect(new Set(atlasWorlds.map((world) => world.path)).size).toBe(8);
 
     const esWorlds = homeData.getAtlasWorlds('es');
-    expect(esWorlds).toHaveLength(10);
+    expect(esWorlds).toHaveLength(8);
     expect(esWorlds.every((world) => world.path.startsWith('/es/'))).toBe(true);
   });
 

@@ -50,41 +50,25 @@ const evidenceTranslationsEs: Record<string, { evidence: string; summary?: strin
     evidence: 'Autoría del repositorio — observables ReactiveX para V',
   },
   'dotfiles-owned': {
-    evidence: 'Autoría del repositorio — overlay personal HorneroConfig con chezmoi (absorbió agentic-workstation)',
+    evidence: 'Autoría del repositorio — overlay personal HorneroConfig con chezmoi sobre HorneroOS',
   },
   'agent-toolkit-owned': {
     evidence: 'Catálogo portable de habilidades, agentes, bucles y MCP (v1.51.1, agent-toolkit.io)',
   },
-  'agentic-workstation-owned': {
-    evidence:
-      'Archivado y absorbido (2026-12-03) — aprovisionamiento integrado en dotfiles y capacidades en agent-toolkit',
-    summary: 'Archivado y absorbido por HorneroConfig (dotfiles) y Agent Toolkit',
-  },
-  'agentic-harness-owned': {
-    evidence: 'Absorbido / evolucionado (2026-12-17) — starter mínimo .veasel/ por repositorio para Veasel Code',
-    summary: 'Evolucionó a starter mínimo .veasel/ por repositorio para Veasel Code',
-  },
   'recoil-devtools-owned': {
-    evidence: 'Autoría del repositorio — DevTools mantenidas para aplicaciones Recoil',
+    evidence: 'Autoría del repositorio — DevTools mantenidas activamente para aplicaciones Recoil',
   },
   'setup-v-maintained': {
     evidence: 'Rol de mantenedor · GitHub Action @v1.7',
     summary: 'Mantenedor de la GitHub Action — setup-v @v1.7',
   },
   'vtl-maintained': {
-    evidence: 'Mantenedor de V Tensor Library (transferida desde vlang/vtl)',
+    evidence: 'Mantenedor de V Tensor Library (vlang-science/vtl)',
     summary: 'Mantenedor de V Tensor Library (vlang-science/vtl)',
   },
   'vsl-maintained': {
-    evidence: 'Mantenedor de V Scientific Library (transferida desde vlang/vsl)',
+    evidence: 'Mantenedor de V Scientific Library (vlang-science/vsl)',
     summary: 'Mantenedor de V Scientific Library (vlang-science/vsl)',
-  },
-  'gura-maintained': {
-    evidence: 'Coautor y mantenedor — formato de configuración Gura y parsers multilenguaje',
-    summary: 'Coautor y mantenedor de Gura (gura.netlify.app)',
-  },
-  'cmathl-archived': {
-    evidence: 'Biblioteca matemática portable en C puro (C89/C90) archivada que precedió a VSL',
   },
   'v-external-prs': {
     evidence: '34 pull requests propios integrados (2019–2026), verificados vía búsqueda en GitHub',
@@ -103,9 +87,6 @@ const evidenceTranslationsEs: Record<string, { evidence: string; summary?: strin
   },
   'hornero-os-org': {
     evidence: 'Creador de organización — 12 repositorios públicos publicando HorneroOS v0.3.0',
-  },
-  'readme2demo-external': {
-    evidence: '10 pull requests propios integrados en el proyecto upstream (el fork personal es solo copia de trabajo)',
   },
 };
 

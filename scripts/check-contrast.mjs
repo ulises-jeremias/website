@@ -21,14 +21,17 @@ const PORT = Number(process.argv[2] ?? 4598);
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const ROUTES = [
   '/',
+  '/about/',
+  '/agentic/',
   '/agent-toolkit/',
-  '/agentic-workstation/',
   '/blog/',
   '/community/',
   '/create-awesome/',
   '/dotfiles/',
+  '/hornero-os/',
   '/open-source/',
   '/projects/',
+  '/sponsor/',
   '/v/',
   '/404.html',
 ];

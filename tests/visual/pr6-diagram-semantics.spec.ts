@@ -253,7 +253,7 @@ test.describe('static diagram and inspector semantics', () => {
     expect(await nestedInteractiveViolations(page)).toEqual([]);
   });
 
-  for (const route of ['/dotfiles', '/agentic-workstation', '/create-awesome', '/community', '/v']) {
+  for (const route of ['/dotfiles', '/create-awesome', '/community', '/v']) {
     test(`${route} keeps full inspectors out of live regions`, async ({ page }) => {
       await page.goto(route);
       await expect(page.locator('.vf-inspector[aria-live]')).toHaveCount(0);

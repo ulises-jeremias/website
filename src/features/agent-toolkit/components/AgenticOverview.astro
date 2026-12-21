@@ -29,20 +29,15 @@ const copy =
         flagshipsTitle: 'Ecosistema central',
         veaselEyebrow: 'veasel-labs/veasel · v0.93.1-next.0',
         veaselSummary:
-          'Runtime local-first con estado en SQLite, superficie desktop (Focus Session & Ops Board) y TUI Obsidian. Absorbió el antiguo runtime monolítico de agentic-harness.',
+          'Runtime local-first con estado en SQLite, superficie desktop (Focus Session & Ops Board) y TUI Obsidian para orquestar agentes de código.',
         veaselRole: 'Creador y arquitecto · veasel-labs',
         veaselCaption: 'Capturas reales de Veasel Code (veasel.dev · MIT): Focus Session, Ops Board y TUI Obsidian.',
         toolkitEyebrow: 'ulises-jeremias/agent-toolkit · v1.51.1',
         toolkitSummary:
           'Catálogo portable de 105 skills, 18 agentes, 10 bucles y 7 plantillas MCP que compila una sola fuente hacia 9 asistentes de código, desacoplado del IDE.',
         toolkitRole: 'Creador y mantenedor · ulises-jeremias/agent-toolkit',
-        lineageEyebrow: 'Linaje y componentes evolucionados',
-        lineageTitle: 'Cómo evolucionó el stack anterior',
-        harnessRole: 'Starter mínimo .veasel/ por repositorio (reemplaza al antiguo monolito global de workspace).',
-        wsRole:
-          'Repositorio archivado (2026-12-03). El aprovisionamiento volvió a dotfiles (HorneroConfig) y las capacidades pasaron a Agent Toolkit.',
-        demoRole:
-          'Repositorio demo complementario archivado (2026-12-03) preservado en solo lectura como referencia histórica de AGENTS.md.',
+        stackEyebrow: 'Arquitectura del stack activo',
+        stackTitle: 'Cómo se combinan las capas',
         precedenceTitle: 'Orden de precedencia actual',
         adoptionKicker: 'Elegí tu punto de entrada',
         adoptionTitle: 'Empezá por la necesidad concreta',
@@ -56,20 +51,15 @@ const copy =
         flagshipsTitle: 'Core agentic ecosystem',
         veaselEyebrow: 'veasel-labs/veasel · v0.93.1-next.0',
         veaselSummary:
-          'Local-first SQLite runtime, desktop Focus Session & Ops Board, and Obsidian TUI. Absorbed the retired global workspace monolith from agentic-harness.',
+          'Local-first SQLite runtime, desktop Focus Session & Ops Board, and Obsidian TUI for local-first AI agent orchestration.',
         veaselRole: 'Creator & lead architect · veasel-labs',
         veaselCaption: 'Real Veasel Code captures (veasel.dev · MIT): Focus Session, Ops Board, and TUI Obsidian.',
         toolkitEyebrow: 'ulises-jeremias/agent-toolkit · v1.51.1',
         toolkitSummary:
           'Portable catalog of 105 skills, 18 agents, 10 loops, and 7 MCP templates compiled once into 9 coding assistants — decoupled from any single IDE.',
         toolkitRole: 'Creator & maintainer · ulises-jeremias/agent-toolkit',
-        lineageEyebrow: 'Lineage & evolved components',
-        lineageTitle: 'How the earlier stack evolved',
-        harnessRole: 'Minimal per-repo .veasel/ starter template (replaced the retired global workspace monolith).',
-        wsRole:
-          'Archived repository (2026-12-03). Host provisioning merged back into dotfiles (HorneroConfig) and capabilities live in Agent Toolkit.',
-        demoRole:
-          'Companion demo repository archived (2026-12-03), preserved read-only as a historical AGENTS.md routing reference.',
+        stackEyebrow: 'Active stack architecture',
+        stackTitle: 'How the active layers work together',
         precedenceTitle: 'Current precedence chain',
         adoptionKicker: 'Choose your entry point',
         adoptionTitle: 'Start with the need you have',
@@ -159,64 +149,9 @@ const copy =
       </div>
     </section>
 
-    <section class="agentic-page__lineage" aria-labelledby="agentic-lineage-title">
-      <p class="agentic-page__section-kicker">{copy.lineageEyebrow}</p>
-      <h2 id="agentic-lineage-title">{copy.lineageTitle}</h2>
-
-      <div class="agentic-page__lineage-grid">
-        <article class="agentic-page__lineage-card">
-          <div class="agentic-page__lineage-head">
-            <h3>
-              <a href={localizePath('/agentic-harness', locale)}>Agentic Harness</a>
-            </h3>
-            <ProjectStatusBadge
-              status="absorbed"
-              successor={{ label: 'Veasel Code (.veasel/)', url: 'https://www.veasel.dev' }}
-              locale={locale}
-              compact={true}
-            />
-          </div>
-          <p>{copy.harnessRole}</p>
-        </article>
-
-        <article class="agentic-page__lineage-card">
-          <div class="agentic-page__lineage-head">
-            <h3>
-              <a href={localizePath('/agentic-workstation', locale)}>Agentic Workstation</a>
-            </h3>
-            <ProjectStatusBadge
-              status="absorbed"
-              isArchived={true}
-              successor={{ label: 'HorneroConfig & Agent Toolkit', url: 'https://www.agent-toolkit.io' }}
-              locale={locale}
-              compact={true}
-            />
-          </div>
-          <p>{copy.wsRole}</p>
-        </article>
-
-        <article class="agentic-page__lineage-card">
-          <div class="agentic-page__lineage-head">
-            <h3>
-              <a
-                href="https://github.com/ulises-jeremias/agentic-workstation-demo"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                agentic-workstation-demo ↗
-              </a>
-            </h3>
-            <ProjectStatusBadge
-              status="absorbed"
-              isArchived={true}
-              successor={{ label: 'Agent Toolkit', url: 'https://www.agent-toolkit.io' }}
-              locale={locale}
-              compact={true}
-            />
-          </div>
-          <p>{copy.demoRole}</p>
-        </article>
-      </div>
+    <section class="agentic-page__lineage" aria-labelledby="agentic-stack-title">
+      <p class="agentic-page__section-kicker">{copy.stackEyebrow}</p>
+      <h2 id="agentic-stack-title">{copy.stackTitle}</h2>
 
       <div class="agentic-page__stack-summary">
         {stackNodes.map((node) => (
@@ -271,8 +206,16 @@ const copy =
               <p class="agentic-page__adoption-need">{path.need}</p>
               <p class="agentic-page__adoption-detail">{path.detail}</p>
             </div>
-            <a href={localizePath(path.projectId === 'dotfiles' ? '/dotfiles' : `/${path.projectId}`, locale)}>
-              {copy.startWith} →
+            <a
+              href={
+                path.projectId === 'veasel'
+                  ? 'https://www.veasel.dev'
+                  : localizePath(path.projectId === 'dotfiles' ? '/dotfiles' : `/${path.projectId}`, locale)
+              }
+              target={path.projectId === 'veasel' ? '_blank' : undefined}
+              rel={path.projectId === 'veasel' ? 'noopener noreferrer' : undefined}
+            >
+              {copy.startWith} {path.projectId === 'veasel' ? '↗' : '→'}
             </a>
           </li>
         ))}

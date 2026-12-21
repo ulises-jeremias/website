@@ -13,7 +13,8 @@ describe('HorneroOS facts & bilingual portfolio case study (2026-12-21 audit)', 
     expect(horneroFacts.latestRelease).toBe('v0.3.0');
     expect(horneroFacts.latestReleaseDate).toBe('2026-12-09');
     expect(horneroFacts.repositoryCount).toBe(12);
-    expect(horneroFacts.predecessorRepoUrl).toBe('https://github.com/Royal-Linux/hornero');
+    expect(page).not.toContain('Royal-Linux');
+    expect(page).not.toContain('agentic-workstation');
   });
 
   it('provides full EN and ES portfolio narratives, editions, and verified captures', () => {

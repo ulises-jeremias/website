@@ -91,7 +91,7 @@ export const capabilityNodes: CapabilityNode[] = [
     id: 'packs',
     title: 'Packs',
     count: countString('packs'),
-    summary: 'Client/project context bundles loaded into the harness overlay.',
+    summary: 'Client/project context bundles loaded into the runtime overlay.',
     detail: inventory.packs.join(' · '),
     href: `${GH}/tree/main/packs`,
     color: '#1cefff',
@@ -136,7 +136,7 @@ export function getLocalizedCapabilityNodes(locale: Locale = 'en'): CapabilityNo
     },
     packs: {
       title: 'Packs',
-      summary: 'Paquetes de contexto por cliente/proyecto cargados en el overlay del harness.',
+      summary: 'Paquetes de contexto por cliente/proyecto cargados en el overlay de ejecución.',
     },
     plugins: {
       title: 'Plugins',
@@ -194,17 +194,17 @@ export const toolkitOverview: ToolkitOverviewSection[] = [
   },
   {
     id: 'layers',
-    title: 'Workstation · toolkit · overlay',
+    title: 'Veasel Code · Agent Toolkit · HorneroOS',
     paragraphs: [
-      'Workstation provisions the machine. Toolkit distributes capabilities and owns queue and swarm orchestration.',
-      'Harness provides persistent workspace context; HorneroConfig is an optional desktop path, not a hard dependency.',
+      'Agent Toolkit distributes portable capabilities across assistants, while Veasel Code owns local-first SQLite execution and ops boards.',
+      'HorneroOS and HorneroConfig provide the Wayland desktop foundation independently — zero hard coupling between layers.',
     ],
   },
   {
     id: 'delivery',
     title: 'Delivery, not demo',
     paragraphs: [
-      'Capabilities ship for agentic harnesses: budgets, handoffs, inventories, and doctor checks.',
+      'Capabilities ship for agentic runtimes: budgets, handoffs, inventories, and doctor checks.',
       'Install is one command; verification is inventory + doctor — not marketing counters.',
     ],
   },
@@ -497,7 +497,8 @@ export const budgetItems: BudgetItem[] = [
 export const communityCrossLink: CommunityCrossLink = {
   href: '/community',
   title: 'Community — Digital Nest workshop',
-  summary: 'One station in the Digital Nest workshop — Discord + GitHub across DX, harness, Create Awesome, and V.',
+  summary:
+    'One station in the Digital Nest workshop — Discord + GitHub across Veasel, Agent Toolkit, HorneroOS, Create Awesome, and V.',
   cta: 'Open the workshop',
 };
 

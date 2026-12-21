@@ -90,10 +90,10 @@ test.describe('Bilingual EN <-> ES portfolio contract', () => {
     const badgesText = await page.locator('[data-testid="project-status-badge"]').allTextContents();
     const normalized = badgesText.map((text) => text.trim());
     expect(normalized).toContain('Sitio propio');
-    expect(normalized).toContain('Archivado');
-    expect(normalized).toContain('Absorbido');
-    expect(normalized).toContain('Archivado · Absorbido');
     expect(normalized).toContain('Repositorio');
+    expect(normalized).not.toContain('Archivado');
+    expect(normalized).not.toContain('Absorbido');
+    expect(normalized).not.toContain('Archivado · Absorbido');
 
     for (const url of [
       'https://www.veasel.dev',
@@ -101,18 +101,9 @@ test.describe('Bilingual EN <-> ES portfolio contract', () => {
       'https://vlang-science.github.io/',
       'https://vulpi-apps.github.io/',
       'https://www.agent-toolkit.io',
-      'https://gura.netlify.app/',
     ]) {
       await expect(page.locator(`a[href="${url}"]`).first()).toBeVisible();
     }
-
-    await page.goto('/es/agentic-workstation');
-    await expect(page.locator('[data-testid="project-status-badge"]').first()).toContainText('Archivado · Absorbido');
-    await expect(page.locator('a[href="https://www.agent-toolkit.io"]').first()).toBeVisible();
-
-    await page.goto('/es/agentic-harness');
-    await expect(page.locator('[data-testid="project-status-badge"]').first()).toContainText('Absorbido');
-    await expect(page.locator('a[href="https://www.veasel.dev"]').first()).toBeVisible();
   });
 
   test('verifies all rendered images load cleanly on key EN and ES pages', async ({ page }) => {

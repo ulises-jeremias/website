@@ -21,7 +21,6 @@ test.describe('HorneroConfig to Hornero OS extraction path', () => {
         );
         await expect(bridge.locator('[data-stage]')).toHaveCount(3);
         await expect(bridge.locator('[data-stage="personal"]')).toContainText('personal chezmoi overlay');
-        await expect(bridge.locator('[data-stage="personal"]')).toContainText('Absorbed agentic-workstation');
         await expect(bridge.locator('[data-stage="components"]')).toContainText(
           '12 public repositories under HorneroOS',
         );

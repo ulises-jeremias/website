@@ -204,4 +204,4 @@ export function getLinkLabel(kind: ProjectLink['kind'], fallback: string, locale
 }
 
 /** Stable display order for ledger groups. */
-export const groupOrder: ProjectGroup[] = ['agentic', 'personal-dx', 'v', 'create-awesome', 'dev-tools', 'experiments'];
+export const groupOrder: ProjectGroup[] = ['agentic', 'personal-dx', 'v', 'create-awesome', 'dev-tools'];

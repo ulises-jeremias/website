@@ -168,51 +168,22 @@ const licenses = getLocalizedVLicenseEntries(locale);
     </div>
   </section>
 
-  <div class="v-lab__dual">
-    <section class="v-lab__panel-card" id="rxv" aria-labelledby="rxv-title">
-      <p class="v-lab__eyebrow">{copy.rxvEyebrow}</p>
-      <div class="v-lab__title-row">
-        <h2 id="rxv-title">{copy.rxvTitle}</h2>
-        <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
-      </div>
-      <p>{copy.rxvLead}</p>
-      <div class="v-lab__actions">
-        <a
-          class="v-lab__btn v-lab__btn--primary"
-          href={vEcosystemUrls.rxvSite}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {copy.rxvSiteCta} ↗
-        </a>
-        <a class="v-lab__btn" href={vEcosystemUrls.rxvRepo} target="_blank" rel="noopener noreferrer">
-          {copy.rxvRepoCta} ↗
-        </a>
-      </div>
-    </section>
-
-    <section class="v-lab__panel-card v-lab__panel-card--archived" id="cmathl" aria-labelledby="cmathl-title">
-      <p class="v-lab__eyebrow">{copy.cmathlEyebrow}</p>
-      <div class="v-lab__title-row">
-        <h2 id="cmathl-title">{copy.cmathlTitle}</h2>
-        <ProjectStatusBadge
-          status="archived"
-          successor={{ label: 'VSL', url: 'https://vlang-science.github.io/vsl/' }}
-          locale={locale}
-          compact={true}
-        />
-      </div>
-      <p>{copy.cmathlLead}</p>
-      <div class="v-lab__actions">
-        <a class="v-lab__btn" href={vEcosystemUrls.cmathlSite} target="_blank" rel="noopener noreferrer">
-          {copy.cmathlDocsCta} ↗
-        </a>
-        <a class="v-lab__btn" href="https://vlang-science.github.io/vsl/" target="_blank" rel="noopener noreferrer">
-          {copy.cmathlSuccessorCta} ↗
-        </a>
-      </div>
-    </section>
-  </div>
+  <section class="v-lab__panel-card" id="rxv" aria-labelledby="rxv-title">
+    <p class="v-lab__eyebrow">{copy.rxvEyebrow}</p>
+    <div class="v-lab__title-row">
+      <h2 id="rxv-title">{copy.rxvTitle}</h2>
+      <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
+    </div>
+    <p>{copy.rxvLead}</p>
+    <div class="v-lab__actions">
+      <a class="v-lab__btn v-lab__btn--primary" href={vEcosystemUrls.rxvSite} target="_blank" rel="noopener noreferrer">
+        {copy.rxvSiteCta} ↗
+      </a>
+      <a class="v-lab__btn" href={vEcosystemUrls.rxvRepo} target="_blank" rel="noopener noreferrer">
+        {copy.rxvRepoCta} ↗
+      </a>
+    </div>
+  </section>
 
   <section class="v-lab__section" id="v-upstream" aria-labelledby="v-upstream-title">
     <p class="v-lab__eyebrow">{copy.upstreamEyebrow}</p>

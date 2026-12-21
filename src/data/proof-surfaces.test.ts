@@ -34,15 +34,7 @@ describe('contextual evidence surfaces (#399)', () => {
   it('every rendered volatile proof line carries a verification date', () => {
     const volatileKinds = new Set(['release', 'maintenance', 'channel-freshness']);
     // Entries actually rendered on flagship routes.
-    const rendered = [
-      'agent-toolkit',
-      'agentic-workstation',
-      'agentic-harness',
-      'horneroconfig',
-      'v',
-      'recoil-devtools',
-      'create-node-app',
-    ];
+    const rendered = ['veasel', 'agent-toolkit', 'horneroconfig', 'hornero-os', 'v', 'create-node-app'];
     for (const id of rendered) {
       const entry = getPortfolioEntryById(id)!;
       for (const line of entry.proofLines) {

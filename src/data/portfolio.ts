@@ -267,8 +267,8 @@ export const portfolioAreas: PortfolioAreaMeta[] = [
     path: '/agent-toolkit',
     overviewPath: '/agentic',
     proposition:
-      'Veasel Code for local-first AI agent orchestration and Agent Toolkit for portable skills, loops, and MCP plugins — framed alongside the absorbed Agentic Harness and archived Agentic Workstation.',
-    memberIds: ['veasel', 'agent-toolkit', 'agentic-harness', 'agentic-workstation'],
+      'Veasel Code for local-first AI agent orchestration and Agent Toolkit for portable skills, loops, and MCP plugins.',
+    memberIds: ['veasel', 'agent-toolkit'],
   },
   {
     id: 'hornero',
@@ -300,7 +300,7 @@ const portfolioAreasEs: Record<PortfolioArea, { title: string; proposition: stri
   agentic: {
     title: 'Ingeniería Agéntica',
     proposition:
-      'Veasel Code para orquestación local-first de agentes y Agent Toolkit para habilidades, bucles y plugins MCP portables — junto al linaje de Agentic Harness (absorbido) y Agentic Workstation (archivado).',
+      'Veasel Code para orquestación local-first de agentes y Agent Toolkit para habilidades, bucles y plugins MCP portables.',
   },
   hornero: {
     title: 'Escritorio Linux Hornero',
@@ -419,103 +419,6 @@ const rawPortfolioEntries = [
     },
     homepageEligible: false,
   },
-  {
-    id: 'agentic-harness',
-    title: 'Agentic Harness',
-    path: '/agentic-harness',
-    area: 'agentic',
-    tier: 'archive',
-    canonicalStatus: 'absorbed',
-    isArchived: false,
-    successor: {
-      label: 'Veasel Code (.veasel/ starter)',
-      url: 'https://www.veasel.dev',
-      repoUrl: 'https://github.com/veasel-labs/veasel',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'agentic-harness',
-    timeLens: 'proven',
-    relationship: 'component-product',
-    description:
-      'Retired global workspace monolith; evolved into a minimal per-repo .veasel/ starter template whose runtime state now lives in Veasel Code.',
-    channels: ['GitHub'],
-    maturity: 'established',
-    proofLines: [
-      {
-        kind: 'maintenance',
-        text: 'Redefined on 2026-12-17 as a minimal per-repo .veasel/ starter routing runtime execution to veasel.dev.',
-        verifiedAt: '2026-12-21',
-      },
-    ],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/agentic-harness',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'agentic-workstation',
-    title: 'Agentic Workstation',
-    path: '/agentic-workstation',
-    area: 'agentic',
-    tier: 'archive',
-    canonicalStatus: 'absorbed',
-    isArchived: true,
-    successor: {
-      label: 'HorneroConfig & Agent Toolkit',
-      url: 'https://www.agent-toolkit.io',
-      repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'agentic-workstation',
-    timeLens: 'proven',
-    relationship: 'component-product',
-    description:
-      'Archived machine-provisioning experiment; chezmoi host setup merged back into HorneroConfig (dotfiles) and agent capabilities moved to Agent Toolkit.',
-    channels: ['GitHub (archived)'],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/agentic-workstation',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'agentic-workstation-demo',
-    title: 'Agentic Workstation Demo',
-    path: 'https://github.com/ulises-jeremias/agentic-workstation-demo',
-    area: 'agentic',
-    tier: 'archive',
-    canonicalStatus: 'absorbed',
-    isArchived: true,
-    successor: {
-      label: 'HorneroConfig & Agent Toolkit',
-      url: 'https://www.agent-toolkit.io',
-      repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'agentic-workstation-demo',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Archived AGENTS.md routing reference repository; superseded by Agent Toolkit and HorneroConfig.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/agentic-workstation-demo',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
 
   // --- Hornero Linux Desktop ---
   {
@@ -542,17 +445,17 @@ const rawPortfolioEntries = [
     timeLens: 'current-and-proven',
     relationship: 'parent-family',
     description:
-      'Personal Arch Linux chezmoi overlay built on top of HorneroOS — absorbed agentic-workstation provisioning and keeps personal machine overrides clean.',
+      'Personal Arch Linux chezmoi overlay built on top of HorneroOS, keeping personal machine configuration and overrides clean and reproducible.',
     channels: ['GitHub', 'chezmoi'],
     maturity: 'established',
     proofLines: [
       {
         kind: 'history',
-        text: 'Long-running personal dotfiles framework started on X11, reworked for Wayland/Hyprland, and layered onto HorneroOS.',
+        text: 'Long-running personal dotfiles framework built for Wayland/Hyprland and layered cleanly onto HorneroOS.',
       },
       {
         kind: 'maintenance',
-        text: 'Actively maintained as personal chezmoi overlay after absorbing agentic-workstation provisioning.',
+        text: 'Actively maintained as my personal chezmoi overlay on top of HorneroOS.',
         verifiedAt: '2026-12-21',
       },
     ],
@@ -601,7 +504,7 @@ const rawPortfolioEntries = [
       },
       {
         kind: 'history',
-        text: 'Extracted from HorneroConfig and successor to the archived Royal-Linux/hornero v1 installer.',
+        text: 'Extracted from HorneroConfig into a dedicated 12-repository Wayland desktop OS.',
       },
     ],
     evidence: {
@@ -610,98 +513,6 @@ const rawPortfolioEntries = [
       verifiedAt: '2026-12-21',
     },
     homepageEligible: true,
-  },
-  {
-    id: 'royal-linux-hornero',
-    title: 'Royal Linux / Hornero v1',
-    path: '/hornero-os',
-    area: 'hornero',
-    tier: 'archive',
-    canonicalStatus: 'absorbed',
-    isArchived: true,
-    successor: {
-      label: 'HorneroOS',
-      url: 'https://www.horneroos.com',
-      repoUrl: 'https://github.com/HorneroOS/hornero',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'author-owner',
-    repositoryOwner: 'Royal-Linux',
-    repositorySlug: 'hornero',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description:
-      'Archived 2020–2021 Arch Linux TUI installer predecessor that evolved into the modern HorneroOS Wayland ecosystem.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/Royal-Linux/hornero',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'rofi-themes',
-    title: 'rofi-themes & legacy dotfiles',
-    path: 'https://github.com/ulises-jeremias/rofi-themes',
-    area: 'hornero',
-    tier: 'archive',
-    canonicalStatus: 'absorbed',
-    isArchived: true,
-    successor: {
-      label: 'HorneroConfig & HorneroOS',
-      url: 'https://github.com/ulises-jeremias/dotfiles',
-      repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'rofi-themes',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description:
-      'Archived X11 theming and template experiments (`rofi-themes`, `dotfiles-template`, `my-dotfiles`) absorbed into HorneroConfig and HorneroOS.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/rofi-themes',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'github-actions-aur-publish',
-    title: 'github-actions-aur-publish',
-    path: 'https://github.com/ulises-jeremias/github-actions-aur-publish',
-    area: 'hornero',
-    tier: 'supporting-resource',
-    canonicalStatus: 'own-website',
-    repoOnly: true,
-    roleLabel: 'Creator and maintainer',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'github-actions-aur-publish',
-    timeLens: 'current-and-proven',
-    relationship: 'supporting-demo',
-    description:
-      'Reusable GitHub Action automating Arch User Repository (AUR) package publishing across HorneroOS, Vulpi, Veasel, and Create Awesome.',
-    channels: ['GitHub Actions'],
-    maturity: 'established',
-    proofLines: [
-      {
-        kind: 'maintenance',
-        text: 'Powers automated AUR releases across HorneroOS, Veasel Code, Vulpi, and Create Awesome.',
-        verifiedAt: '2026-12-21',
-      },
-    ],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/github-actions-aur-publish',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
   },
 
   // --- V & Native Systems ---
@@ -1171,159 +982,6 @@ const rawPortfolioEntries = [
     },
     homepageEligible: false,
   },
-  {
-    id: 'hello-vsl',
-    title: 'hello-vsl',
-    path: 'https://github.com/ulises-jeremias/hello-vsl',
-    area: 'v-ecosystem',
-    tier: 'lab-demo',
-    canonicalStatus: 'own-website',
-    repoOnly: true,
-    roleLabel: 'Author',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'hello-vsl',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Containerized VSL example and development starter targeting vlang-science/vsl.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/hello-vsl',
-      sourceType: 'repository-metadata',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'v-pendulum-simulation',
-    title: 'v-pendulum-simulation',
-    path: 'https://ulises-jeremias.github.io/v-pendulum-simulation/',
-    area: 'v-ecosystem',
-    tier: 'lab-demo',
-    canonicalStatus: 'own-website',
-    websiteUrl: 'https://ulises-jeremias.github.io/v-pendulum-simulation/',
-    roleLabel: 'Author',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'v-pendulum-simulation',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Interactive pendulum physics simulation written in V with live browser demo.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/v-pendulum-simulation',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'onecontext',
-    title: 'onecontext',
-    path: 'https://ulises-jeremias.github.io/onecontext/',
-    area: 'v-ecosystem',
-    tier: 'archive',
-    canonicalStatus: 'archived',
-    isArchived: true,
-    websiteUrl: 'https://ulises-jeremias.github.io/onecontext/',
-    aestheticId: 'archived',
-    roleLabel: 'Author',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'onecontext',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Archived V utility for merging V contexts into single units.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/onecontext',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'cmathl',
-    title: 'cmathl',
-    path: 'https://scientificc.github.io/cmathl/',
-    area: 'v-ecosystem',
-    tier: 'archive',
-    canonicalStatus: 'archived',
-    isArchived: true,
-    websiteUrl: 'https://scientificc.github.io/cmathl/',
-    successor: {
-      label: 'VSL (Vlang Science)',
-      url: 'https://vlang-science.github.io/vsl/',
-      repoUrl: 'https://github.com/vlang-science/vsl',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'primary-maintainer',
-    repositoryOwner: 'ScientificC',
-    repositorySlug: 'cmathl',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description:
-      'Archived pure-C (C89/C90) portable math library that preceded and informed my scientific work in VSL.',
-    channels: [],
-    proofLines: [
-      {
-        kind: 'history',
-        text: 'Preserved C89/C90 math library whose design directly informed Vlang Science VSL.',
-      },
-    ],
-    evidence: {
-      sourceUrl: 'https://github.com/ScientificC/cmathl',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'fft-parallel',
-    title: 'fft-parallel',
-    path: 'https://github.com/ulises-jeremias/fft-parallel',
-    area: 'v-ecosystem',
-    tier: 'lab-demo',
-    canonicalStatus: 'own-website',
-    repoOnly: true,
-    roleLabel: 'Author',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'fft-parallel',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Pure-C PThreads and OpenMP Fast Fourier Transform parallel benchmarks.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/fft-parallel',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'informatica-unlp',
-    title: 'informatica-unlp',
-    path: 'https://github.com/ulises-jeremias/informatica-unlp',
-    area: 'v-ecosystem',
-    tier: 'supporting-resource',
-    canonicalStatus: 'own-website',
-    repoOnly: true,
-    roleLabel: 'Author',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'informatica-unlp',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Open UNLP Computer Science coursework, notes, and TeX study archive.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/informatica-unlp',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
 
   // --- Create Awesome ---
   {
@@ -1350,8 +1008,7 @@ const rawPortfolioEntries = [
     timeLens: 'current-and-proven',
     relationship: 'component-product',
     maturity: 'established',
-    description:
-      'Mature Node.js scaffolding CLI — 10 templates and 56 extensions, successor to my earlier react-webpack-starter.',
+    description: 'Mature Node.js scaffolding CLI — 10 templates and 56 extensions for TypeScript and Node apps.',
     channels: ['npm', 'AUR', 'Homebrew', 'Docker Hub'],
     proofLines: [
       {
@@ -1477,77 +1134,8 @@ const rawPortfolioEntries = [
     },
     homepageEligible: false,
   },
-  {
-    id: 'react-webpack-starter',
-    title: 'react-webpack-starter',
-    path: 'https://github.com/ulises-jeremias/react-webpack-starter',
-    area: 'create-awesome',
-    tier: 'archive',
-    canonicalStatus: 'absorbed',
-    isArchived: true,
-    successor: {
-      label: 'Create Awesome Node App',
-      url: 'https://create-awesome-node-app.vercel.app',
-      repoUrl: 'https://github.com/Create-Node-App/create-node-app',
-    },
-    aestheticId: 'archived',
-    roleLabel: 'Creator',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'react-webpack-starter',
-    timeLens: 'proven',
-    relationship: 'supporting-demo',
-    description: 'Archived React + Webpack CLI starter that grew into Create Awesome Node App.',
-    channels: [],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/react-webpack-starter',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
 
-  // --- Selected independent work ---
-  {
-    id: 'gura',
-    title: 'Gura',
-    path: 'https://gura.netlify.app/',
-    area: 'v-ecosystem',
-    tier: 'selected-work',
-    canonicalStatus: 'own-website',
-    websiteUrl: 'https://gura.netlify.app/',
-    aestheticId: 'gura',
-    media: {
-      src: '/media/projects/gura/gura-logo.webp',
-      width: 256,
-      height: 256,
-      altEn: 'Gura configuration format logo',
-      altEs: 'Logotipo del formato de configuración Gura',
-      credit: 'gura-conf/gura · MIT',
-    },
-    roleLabel: 'Co-author and org maintainer',
-    responsibility: 'primary-maintainer',
-    repositoryOwner: 'gura-conf',
-    repositorySlug: 'gura',
-    timeLens: 'proven',
-    relationship: 'component-product',
-    maturity: 'established',
-    description:
-      'Human-readable configuration format as readable as YAML and as simple as INI, with multi-language parsers across Rust, V, Python, JS, and PHP.',
-    channels: ['gura.netlify.app', 'crates.io', 'PyPI', 'VPM'],
-    proofLines: [
-      {
-        kind: 'distribution',
-        text: 'Multi-language parser ecosystem maintained under gura-conf (gura-rs-parser, vgura, gura-python-parser, serde-gura).',
-      },
-    ],
-    evidence: {
-      sourceUrl: 'https://github.com/gura-conf/gura',
-      sourceType: 'repository-metadata',
-      verifiedAt: '2026-12-21',
-    },
-    homepageEligible: false,
-  },
+  // --- Independent Maintained Tools ---
   {
     id: 'recoil-devtools',
     title: 'Recoil DevTools',
@@ -1557,30 +1145,32 @@ const rawPortfolioEntries = [
     canonicalStatus: 'own-website',
     websiteUrl: 'https://ulises-jeremias.github.io/recoil-devtools/',
     aestheticId: 'recoil',
-    roleLabel: 'Maintainer',
-    responsibility: 'maintainer',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'author-owner',
     repositoryOwner: 'ulises-jeremias',
     repositorySlug: 'recoil-devtools',
     timeLens: 'proven',
     relationship: 'component-product',
     description:
-      'Maintained DevTools for existing Recoil applications. Upstream Recoil is archived; this tool remains maintained for compatibility.',
-    channels: ['npm'],
+      'Actively maintained DevTools for Recoil applications — log monitor, dock, and logger with current npm packages and a live interactive demo.',
+    channels: ['npm', 'GitHub Pages'],
+    maturity: 'established',
     proofLines: [
       {
         kind: 'release',
         text: 'Published v1.2.3 with current npm packages and a live demo at ulises-jeremias.github.io/recoil-devtools/.',
-        verifiedAt: '2026-09-30',
+        verifiedAt: '2026-12-21',
       },
       {
         kind: 'maintenance',
-        text: 'Independently maintained for existing Recoil applications while upstream Recoil is archived.',
-        verifiedAt: '2026-09-30',
+        text: 'Actively maintained as an independent developer tool for Recoil applications.',
+        verifiedAt: '2026-12-21',
       },
     ],
     evidence: {
       sourceUrl: 'https://github.com/ulises-jeremias/recoil-devtools',
       sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
     },
     homepageEligible: false,
   },
@@ -1628,31 +1218,13 @@ const portfolioEntriesEs: Record<
       'Distribuido mediante agent-toolkit.io, npm, PyPI, AUR, Homebrew y marketplaces de plugins para Claude Code y Cursor.',
     ],
   },
-  'agentic-harness': {
-    description:
-      'Monolito global retirado; evolucionó a un starter mínimo .veasel/ por repositorio cuyo estado en ejecución vive en Veasel Code.',
-    roleLabel: 'Creador',
-    proofLines: [
-      'Redefinido el 2026-12-17 como starter mínimo .veasel/ por repositorio que delega la ejecución en veasel.dev.',
-    ],
-  },
-  'agentic-workstation': {
-    description:
-      'Experimento archivado de aprovisionamiento de máquina; la configuración con chezmoi volvió a HorneroConfig (dotfiles) y las capacidades pasaron a Agent Toolkit.',
-    roleLabel: 'Creador',
-  },
-  'agentic-workstation-demo': {
-    description:
-      'Repositorio de referencia archivado sobre enrutamiento AGENTS.md; reemplazado por Agent Toolkit y HorneroConfig.',
-    roleLabel: 'Creador',
-  },
   horneroconfig: {
     description:
-      'Overlay personal en Arch Linux con chezmoi construido sobre HorneroOS — absorbió el aprovisionamiento de agentic-workstation y aísla ajustes personales.',
+      'Overlay personal en Arch Linux con chezmoi construido sobre HorneroOS, manteniendo mi configuración personal limpia y reproducible.',
     roleLabel: 'Creador y mantenedor',
     proofLines: [
-      'Marco personal de dotfiles de larga trayectoria iniciado en X11, reelaborado para Wayland/Hyprland y montado sobre HorneroOS.',
-      'Mantenido activamente como overlay personal con chezmoi tras absorber el aprovisionamiento de agentic-workstation.',
+      'Marco personal de dotfiles para Wayland/Hyprland montado sobre HorneroOS.',
+      'Mantenido activamente como overlay personal con chezmoi sobre HorneroOS.',
     ],
   },
   'hornero-os': {
@@ -1662,23 +1234,8 @@ const portfolioEntriesEs: Record<
     currentFocus: 'ISO en vivo v0.3.0, ediciones Hyprland y Niri, y playground en horneroos.com',
     proofLines: [
       'v0.3.0 publicada el 2026-12-09 en 12 repositorios públicos de HorneroOS con instalador Calamares e ISO en vivo.',
-      'Extraído desde HorneroConfig y sucesor del instalador archivado Royal-Linux/hornero v1.',
+      'Extraído desde HorneroConfig hacia una organización dedicada de 12 repositorios.',
     ],
-  },
-  'royal-linux-hornero': {
-    description:
-      'Predecesor archivado (2020–2021) con instalador TUI para Arch Linux que dio origen al ecosistema Wayland de HorneroOS.',
-    roleLabel: 'Creador',
-  },
-  'rofi-themes': {
-    description: 'Experimentos archivados de temas y plantillas X11 absorbidos por HorneroConfig y HorneroOS.',
-    roleLabel: 'Creador',
-  },
-  'github-actions-aur-publish': {
-    description:
-      'GitHub Action reutilizable que automatiza la publicación de paquetes en AUR para HorneroOS, Vulpi, Veasel y Create Awesome.',
-    roleLabel: 'Creador y mantenedor',
-    proofLines: ['Automatiza lanzamientos en AUR para HorneroOS, Veasel Code, Vulpi y Create Awesome.'],
   },
   'vlang-science': {
     description:
@@ -1758,37 +1315,9 @@ const portfolioEntriesEs: Record<
     description: 'Módulos de simulación discreta y numérica en V dentro de Vlang Science.',
     roleLabel: 'Creador y mantenedor',
   },
-  'hello-vsl': {
-    description: 'Ejemplo inicial containerizado de VSL orientado a vlang-science/vsl.',
-    roleLabel: 'Autor',
-  },
-  'v-pendulum-simulation': {
-    description: 'Simulación física interactiva de péndulo escrita en V con demo web.',
-    roleLabel: 'Autor',
-  },
-  onecontext: {
-    description: 'Utilidad archivada en V para combinar contextos en una sola unidad.',
-    roleLabel: 'Autor',
-  },
-  cmathl: {
-    description:
-      'Biblioteca matemática portable en C puro (C89/C90) archivada que precedió e inspiró el trabajo científico en VSL.',
-    roleLabel: 'Creador',
-    proofLines: [
-      'Biblioteca matemática en C89/C90 preservada cuyo diseño inspiró directamente a VSL en Vlang Science.',
-    ],
-  },
-  'fft-parallel': {
-    description: 'Benchmarks paralelos de FFT en C puro con PThreads y OpenMP.',
-    roleLabel: 'Autor',
-  },
-  'informatica-unlp': {
-    description: 'Archivo abierto de cursadas, apuntes y trabajos en TeX de Informática en la UNLP.',
-    roleLabel: 'Autor',
-  },
   'create-node-app': {
     description:
-      'CLI madura de scaffolding para Node.js — 10 plantillas y 56 extensiones, sucesora de mi anterior react-webpack-starter.',
+      'CLI madura de scaffolding para Node.js — 10 plantillas y 56 extensiones para proyectos TypeScript y Node.',
     roleLabel: 'Creador y mantenedor',
     proofLines: [
       'El integrante más maduro de la familia — mantenido desde 2020 con distribución en npm.',
@@ -1811,25 +1340,13 @@ const portfolioEntriesEs: Record<
     roleLabel: 'Creador y mantenedor',
     proofLines: ['La expansión más nueva de la familia — lanzamiento temprano distribuido vía crates.io y GitHub.'],
   },
-  'react-webpack-starter': {
-    description: 'Generador inicial archivado de React + Webpack que evolucionó en Create Awesome Node App.',
-    roleLabel: 'Creador',
-  },
-  gura: {
-    description:
-      'Formato de configuración legible como YAML y simple como INI, con parsers en Rust, V, Python, JS y PHP.',
-    roleLabel: 'Coautor y mantenedor de organización',
-    proofLines: [
-      'Ecosistema de parsers multilenguaje mantenido bajo gura-conf (gura-rs-parser, vgura, gura-python-parser, serde-gura).',
-    ],
-  },
   'recoil-devtools': {
     description:
-      'DevTools mantenidas para aplicaciones Recoil existentes. El repositorio original de Recoil fue archivado; esta herramienta sigue mantenida por compatibilidad.',
-    roleLabel: 'Mantenedor',
+      'DevTools mantenidas activamente para aplicaciones Recoil — monitor de logs, dock y logger con paquetes vigentes en npm y demo interactiva en vivo.',
+    roleLabel: 'Creador y mantenedor',
     proofLines: [
       'Versión v1.2.3 publicada con paquetes vigentes en npm y demo en vivo en ulises-jeremias.github.io/recoil-devtools/.',
-      'Mantenido de forma independiente para aplicaciones Recoil existentes mientras el proyecto original está archivado.',
+      'Mantenido activamente como herramienta de desarrollo independiente para aplicaciones Recoil.',
     ],
   },
 };

@@ -13,11 +13,11 @@ test.describe('Community no-JavaScript fallback', () => {
     const filters = root.locator('[data-cm-filter]');
 
     await expect(index).toBeVisible();
-    // 17 stations across the active, maintained, archived, and absorbed portfolio.
-    await expect(index.locator('li')).toHaveCount(17);
+    // 14 stations across the active portfolio (13 active projects + Discord hub).
+    await expect(index.locator('li')).toHaveCount(14);
     await expect(index).toContainText('Agent Toolkit');
     await expect(index).toContainText('Join the Discord');
-    await expect(controls).toHaveCount(17);
+    await expect(controls).toHaveCount(14);
     for (const control of await controls.all()) await expect(control).toBeDisabled();
     for (const filter of await filters.all()) await expect(filter).toBeDisabled();
     await expect(root.locator('[data-cm-status]')).toHaveText('');

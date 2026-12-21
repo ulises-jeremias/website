@@ -42,12 +42,6 @@ export const editorialOverrides: EditorialOverride[] = [
     summary: 'V Scientific Library maintainer (vlang-science/vsl)',
   },
   {
-    id: 'gura-maintained',
-    featured: true,
-    role: 'maintainer',
-    summary: 'Co-author and maintainer of Gura (gura.netlify.app)',
-  },
-  {
     id: 'v-external-prs',
     featured: true,
     role: 'merged-author',
@@ -67,18 +61,6 @@ export const editorialOverrides: EditorialOverride[] = [
     id: 'agent-toolkit-owned',
     featured: true,
     role: 'owner',
-  },
-  {
-    id: 'agentic-workstation-owned',
-    featured: false,
-    role: 'owner',
-    summary: 'Archived & absorbed into HorneroConfig (dotfiles) and Agent Toolkit',
-  },
-  {
-    id: 'agentic-harness-owned',
-    featured: false,
-    role: 'owner',
-    summary: 'Evolved into minimal per-repo .veasel/ starter for Veasel Code',
   },
 ];
 

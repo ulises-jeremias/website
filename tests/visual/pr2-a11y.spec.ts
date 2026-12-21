@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const semanticRoutes = ['/dotfiles', '/agentic-workstation', '/agent-toolkit', '/community', '/projects'] as const;
+const semanticRoutes = ['/dotfiles', '/agent-toolkit', '/community', '/projects'] as const;
 
 test.describe('PR 2 value and group semantics', () => {
   for (const width of [390, 1440]) {
@@ -30,38 +30,6 @@ test.describe('PR 2 value and group semantics', () => {
       }
     });
   }
-
-  test('marks Workstation as Archived · Absorbed and renders the successor diagram cleanly', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/agentic-workstation');
-
-    const banner = page.locator('.ws-map__banner');
-    await expect(banner).toHaveAttribute('role', 'note');
-    await expect(banner).toContainText('Archived · Absorbed');
-    await expect(page.locator('.ws-map__svg')).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  test('pairs the diagram with the Workstation overview on wide screens', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/agentic-workstation');
-
-    const intro = page.locator('.ws-map__intro');
-    const diagramCard = page.locator('.ws-map__diagram-card');
-    await expect(intro).toBeVisible();
-    await expect(diagramCard).toBeVisible();
-
-    const { introRight, diagramLeft } = await page.evaluate(() => ({
-      introRight: document.querySelector('.ws-map__intro')!.getBoundingClientRect().right,
-      diagramLeft: document.querySelector('.ws-map__diagram-card')!.getBoundingClientRect().left,
-    }));
-    expect(diagramLeft).toBeGreaterThanOrEqual(introRight - 1);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(diagramCard).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  });
 
   test('exposes the Projects ledger as named articles rather than a fake table', async ({ page }) => {
     await page.goto('/projects');

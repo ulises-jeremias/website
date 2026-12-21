@@ -69,7 +69,7 @@ const _base = profileSchema.parse({
   pronouns: 'He/Him',
   title: 'Solutions Architect @ NaNLABS',
   location: 'La Plata, Buenos Aires, Argentina',
-  bio: 'Solutions Architect at NaNLABS and open-source systems builder. I design and maintain Veasel Code, HorneroOS, Vlang Science, Vulpi, Agent Toolkit, Gura, and Create Awesome — mostly in V, TypeScript, Python, Shell, C, Rust, and Go.',
+  bio: 'Solutions Architect at NaNLABS and open-source systems builder. I design and maintain Veasel Code, HorneroOS, Vlang Science, Vulpi, Agent Toolkit, and Create Awesome — mostly in V, TypeScript, Python, Shell, C, Rust, and Go.',
   summary:
     'I build developer systems that reduce friction and keep the engineer in control: agentic workflows and runtimes, reproducible Wayland desktops, scientific computing in V, native desktop apps, and scaffolding that starts projects in a working state.',
   roles: [
@@ -112,7 +112,7 @@ const _base = profileSchema.parse({
     },
     {
       label: 'Open-Source Maintainer',
-      organization: 'Create Awesome, Gura & Digital Nest',
+      organization: 'Create Awesome & Digital Nest',
       href: 'https://github.com/ulises-jeremias',
       icon: 'open-source',
     },
@@ -166,7 +166,7 @@ const profileEs: Profile = {
   ...profile,
   pronouns: 'Él',
   title: 'Arquitecto de Soluciones @ NaNLABS',
-  bio: 'Arquitecto de Soluciones en NaNLABS y constructor de sistemas open source. Diseño y mantengo Veasel Code, HorneroOS, Vlang Science, Vulpi, Agent Toolkit, Gura y Create Awesome — principalmente en V, TypeScript, Python, Shell, C, Rust y Go.',
+  bio: 'Arquitecto de Soluciones en NaNLABS y constructor de sistemas open source. Diseño y mantengo Veasel Code, HorneroOS, Vlang Science, Vulpi, Agent Toolkit y Create Awesome — principalmente en V, TypeScript, Python, Shell, C, Rust y Go.',
   summary:
     'Construyo sistemas para desarrolladores que reducen la fricción y mantienen al ingeniero al mando: entornos agénticos, escritorios Wayland reproducibles, cómputo científico en V, aplicaciones nativas y generadores que inician proyectos en estado funcional.',
   tagline:
@@ -237,11 +237,11 @@ const profileEs: Profile = {
     {
       label: 'Mantenedor Open Source',
       kind: 'open-source',
-      organization: 'Create Awesome, Gura y Digital Nest',
+      organization: 'Create Awesome y Digital Nest',
       href: 'https://github.com/ulises-jeremias',
       icon: 'open-source',
       title: 'Mantenedor Open Source',
-      org: 'Create Awesome, Gura y Digital Nest',
+      org: 'Create Awesome y Digital Nest',
     },
     {
       label: 'Anfitrión comunitario',

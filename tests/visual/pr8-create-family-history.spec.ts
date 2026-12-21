@@ -71,8 +71,7 @@ test.describe('Create Awesome 4-card variants, catalog ledger, and lineage', () 
 
       // Never link dead create-awesome-rust-app.vercel.app anywhere on /create-awesome.
       await expect(page.locator('a[href*="create-awesome-rust-app.vercel.app"]')).toHaveCount(0);
-      await expect(page.locator('.ca-world__lineage')).toContainText('Archived · Absorbed');
-      await expect(page.locator('.ca-world__lineage a[href*="react-webpack-starter"]')).toBeVisible();
+      await expect(page.locator('.ca-world__lineage')).toHaveCount(0);
       await expect(page.locator('.ca-world__channels > li')).toHaveCount(4);
       await expect(page.locator('.ca-world__steps > li')).toHaveCount(3);
 
@@ -80,13 +79,13 @@ test.describe('Create Awesome 4-card variants, catalog ledger, and lineage', () 
     });
   }
 
-  test('renders localized Spanish Create Awesome cards and lineage at /es/create-awesome', async ({ page }) => {
+  test('renders localized Spanish Create Awesome cards at /es/create-awesome', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/es/create-awesome');
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('[data-testid="ca-variants"]')).toContainText('Sitio propio');
-    await expect(page.locator('.ca-world__lineage')).toContainText('Archivado · Absorbido');
+    await expect(page.locator('.ca-world__lineage')).toHaveCount(0);
   });
 
   test.describe('without JavaScript', () => {

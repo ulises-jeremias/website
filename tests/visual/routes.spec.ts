@@ -6,14 +6,12 @@ const routes = [
   '/agentic',
   '/agent-toolkit',
   '/dotfiles',
-  '/agentic-workstation',
   '/v',
   '/create-awesome',
   '/community',
   '/blog',
   '/projects',
   '/open-source',
-  '/agentic-harness',
   '/hornero-os',
   '/sponsor',
   '/es/',
@@ -21,14 +19,12 @@ const routes = [
   '/es/agentic',
   '/es/agent-toolkit',
   '/es/dotfiles',
-  '/es/agentic-workstation',
   '/es/v',
   '/es/create-awesome',
   '/es/community',
   '/es/blog',
   '/es/projects',
   '/es/open-source',
-  '/es/agentic-harness',
   '/es/hornero-os',
   '/es/sponsor',
 ] as const;
@@ -59,9 +55,7 @@ test.describe('flagship route visuals', () => {
     { path: '/about', name: 'about' },
     { path: '/agentic', name: 'agentic' },
     { path: '/agent-toolkit', name: 'agent-toolkit' },
-    { path: '/agentic-harness', name: 'agentic-harness' },
     { path: '/dotfiles', name: 'dotfiles' },
-    { path: '/agentic-workstation', name: 'workstation' },
     { path: '/v', name: 'v' },
     { path: '/create-awesome', name: 'create-awesome' },
     { path: '/community', name: 'community' },
@@ -81,7 +75,7 @@ test.describe('flagship route visuals', () => {
       // Software rasterizers and system-font renderers can shift large painted
       // areas or masthead wrapping; tolerances stay scoped to reviewed routes.
       const desktopOptions =
-        route.name === 'agentic-harness' || route.name === 'agent-toolkit'
+        route.name === 'agent-toolkit'
           ? { fullPage: false, maxDiffPixelRatio: 0.12 }
           : route.name === 'dotfiles' ||
               route.name === 'v' ||
@@ -104,12 +98,10 @@ test.describe('flagship route visuals', () => {
         'v',
         'community',
         'projects',
-        'agentic-harness',
         'agent-toolkit',
         'hornero-os',
         'sponsor',
         'dotfiles',
-        'workstation',
         'create-awesome',
       ].includes(route.name)
         ? { fullPage: false, maxDiffPixelRatio: 0.12 }

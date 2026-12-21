@@ -28,18 +28,20 @@ describe('open-source evidence pipeline (2026-12 audit)', () => {
     expect(githubEvidenceCache.volatile).toEqual({});
   });
 
-  it('reflects canonical 2026-12 repos & organizations (veasel, vulpi, vlang-science, gura, cmathl)', () => {
+  it('reflects active canonical 2026-12 repos & organizations without archived or old entries', () => {
     const byId = new Map(evidenceItems.map((item) => [item.id, item]));
     expect(byId.get('veasel-owned')?.subject).toBe('veasel-labs/veasel');
     expect(byId.get('vulpi-owned')?.subject).toBe('vulpi-apps/vulpi');
     expect(byId.get('vlang-science-org')?.subject).toBe('vlang-science');
     expect(byId.get('vsl-maintained')?.subject).toBe('vlang-science/vsl');
     expect(byId.get('vtl-maintained')?.subject).toBe('vlang-science/vtl');
-    expect(byId.get('gura-maintained')?.subject).toBe('gura-conf/gura');
-    expect(byId.get('cmathl-archived')?.subject).toBe('ScientificC/cmathl');
     expect(byId.get('create-rust-app-org')?.subject).toBe('Create-Rust-App/create-rust-app');
-    expect(byId.get('agentic-workstation-owned')?.featured).toBe(false);
-    expect(byId.get('agentic-harness-owned')?.featured).toBe(false);
+    expect(byId.get('recoil-devtools-owned')?.subject).toBe('ulises-jeremias/recoil-devtools');
+    expect(byId.get('agentic-workstation-owned')).toBeUndefined();
+    expect(byId.get('agentic-harness-owned')).toBeUndefined();
+    expect(byId.get('gura-maintained')).toBeUndefined();
+    expect(byId.get('cmathl-archived')).toBeUndefined();
+    expect(byId.get('readme2demo-external')).toBeUndefined();
   });
 
   it('applies editorial overrides by id', () => {

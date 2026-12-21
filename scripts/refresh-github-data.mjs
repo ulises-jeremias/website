@@ -27,15 +27,11 @@ const VERIFY_REPOS = [
   { id: 'vulpi-owned', repo: 'vulpi-apps/vulpi' },
   { id: 'rxv-owned', repo: 'ulises-jeremias/rxv' },
   { id: 'dotfiles-owned', repo: 'ulises-jeremias/dotfiles' },
-  { id: 'recoil-devtools-owned', repo: 'ulises-jeremias/recoil-devtools' },
   { id: 'agent-toolkit-owned', repo: 'ulises-jeremias/agent-toolkit' },
-  { id: 'agentic-workstation-owned', repo: 'ulises-jeremias/agentic-workstation', archived: true },
-  { id: 'agentic-harness-owned', repo: 'ulises-jeremias/agentic-harness' },
+  { id: 'recoil-devtools-owned', repo: 'ulises-jeremias/recoil-devtools' },
   { id: 'setup-v-maintained', repo: 'vlang/setup-v' },
   { id: 'vtl-maintained', repo: 'vlang-science/vtl' },
   { id: 'vsl-maintained', repo: 'vlang-science/vsl' },
-  { id: 'gura-maintained', repo: 'gura-conf/gura' },
-  { id: 'cmathl-archived', repo: 'ScientificC/cmathl', archived: true },
   { id: 'create-rust-app-org', repo: 'Create-Rust-App/create-rust-app' },
 ];
 

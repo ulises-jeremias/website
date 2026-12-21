@@ -71,10 +71,10 @@ describe('portfolio taxonomy (2026-12 audit)', () => {
     }
   });
 
-  it('agentic area centers Veasel Code & Agent Toolkit alongside Harness & Workstation lineage', () => {
+  it('agentic area centers Veasel Code & Agent Toolkit cleanly without archived/absorbed projects', () => {
     const agentic = getPortfolioAreaById('agentic');
     expect(agentic).toBeDefined();
-    expect(agentic!.memberIds).toEqual(['veasel', 'agent-toolkit', 'agentic-harness', 'agentic-workstation']);
+    expect(agentic!.memberIds).toEqual(['veasel', 'agent-toolkit']);
 
     const veasel = portfolioEntries.find((e) => e.id === 'veasel')!;
     expect(veasel.canonicalStatus).toBe('own-website');
@@ -84,31 +84,28 @@ describe('portfolio taxonomy (2026-12 audit)', () => {
     const toolkit = portfolioEntries.find((e) => e.id === 'agent-toolkit')!;
     expect(toolkit.canonicalStatus).toBe('own-website');
     expect(toolkit.websiteUrl).toBe('https://www.agent-toolkit.io');
-
-    const workstation = portfolioEntries.find((e) => e.id === 'agentic-workstation')!;
-    expect(workstation.canonicalStatus).toBe('absorbed');
-    expect(workstation.isArchived).toBe(true);
-    expect(workstation.successor?.url).toBeTruthy();
-
-    const harness = portfolioEntries.find((e) => e.id === 'agentic-harness')!;
-    expect(harness.canonicalStatus).toBe('absorbed');
-    expect(harness.successor?.url).toBe('https://www.veasel.dev');
   });
 
-  it('agentic workstation demo is archived & absorbed and not homepage eligible', () => {
-    const demo = portfolioEntries.find((e) => e.id === 'agentic-workstation-demo')!;
-    expect(demo.tier).toBe('archive');
-    expect(demo.canonicalStatus).toBe('absorbed');
-    expect(demo.isArchived).toBe(true);
-    expect(demo.homepageEligible).toBe(false);
-  });
-
-  it('hello-vsl is lab-demo tier and targets vlang-science/vsl', () => {
-    const hello = portfolioEntries.find((e) => e.id === 'hello-vsl')!;
-    expect(hello.tier).toBe('lab-demo');
-    expect(hello.repoOnly).toBe(true);
-    expect(hello.homepageEligible).toBe(false);
-    expect(hello.description).toContain('vlang-science/vsl');
+  it('excludes all archived, absorbed, and older unrelated projects', () => {
+    expect(getArchivedAndAbsorbed()).toEqual([]);
+    const ids = new Set(portfolioEntries.map((e) => e.id));
+    for (const excluded of [
+      'agentic-workstation',
+      'agentic-workstation-demo',
+      'agentic-harness',
+      'royal-linux-hornero',
+      'rofi-themes',
+      'react-webpack-starter',
+      'cmathl',
+      'onecontext',
+      'hello-vsl',
+      'v-pendulum-simulation',
+      'fft-parallel',
+      'informatica-unlp',
+      'gura',
+    ]) {
+      expect(ids.has(excluded), `${excluded} should not be in portfolioEntries`).toBe(false);
+    }
   });
 
   it('HorneroConfig is the display title with /dotfiles path', () => {
@@ -136,31 +133,17 @@ describe('portfolio taxonomy (2026-12 audit)', () => {
     }
   });
 
-  it('includes Vulpi, Vlang Science subprojects, Gura, and audited historical entries', () => {
+  it('includes Vulpi and Vlang Science active subprojects', () => {
     const vulpi = portfolioEntries.find((e) => e.id === 'vulpi')!;
     expect(vulpi.websiteUrl).toBe('https://vulpi-apps.github.io/');
     expect(vulpi.canonicalStatus).toBe('own-website');
 
-    const gura = portfolioEntries.find((e) => e.id === 'gura')!;
-    expect(gura.tier).toBe('selected-work');
-    expect(gura.websiteUrl).toBe('https://gura.netlify.app/');
-
-    const cmathl = portfolioEntries.find((e) => e.id === 'cmathl')!;
-    expect(cmathl.canonicalStatus).toBe('archived');
-    expect(cmathl.isArchived).toBe(true);
-    expect(cmathl.websiteUrl).toBe('https://scientificc.github.io/cmathl/');
-
-    const archived = getArchivedAndAbsorbed();
-    expect(archived.map((e) => e.id)).toEqual(
-      expect.arrayContaining([
-        'agentic-workstation',
-        'agentic-harness',
-        'royal-linux-hornero',
-        'react-webpack-starter',
-        'cmathl',
-        'onecontext',
-      ]),
-    );
+    for (const id of ['vlang-science-studio', 'vdl', 'vql', 'vpqc', 'vsciml', 'vsim']) {
+      expect(
+        portfolioEntries.some((e) => e.id === id),
+        `missing ${id}`,
+      ).toBe(true);
+    }
   });
 
   it('never links dead 404 URLs from the 2026-12 audit', () => {
@@ -181,16 +164,6 @@ describe('portfolio taxonomy (2026-12 audit)', () => {
     expect(v.timeLens).toBe('current');
     expect(rust.repoOnly).toBe(true);
     expect(rust.websiteUrl).toBeUndefined();
-  });
-
-  it('Recoil DevTools is selected work with maintainer role and own-website demo', () => {
-    const recoil = portfolioEntries.find((e) => e.id === 'recoil-devtools')!;
-    expect(recoil.tier).toBe('selected-work');
-    expect(recoil.responsibility).toBe('maintainer');
-    expect(recoil.canonicalStatus).toBe('own-website');
-    expect(recoil.websiteUrl).toBe('https://ulises-jeremias.github.io/recoil-devtools/');
-    expect(recoil.homepageEligible).toBe(false);
-    expect(recoil.description.toLowerCase()).toContain('archived');
   });
 
   it('no lab-demo, supporting-resource, or archive entry is homepage eligible', () => {
@@ -228,16 +201,19 @@ describe('portfolio taxonomy (2026-12 audit)', () => {
     }
   });
 
-  it('getSelectedWork includes Gura and Recoil DevTools', () => {
+  it('getSelectedWork includes Recoil DevTools as actively maintained independent tooling', () => {
     const selected = getSelectedWork();
-    expect(selected.some((e) => e.id === 'gura')).toBe(true);
-    expect(selected.some((e) => e.id === 'recoil-devtools')).toBe(true);
+    const recoil = selected.find((e) => e.id === 'recoil-devtools');
+    expect(recoil).toBeDefined();
+    expect(recoil?.canonicalStatus).toBe('own-website');
+    expect(recoil?.websiteUrl).toBe('https://ulises-jeremias.github.io/recoil-devtools/');
+    expect(recoil?.homepageEligible).toBe(false);
   });
 
-  it('getLabAndDemo includes hello-vsl and v-pendulum-simulation', () => {
+  it('getLabAndDemo includes active Vlang Science supporting modules', () => {
     const labs = getLabAndDemo();
-    expect(labs.some((e) => e.id === 'hello-vsl')).toBe(true);
-    expect(labs.some((e) => e.id === 'v-pendulum-simulation')).toBe(true);
+    expect(labs.some((e) => e.id === 'vlang-science-studio')).toBe(true);
+    expect(labs.some((e) => e.id === 'vql')).toBe(true);
   });
 
   it('getPortfolioEntriesByTier returns the correct subset', () => {
@@ -334,7 +310,7 @@ describe('portfolio taxonomy (2026-12 audit)', () => {
       }
 
       const homepageEs = getLocalizedHomepagePortfolioAreas('es');
-      expect(homepageEs.find((a) => a.id === 'agentic')!.lens).toBe('En desarrollo · Probado en el tiempo');
+      expect(homepageEs.find((a) => a.id === 'agentic')!.lens).toBe('En desarrollo');
     });
 
     it('getHomepagePortfolioAreas derives facts from the taxonomy without retyping', () => {

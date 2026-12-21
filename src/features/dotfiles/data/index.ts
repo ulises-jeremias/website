@@ -3,8 +3,7 @@ import type { AttributionEntry, DotfilesLayer, NarrativeSection, ScreenshotItem 
 
 /**
  * Verified against github.com/ulises-jeremias/dotfiles (pushed 2026-12-21).
- * Personal chezmoi overlay for HorneroOS; absorbed agentic-workstation machine
- * provisioning (2026-12-03). Never link dead ulises-jeremias.github.io/dotfiles.
+ * Personal chezmoi overlay for HorneroOS. Never link dead ulises-jeremias.github.io/dotfiles.
  */
 export const verifiedFacts = {
   verifiedAt: '2026-12-21',
@@ -25,7 +24,6 @@ export const verifiedFacts = {
   applyCommand: 'chezmoi apply --source=/path/to/dotfiles --config ~/.config/chezmoi/dotfiles.toml',
   wikiUrl: 'https://github.com/ulises-jeremias/dotfiles/wiki',
   smartColorsWikiUrl: 'https://github.com/ulises-jeremias/dotfiles/wiki/Smart-Colors-System',
-  absorbedWorkstationRepoUrl: 'https://github.com/ulises-jeremias/agentic-workstation',
 } as const;
 
 export const dotfilesHeaderMedia = {
@@ -44,7 +42,7 @@ export const dotfilesLayers: DotfilesLayer[] = [
     details: [
       'Review source diffs before apply',
       'Host choices use documented chezmoi data',
-      'Absorbed agentic-workstation machine provisioning',
+      'Reproducible personal machine setup on Arch Linux',
     ],
     color: '#211218',
   },
@@ -105,7 +103,7 @@ const dotfilesLayersEs: Record<string, { label: string; description: string; det
     details: [
       'Revisar diferencias antes de aplicar cambios',
       'Opciones por equipo documentadas en chezmoi',
-      'Absorbió el aprovisionamiento de agentic-workstation',
+      'Configuración reproducible de máquina sobre Arch Linux',
     ],
   },
   scripts: {
@@ -167,9 +165,9 @@ export const narrativeSections: NarrativeSection[] = [
   },
   {
     id: 'stack',
-    title: 'A personal overlay that absorbed host setup',
+    title: 'A personal overlay on top of HorneroOS',
     paragraphs: [
-      'This is the personal chezmoi source for an Arch Linux workstation. After archiving agentic-workstation (2026-12-03), host machine provisioning returned here so one chezmoi source owns my personal overlay.',
+      'This is the personal chezmoi source for my Arch Linux workstation — keeping host preferences, shell tooling, and personal machine overrides declarative in one place.',
       'HorneroOS (horneroos.com) owns system defaults, appearance packs, the Quickshell interface, and stable system operations. HorneroConfig layers personal overrides without vendoring a second copy.',
     ],
   },
@@ -195,9 +193,9 @@ const narrativeSectionsEs: NarrativeSection[] = [
   },
   {
     id: 'stack',
-    title: 'Overlay personal que absorbió el host setup',
+    title: 'Un overlay personal sobre HorneroOS',
     paragraphs: [
-      'Es la fuente personal con chezmoi para mi estación de trabajo Arch Linux. Tras archivar agentic-workstation (2026-12-03), el aprovisionamiento del equipo volvió aquí para no duplicar dos repositorios chezmoi.',
+      'Es la fuente personal con chezmoi para mi estación de trabajo Arch Linux, manteniendo ajustes de entorno y preferencias en un único repositorio declarativo.',
       'HorneroOS (horneroos.com) mantiene el sistema operativo Wayland y sus ediciones; HorneroConfig agrega ajustes personales encima sin bifurcar los paquetes del sistema.',
     ],
   },
@@ -331,7 +329,7 @@ export const attributionEntries: AttributionEntry[] = [
     component: 'HorneroConfig',
     license: 'MIT',
     source: 'ulises-jeremias/dotfiles',
-    notes: 'Personal chezmoi source, absorbed workstation setup, and 2021 historical static captures.',
+    notes: 'Personal chezmoi source and desktop configuration overlay for HorneroOS.',
   },
   {
     component: 'Hornero shell (Quickshell)',
@@ -348,7 +346,7 @@ export function getLocalizedAttributionEntries(locale: Locale = 'en'): Attributi
       component: 'HorneroConfig',
       license: 'MIT',
       source: 'ulises-jeremias/dotfiles',
-      notes: 'Fuente personal con chezmoi, aprovisionamiento absorbido de workstation y capturas históricas de 2021.',
+      notes: 'Fuente personal con chezmoi y overlay de escritorio sobre HorneroOS.',
     },
     {
       component: 'Shell de Hornero (Quickshell)',
@@ -365,7 +363,6 @@ export const dotfilesMeta = {
   pinkSoft: '#e2bdc7',
   pinkMuted: '#d5c2c6',
   title: 'HorneroConfig — Personal chezmoi Overlay for HorneroOS',
-  description:
-    'HorneroConfig: my personal Arch Linux chezmoi overlay for HorneroOS (ulises-jeremias/dotfiles), including absorbed machine provisioning.',
+  description: 'HorneroConfig: my personal Arch Linux chezmoi overlay for HorneroOS (ulises-jeremias/dotfiles).',
   quote: 'Like the hornero, build your digital nest: robust, beautiful, and tailored to you.',
 };

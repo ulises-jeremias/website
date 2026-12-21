@@ -7,7 +7,7 @@ test.describe('homepage visual coverage', () => {
     await page.goto('/');
 
     const docks = page.locator('.atlas-world__dock');
-    await expect(docks).toHaveCount(10);
+    await expect(docks).toHaveCount(8);
     for (const dock of await docks.all()) {
       await expect(dock).not.toHaveAttribute('tabindex');
       await expect(dock.locator('img')).toHaveAttribute('alt', '');
@@ -58,7 +58,7 @@ test.describe('homepage visual coverage', () => {
     await page.goto('/');
 
     const sources = page.locator('.atlas-world__visual source[type="image/webp"]');
-    await expect(sources).toHaveCount(10);
+    await expect(sources).toHaveCount(8);
 
     const mismatches = await sources.evaluateAll(async (elements) => {
       const results = await Promise.all(
@@ -269,7 +269,7 @@ test.describe('homepage visual coverage', () => {
     await page.goto('/');
 
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('.atlas-world')).toHaveCount(10);
+    await expect(page.locator('.atlas-world')).toHaveCount(8);
     await expect(page.locator('#project-atlas')).toBeVisible();
     await expect(page.locator('#project-atlas-guide')).toBeVisible();
     await expect(page.locator('.nest-status')).toBeVisible();
@@ -300,7 +300,7 @@ test.describe('homepage visual coverage', () => {
     await page.goto('/');
 
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('.atlas-world')).toHaveCount(10);
+    await expect(page.locator('.atlas-world')).toHaveCount(8);
     await expect(page.locator('#project-atlas-guide')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Featured work' })).toBeHidden();
     await expect(page.locator('.featured-areas')).toBeVisible();
@@ -401,7 +401,7 @@ test.describe('homepage visual coverage', () => {
     await page.goto('/');
 
     await expect(page.locator('.synthwave-environment')).toBeVisible();
-    await expect(page.locator('.atlas-world')).toHaveCount(10);
+    await expect(page.locator('.atlas-world')).toHaveCount(8);
 
     await expect(page).toHaveScreenshot('home-desktop-reduced-motion.png', {
       fullPage: false,

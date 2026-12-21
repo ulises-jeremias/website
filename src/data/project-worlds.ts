@@ -85,7 +85,7 @@ export const projectWorlds: ProjectWorld[] = [
     priority: 10,
     featured: true,
     subdomain: 'dotfiles',
-    relatedWorlds: ['workstation', 'open-source'],
+    relatedWorlds: ['toolkit', 'open-source'],
   },
   {
     id: 'toolkit',
@@ -99,35 +99,7 @@ export const projectWorlds: ProjectWorld[] = [
     priority: 20,
     featured: true,
     subdomain: 'agents',
-    relatedWorlds: ['workstation', 'community'],
-  },
-  {
-    id: 'workstation',
-    slug: 'agentic-workstation',
-    title: 'Agentic Workstation',
-    description: 'Archived & absorbed — provisioning merged into HorneroConfig & Agent Toolkit',
-    path: '/agentic-workstation',
-    theme: 'workstation',
-    accent: 'cyan',
-    illustration: 'workstation',
-    priority: 30,
-    featured: true,
-    subdomain: 'workstation',
-    relatedWorlds: ['toolkit', 'dotfiles', 'community'],
-  },
-  {
-    id: 'harness',
-    slug: 'agentic-harness',
-    title: 'Agentic Harness',
-    description: 'Absorbed — evolved into minimal .veasel/ starter for Veasel Code',
-    path: '/agentic-harness',
-    theme: 'harness',
-    accent: 'emerald',
-    illustration: 'persistent-workspace',
-    priority: 35,
-    featured: true,
-    subdomain: 'harness',
-    relatedWorlds: ['toolkit', 'workstation', 'community'],
+    relatedWorlds: ['dotfiles', 'community'],
   },
   {
     id: 'v',
@@ -208,7 +180,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'projects',
     slug: 'projects',
     title: 'Projects',
-    description: 'Projects — curated portfolio & audited repository ledger',
+    description: 'Projects — curated portfolio & active ecosystem catalog',
     path: '/projects',
     theme: 'projects',
     accent: 'violet',
@@ -241,14 +213,6 @@ const projectWorldTranslationsEs: Record<string, { title: string; description: s
     title: 'Agent Toolkit',
     description: `${inventoryStrip()} — catálogo portable en agent-toolkit.io`,
   },
-  workstation: {
-    title: 'Agentic Workstation',
-    description: 'Archivado y absorbido — integrado en HorneroConfig y Agent Toolkit',
-  },
-  harness: {
-    title: 'Agentic Harness',
-    description: 'Absorbido — evolucionó al starter mínimo .veasel/ para Veasel Code',
-  },
   v: {
     title: 'Ecosistema V',
     description: 'Vlang Science (VSL, VTL), Vulpi, RxV, setup-v y contribuciones al compilador',
@@ -267,7 +231,7 @@ const projectWorldTranslationsEs: Record<string, { title: string; description: s
   },
   projects: {
     title: 'Proyectos',
-    description: 'Proyectos — portafolio curado y registro auditado',
+    description: 'Proyectos — portafolio curado y catálogo activo',
   },
   'open-source': {
     title: 'Código abierto',
@@ -305,36 +269,22 @@ export type CrossLink = {
 };
 
 export const crossLinks: CrossLink[] = [
-  { from: 'workstation', to: 'toolkit', label: 'Provisioning absorbed into HorneroConfig & Agent Toolkit' },
-  { from: 'toolkit', to: 'workstation', label: 'Successor to Workstation agent capabilities' },
-  { from: 'toolkit', to: 'harness', label: 'Pairs portable skills with .veasel/ starters' },
-  { from: 'harness', to: 'toolkit', label: 'Calls Agent Toolkit skills alongside Veasel Code' },
-  { from: 'workstation', to: 'harness', label: 'Historical workstation companion' },
-  { from: 'dotfiles', to: 'workstation', label: 'Absorbed Workstation machine provisioning' },
-  { from: 'workstation', to: 'dotfiles', label: 'Succeeded by HorneroConfig (dotfiles)' },
+  { from: 'dotfiles', to: 'toolkit', label: 'Pairs personal Linux config with portable agent tooling' },
   { from: 'v', to: 'open-source', label: 'Vlang Science & V compiler contributions' },
   { from: 'create-awesome', to: 'community', label: 'Join the shared community' },
   { from: 'blog', to: 'community', label: 'Continue in Discord' },
   { from: 'toolkit', to: 'community', label: 'Discuss or contribute' },
   { from: 'dotfiles', to: 'community', label: 'Contribute through the Digital Nest community' },
-  { from: 'workstation', to: 'community', label: 'Discuss Personal DX evolution' },
   { from: 'projects', to: 'open-source', label: 'See contributions' },
 ];
 
 const crossLinksEs: string[] = [
-  'Aprovisionamiento absorbido por HorneroConfig y Agent Toolkit',
-  'Sucesor de las capacidades agénticas de Workstation',
-  'Combina habilidades portables con starters .veasel/',
-  'Invoca habilidades de Agent Toolkit junto a Veasel Code',
-  'Acompañante histórico de Workstation',
-  'Absorbió el aprovisionamiento de máquina de Workstation',
-  'Sucedido por HorneroConfig (dotfiles)',
+  'Combina configuración personal Linux con herramientas agénticas portables',
   'Contribuciones a Vlang Science y al compilador de V',
   'Sumate a la comunidad compartida',
   'Continuar en Discord',
   'Debatir o contribuir',
   'Contribuir a través de la comunidad Digital Nest',
-  'Conversar sobre la evolución de Personal DX',
   'Ver contribuciones',
 ];
 
