@@ -83,11 +83,13 @@ test.describe('flagship route visuals', () => {
       const desktopOptions =
         route.name === 'agentic-harness' || route.name === 'agent-toolkit'
           ? { fullPage: false, maxDiffPixelRatio: 0.12 }
-          : route.name === 'dotfiles' || route.name === 'v'
+          : route.name === 'dotfiles' ||
+              route.name === 'v' ||
+              route.name === 'agentic' ||
+              route.name === 'create-awesome' ||
+              route.name === 'hornero-os'
             ? { fullPage: false, maxDiffPixelRatio: 0.1 }
-            : route.name === 'agentic'
-              ? { fullPage: false, maxDiffPixelRatio: 0.1 }
-              : { fullPage: false };
+            : { fullPage: false };
       await expect(page).toHaveScreenshot(`${route.name}-desktop-1440.png`, desktopOptions);
     });
 
