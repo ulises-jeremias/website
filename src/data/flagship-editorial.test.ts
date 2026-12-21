@@ -29,16 +29,6 @@ const routes: RouteSpec[] = [
     entryId: 'agent-toolkit',
   },
   {
-    route: '/agentic-workstation',
-    source: 'src/features/workstation/components/WorkstationSystemMap.astro',
-    entryId: 'agentic-workstation',
-  },
-  {
-    route: '/agentic-harness',
-    source: 'src/features/agentic-harness/components/AgenticHarnessView.astro',
-    entryId: 'agentic-harness',
-  },
-  {
     route: '/dotfiles',
     source: 'src/features/dotfiles/components/DotfilesWorld.astro',
     entryId: 'horneroconfig',
@@ -146,17 +136,6 @@ describe('flagship editorial contract — route implementation (#394)', () => {
     expect(toolkitView).toContain('<CommunityWorkshopLink');
     expect(toolkitNexus).toContain('toolkitMeta.websiteUrl');
 
-    // Workstation: archived/absorbed retrospective + WorldDock successor links
-    const workstation = readSource('src/features/workstation/components/WorkstationSystemMap.astro');
-    expect(workstation).toContain('WorldDock');
-    expect(workstation).toContain('workstationUrls.agentToolkitSite');
-
-    // Harness: AgenticHarnessView + Veasel / Toolkit CTAs + crossLinks
-    const harnessView = readSource('src/features/agentic-harness/components/AgenticHarnessView.astro');
-    expect(harnessView).toContain('harnessMeta.veaselUrl');
-    expect(harnessView).toContain('harnessMeta.toolkitUrl');
-    expect(harnessView).toContain('copy.crossLinks');
-
     // Dotfiles: review command + HorneroOS live site + community
     const dotfiles = readSource('src/features/dotfiles/components/DotfilesWorld.astro');
     expect(dotfiles).toContain('reviewCommand');
@@ -184,20 +163,11 @@ describe('flagship editorial contract — route implementation (#394)', () => {
 
   it('bespoke visual compositions are preserved (no template homogenization)', () => {
     expect(readSource('src/features/agent-toolkit/components/CapabilityNexus.astro')).toContain('atk-nexus__svg');
-    expect(readSource('src/features/workstation/components/WorkstationSystemMap.astro')).toContain('ws-map__svg');
-    expect(readSource('src/features/agentic-harness/components/PersistenceCore.astro')).toBeTruthy();
     expect(readSource('src/features/dotfiles/components/LayersDiagram.astro')).toBeTruthy();
     expect(readSource('src/features/v/components/VComputationalLab.astro')).toContain('v-lab__header');
     expect(readSource('src/features/create-awesome/components/CreateAwesomeWorld.astro')).toContain(
       'ca-world__hero-ledger',
     );
-  });
-
-  it('Harness problem-first proposition & Dec 2026 .veasel/ starter evolution are preserved', () => {
-    const harnessData = readSource('src/features/agentic-harness/data/index.ts');
-    expect(harnessData).toContain('Your coding agent sessions are temporary');
-    expect(harnessData).toContain('.veasel/ starter');
-    expect(harnessData).toContain('https://www.veasel.dev');
   });
 
   it('HorneroConfig public name is preserved with /dotfiles canonical', () => {

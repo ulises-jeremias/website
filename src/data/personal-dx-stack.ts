@@ -2,48 +2,40 @@ import { z } from 'astro/zod';
 import type { CanonicalStatus, Locale } from '../i18n/types.js';
 
 /**
- * Canonical Personal DX stack model — updated for the 2026-12-21 audit:
+ * Canonical Personal DX & Agentic stack model — active systems only:
  * - HorneroOS (https://www.horneroos.com) + HorneroConfig (ulises-jeremias/dotfiles)
- *   now own the Linux desktop & personal chezmoi overlay (absorbing agentic-workstation).
+ *   own the Arch-based Wayland desktop and personal chezmoi overlay.
  * - Agent Toolkit (https://www.agent-toolkit.io) owns portable skills, agents, loops,
- *   and MCP plugins, decoupled from Veasel Code.
+ *   and MCP plugins across assistants.
  * - Veasel Code (https://www.veasel.dev) owns local-first SQLite agent runtime,
  *   desktop/TUI surfaces, and execution state.
- * - Agentic Harness (ulises-jeremias/agentic-harness) evolved from the global workspace
- *   monolith into a minimal per-repo `.veasel/` starter template.
  */
 
-export const stackRoleSchema = z.enum(['environment', 'machine', 'platform', 'workspace']);
+export const stackRoleSchema = z.enum(['environment', 'platform', 'runtime']);
 export type StackRole = z.infer<typeof stackRoleSchema>;
 
 export const stackProjectSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  /** Site route when the project has a first-class page, else undefined. */
   path: z.string().startsWith('/').optional(),
   repo: z.string().min(1),
   websiteUrl: z.string().url().optional(),
   canonicalStatus: z.enum(['own-website', 'archived', 'absorbed']).default('own-website'),
   isArchived: z.boolean().default(false),
-  successorLabel: z.string().optional(),
-  successorUrl: z.string().optional(),
   role: stackRoleSchema,
-  /** One sentence, responsibility-first. */
   responsibility: z.string().min(1),
-  /** Concepts this project owns outright. */
   owns: z.array(z.string()).min(1),
-  /** What it deliberately does NOT own — boundaries are the point. */
   doesNotOwn: z.array(z.string()).default([]),
   verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
 export type StackProject = z.infer<typeof stackProjectSchema>;
 
-export const stackProjectIdsSchema = z.enum(['dotfiles', 'agentic-workstation', 'agent-toolkit', 'agentic-harness']);
+export const stackProjectIdsSchema = z.enum(['dotfiles', 'agent-toolkit', 'veasel', 'hornero-os']);
 export type StackProjectId = z.infer<typeof stackProjectIdsSchema>;
 
 export interface CurrentStackNode {
-  id: 'veasel' | 'agent-toolkit' | 'hornero' | 'veasel-starter';
+  id: 'veasel' | 'agent-toolkit' | 'hornero';
   title: string;
   subtitle: string;
   path: string;
@@ -52,7 +44,6 @@ export interface CurrentStackNode {
   canonicalStatus: CanonicalStatus;
   repoOnly?: boolean;
   responsibility: string;
-  replaces?: string;
 }
 
 export const STACK_PROJECTS: StackProject[] = [
@@ -65,25 +56,9 @@ export const STACK_PROJECTS: StackProject[] = [
     isArchived: false,
     role: 'environment',
     responsibility:
-      'Personal chezmoi overlay on top of HorneroOS — absorbed agentic-workstation provisioning while keeping personal overrides isolated.',
-    owns: ['Personal user-level configuration and chezmoi setup', 'Personal machine provisioning overlay'],
+      'Personal chezmoi overlay on top of HorneroOS — keeping personal overrides and machine configuration clean and isolated.',
+    owns: ['Personal user-level configuration and chezmoi setup', 'Personal machine overrides'],
     doesNotOwn: ['Portable AI skills catalog', 'Veasel SQLite runtime state', 'HorneroOS system defaults & ISO'],
-    verifiedAt: '2026-12-21',
-  },
-  {
-    id: 'agentic-workstation',
-    title: 'Agentic Workstation',
-    path: '/agentic-workstation',
-    repo: 'ulises-jeremias/agentic-workstation',
-    canonicalStatus: 'absorbed',
-    isArchived: true,
-    successorLabel: 'HorneroConfig & Agent Toolkit',
-    successorUrl: 'https://www.agent-toolkit.io',
-    role: 'machine',
-    responsibility:
-      'Archived machine-provisioning repo; chezmoi host setup merged back into HorneroConfig (dotfiles) and capabilities moved to Agent Toolkit.',
-    owns: ['Historical chezmoi profile experiment (archived 2026-12-03)'],
-    doesNotOwn: ['Active skills or agents', 'Active runtime execution', 'Current machine provisioning'],
     verifiedAt: '2026-12-21',
   },
   {
@@ -106,20 +81,18 @@ export const STACK_PROJECTS: StackProject[] = [
     verifiedAt: '2026-12-21',
   },
   {
-    id: 'agentic-harness',
-    title: 'Agentic Harness',
-    path: '/agentic-harness',
-    repo: 'ulises-jeremias/agentic-harness',
+    id: 'veasel',
+    title: 'Veasel Code',
+    path: '/agentic',
+    repo: 'veasel-labs/veasel',
     websiteUrl: 'https://www.veasel.dev',
-    canonicalStatus: 'absorbed',
+    canonicalStatus: 'own-website',
     isArchived: false,
-    successorLabel: 'Veasel Code (.veasel/ starter)',
-    successorUrl: 'https://www.veasel.dev',
-    role: 'workspace',
+    role: 'runtime',
     responsibility:
-      'Evolved from a global workspace monolith into a minimal per-repo .veasel/ starter template paired with Veasel Code.',
-    owns: ['Minimal per-repo .veasel/project.json, .veasel/memory.md, and AGENTS.md starter'],
-    doesNotOwn: ['Retired global packs/personas monolith', 'SQLite runtime engine (owned by Veasel Code)'],
+      'Local-first AI agent orchestration runtime written in V with SQLite state, desktop ops board, and Obsidian TUI.',
+    owns: ['Local-first SQLite workspace state', 'Agent orchestration, Focus Session & Ops Board', 'TUI execution'],
+    doesNotOwn: ['Portable cross-IDE skills catalog', 'Linux desktop defaults'],
     verifiedAt: '2026-12-21',
   },
 ];
@@ -135,7 +108,6 @@ export const CURRENT_AGENTIC_STACK: CurrentStackNode[] = [
     canonicalStatus: 'own-website',
     responsibility:
       'Owns local-first SQLite workspace state, agent orchestration, desktop ops board, and TUI execution.',
-    replaces: 'Retired Agentic Harness global monolith runtime',
   },
   {
     id: 'agent-toolkit',
@@ -149,18 +121,6 @@ export const CURRENT_AGENTIC_STACK: CurrentStackNode[] = [
       'Owns portable SKILL.md catalogs, agent definitions, loops, and MCP templates across all major coding assistants.',
   },
   {
-    id: 'veasel-starter',
-    title: 'Agentic Harness (.veasel/)',
-    subtitle: 'Minimal per-repo starter',
-    path: '/agentic-harness',
-    websiteUrl: 'https://www.veasel.dev',
-    repoUrl: 'https://github.com/ulises-jeremias/agentic-harness',
-    canonicalStatus: 'absorbed',
-    responsibility:
-      'Provides a lightweight per-repo .veasel/ starter that routes runtime state and execution to Veasel Code.',
-    replaces: 'Global packs/personas workspace directory',
-  },
-  {
     id: 'hornero',
     title: 'HorneroOS & HorneroConfig',
     subtitle: 'Linux desktop & personal overlay',
@@ -169,37 +129,27 @@ export const CURRENT_AGENTIC_STACK: CurrentStackNode[] = [
     repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
     canonicalStatus: 'own-website',
     responsibility:
-      'HorneroOS ships the Wayland desktop OS; HorneroConfig (dotfiles) layers personal chezmoi config and absorbed machine setup.',
-    replaces: 'Archived Agentic Workstation host provisioning',
+      'HorneroOS ships the Wayland desktop OS; HorneroConfig (dotfiles) layers personal chezmoi configuration on top.',
   },
 ];
 
-const currentStackEs: Record<CurrentStackNode['id'], { subtitle: string; responsibility: string; replaces?: string }> =
-  {
-    veasel: {
-      subtitle: 'Runtime local-first y superficie operativa',
-      responsibility:
-        'Gestiona el estado SQLite local-first, orquestación de agentes, tablero desktop y ejecución en TUI.',
-      replaces: 'Reemplaza el antiguo monolito global de Agentic Harness',
-    },
-    'agent-toolkit': {
-      subtitle: 'Catálogo portable de capacidades',
-      responsibility:
-        'Define habilidades SKILL.md, agentes, bucles y plantillas MCP portables para todos los asistentes de código.',
-    },
-    'veasel-starter': {
-      subtitle: 'Starter mínimo por repositorio',
-      responsibility:
-        'Provee un starter liviano .veasel/ por repositorio que delega el estado de ejecución en Veasel Code.',
-      replaces: 'Reemplaza la estructura global de packs y personas',
-    },
-    hornero: {
-      subtitle: 'Escritorio Linux y overlay personal',
-      responsibility:
-        'HorneroOS provee el sistema Wayland; HorneroConfig (dotfiles) suma la configuración personal con chezmoi.',
-      replaces: 'Absorbió el aprovisionamiento archivado de Agentic Workstation',
-    },
-  };
+const currentStackEs: Record<CurrentStackNode['id'], { subtitle: string; responsibility: string }> = {
+  veasel: {
+    subtitle: 'Runtime local-first y superficie operativa',
+    responsibility:
+      'Gestiona el estado SQLite local-first, orquestación de agentes, tablero desktop y ejecución en TUI.',
+  },
+  'agent-toolkit': {
+    subtitle: 'Catálogo portable de capacidades',
+    responsibility:
+      'Define habilidades SKILL.md, agentes, bucles y plantillas MCP portables para todos los asistentes de código.',
+  },
+  hornero: {
+    subtitle: 'Escritorio Linux y overlay personal',
+    responsibility:
+      'HorneroOS provee el sistema Wayland; HorneroConfig (dotfiles) suma la configuración personal con chezmoi.',
+  },
+};
 
 export function getLocalizedCurrentAgenticStack(locale: Locale = 'en'): CurrentStackNode[] {
   if (locale === 'en') return CURRENT_AGENTIC_STACK;
@@ -207,24 +157,19 @@ export function getLocalizedCurrentAgenticStack(locale: Locale = 'en'): CurrentS
     ...node,
     subtitle: currentStackEs[node.id].subtitle,
     responsibility: currentStackEs[node.id].responsibility,
-    replaces: currentStackEs[node.id].replaces,
   }));
 }
 
-/** Lookup by registry id. */
 export function getStackProject(id: StackProjectId, locale: Locale = 'en'): StackProject | undefined {
   return getLocalizedStackProjects(locale).find((project) => project.id === id);
 }
 
 export function getLocalizedStackProjects(locale: Locale = 'en'): StackProject[] {
   if (locale === 'en') return STACK_PROJECTS;
-  const esResponsibilities: Record<StackProjectId, string> = {
-    dotfiles: 'Overlay personal con chezmoi sobre HorneroOS — absorbió el aprovisionamiento de agentic-workstation.',
-    'agentic-workstation':
-      'Repositorio archivado de aprovisionamiento; la configuración chezmoi volvió a HorneroConfig y las capacidades pasaron a Agent Toolkit.',
+  const esResponsibilities: Partial<Record<StackProjectId, string>> = {
+    dotfiles: 'Overlay personal con chezmoi sobre HorneroOS manteniendo preferencias aisladas.',
     'agent-toolkit': 'Capacidades agénticas portables (skills, agentes, bucles, MCP) desacopladas de Veasel Code.',
-    'agentic-harness':
-      'Evolucionó de un monolito global hacia un starter mínimo .veasel/ por repositorio conectado a Veasel Code.',
+    veasel: 'Runtime local-first de orquestación de agentes en V con estado SQLite, escritorio y TUI.',
   };
   return STACK_PROJECTS.map((project) => ({
     ...project,
@@ -232,9 +177,8 @@ export function getLocalizedStackProjects(locale: Locale = 'en'): StackProject[]
   }));
 }
 
-/** Projects in canonical narrative order: environment → machine → platform → workspace. */
 export function stackByNarrative(locale: Locale = 'en'): StackProject[] {
-  const order: StackRole[] = ['environment', 'machine', 'platform', 'workspace'];
+  const order: StackRole[] = ['environment', 'platform', 'runtime'];
   const list = getLocalizedStackProjects(locale);
   return order
     .map((role) => list.find((project) => project.role === role))
@@ -257,18 +201,18 @@ export const ADOPTION_PATHS: AdoptionPath[] = [
       'Install from agent-toolkit.io: deploys to Claude Code, Cursor, OpenCode, Copilot, Codex, Gemini CLI, Windsurf, Pi, and Muse Code.',
   },
   {
+    id: 'local-runtime',
+    need: 'I want local-first AI agent orchestration with SQLite state and desktop/TUI surfaces',
+    projectId: 'veasel',
+    detail:
+      'Use Veasel Code (veasel.dev) for focused sessions, ops boards, and self-hosted local-first agent workflows.',
+  },
+  {
     id: 'reproducible-machine',
     need: 'I want a reproducible Arch Wayland desktop and personal chezmoi overlay',
     projectId: 'dotfiles',
     detail:
-      'Install HorneroOS v0.3.0 from horneroos.com and layer HorneroConfig (dotfiles), which absorbed the archived agentic-workstation setup.',
-  },
-  {
-    id: 'persistent-context',
-    need: 'I want local-first agent orchestration with per-repo .veasel/ starters',
-    projectId: 'agentic-harness',
-    detail:
-      'Use Veasel Code (veasel.dev) with the minimal .veasel/ starter from agentic-harness — no global workspace monolith needed.',
+      'Install HorneroOS v0.3.0 from horneroos.com and layer HorneroConfig (dotfiles) for personal user-level overrides.',
   },
   {
     id: 'full-stack',
@@ -287,15 +231,15 @@ export function getLocalizedAdoptionPaths(locale: Locale = 'en'): AdoptionPath[]
       detail:
         'Instalalo desde agent-toolkit.io: funciona en Claude Code, Cursor, OpenCode, Copilot, Codex, Gemini CLI, Windsurf, Pi y Muse Code.',
     },
+    'local-runtime': {
+      need: 'Quiero orquestación local-first de agentes con estado SQLite e interfaz desktop/TUI',
+      detail:
+        'Usá Veasel Code (veasel.dev) para sesiones enfocadas, tableros operativos y flujos agénticos self-hosted.',
+    },
     'reproducible-machine': {
       need: 'Quiero un escritorio Wayland reproducible sobre Arch y un overlay personal con chezmoi',
       detail:
-        'Instalá HorneroOS v0.3.0 desde horneroos.com y sumá HorneroConfig (dotfiles), que absorbió la configuración de agentic-workstation.',
-    },
-    'persistent-context': {
-      need: 'Quiero orquestación local-first de agentes con starters .veasel/ por repositorio',
-      detail:
-        'Usá Veasel Code (veasel.dev) junto al starter mínimo .veasel/ de agentic-harness — sin monolitos globales.',
+        'Instalá HorneroOS v0.3.0 desde horneroos.com y sumá HorneroConfig (dotfiles) para tus ajustes personales.',
     },
     'full-stack': {
       need: 'Quiero combinar Veasel Code, Agent Toolkit y HorneroOS',
@@ -315,29 +259,22 @@ export type OwnershipMark =
 
 export interface OwnershipRow {
   concept: string;
-  workstation: OwnershipMark;
+  hornero: OwnershipMark;
   toolkit: OwnershipMark;
-  harness: OwnershipMark;
+  veasel: OwnershipMark;
   project: OwnershipMark;
 }
 
 export const OWNERSHIP_MATRIX: OwnershipRow[] = [
-  {
-    concept: 'Machine provisioning (absorbed into dotfiles)',
-    workstation: 'owns',
-    toolkit: 'no',
-    harness: 'no',
-    project: 'no',
-  },
-  { concept: 'Skill / agent definitions', workstation: 'installs', toolkit: 'owns', harness: 'uses', project: 'no' },
-  { concept: 'Loop definitions', workstation: 'installs', toolkit: 'owns', harness: 'uses', project: 'no' },
-  { concept: 'SQLite runtime & history (Veasel)', workstation: 'no', toolkit: 'no', harness: 'state', project: 'no' },
-  { concept: 'Per-repo .veasel/ starter', workstation: 'no', toolkit: 'reads', harness: 'owns', project: 'owns' },
-  { concept: 'Local intent (AGENTS.md)', workstation: 'no', toolkit: 'respects', harness: 'collects', project: 'owns' },
+  { concept: 'Wayland desktop & chezmoi overlay', hornero: 'owns', toolkit: 'no', veasel: 'no', project: 'no' },
+  { concept: 'Skill / agent definitions', hornero: 'no', toolkit: 'owns', veasel: 'uses', project: 'no' },
+  { concept: 'Loop definitions', hornero: 'no', toolkit: 'owns', veasel: 'uses', project: 'no' },
+  { concept: 'SQLite runtime & session state', hornero: 'no', toolkit: 'no', veasel: 'owns', project: 'no' },
+  { concept: 'Local intent (AGENTS.md)', hornero: 'no', toolkit: 'respects', veasel: 'reads', project: 'owns' },
 ];
 
 export const PRECEDENCE_CHAIN = [
-  { level: 'Project intent', example: 'AGENTS.md, .veasel/project.json, local specs' },
+  { level: 'Project intent', example: 'AGENTS.md, local specs, repository rules' },
   { level: 'Veasel Code runtime', example: 'Local-first SQLite sessions and ops state' },
   { level: 'Agent Toolkit defaults', example: 'Portable skills, agents, profiles' },
   { level: 'AI tool defaults', example: 'Native behavior of your assistant' },
@@ -346,7 +283,7 @@ export const PRECEDENCE_CHAIN = [
 export function getLocalizedPrecedenceChain(locale: Locale = 'en') {
   if (locale === 'en') return PRECEDENCE_CHAIN;
   return [
-    { level: 'Intención del proyecto', example: 'AGENTS.md, .veasel/project.json, especificaciones locales' },
+    { level: 'Intención del proyecto', example: 'AGENTS.md, especificaciones locales y reglas del repo' },
     { level: 'Runtime de Veasel Code', example: 'Sesiones SQLite local-first y estado operativo' },
     { level: 'Catálogo de Agent Toolkit', example: 'Habilidades, agentes y perfiles portables' },
     { level: 'Valores nativos del asistente', example: 'Comportamiento base de tu herramienta de IA' },

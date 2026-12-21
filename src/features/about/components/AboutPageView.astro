@@ -30,23 +30,13 @@ type TrajectoryStage = {
 const trajectory: TrajectoryStage[] = isEs
   ? [
       {
-        id: 'foundations',
-        tone: 'cyan',
-        period: 'Bases',
-        mapLabel: 'Herramientas DX',
-        mapShort: 'HERR. DX',
-        heading: 'Las herramientas nacen en la mesa de trabajo',
-        body: 'Empecé construyendo utilidades CLI, automatización y un escritorio Linux que reconstruía a mano hasta hacerlo declarativo. Ese camino también incluye la coautoría y mantenimiento de Gura, un formato de configuración legible para humanos.',
-        links: [{ href: 'https://gura.netlify.app', label: 'Gura', external: true }],
-      },
-      {
         id: 'v-science',
         tone: 'blue',
         period: 'Desde 2019',
         mapLabel: 'Vlang Science y Vulpi',
         mapShort: 'V + CIENCIA',
         heading: 'Construir un ecosistema científico y visual en V',
-        body: 'Fundé Vlang Science en 2019 y hoy coordino 14 repositorios activos: VSL para cálculo científico, VTL para tensores y autograd, y herramientas como Studio, VDL, VQL y VPQC, junto a Vulpi para apps de escritorio en V, RxV y setup-v (absorbiendo el legado de cmathl dentro de VSL).',
+        body: 'Fundé Vlang Science en 2019 y coordino 14 repositorios activos: VSL para cálculo científico, VTL para tensores y autograd, y módulos como Studio, VDL, VQL y VPQC, junto a Vulpi para apps nativas WebView en V, RxV y setup-v.',
         links: [
           { href: localizePath('/v', locale), label: 'Explorar V y Vlang Science' },
           { href: 'https://vulpi-apps.github.io', label: 'Vulpi', external: true },
@@ -59,17 +49,17 @@ const trajectory: TrajectoryStage[] = isEs
         mapLabel: 'Composición de apps',
         mapShort: 'COMPOSICIÓN',
         heading: 'Componer aplicaciones por piezas',
-        body: 'Create Awesome Node App nació en 2020 para combinar una plantilla base con extensiones en lugar de copiar starters. Sus hermanos en Python, V y Rust comparten ese modelo, y sigo manteniendo Recoil DevTools.',
+        body: 'Create Awesome nació en 2020 para combinar una plantilla base con extensiones en lugar de copiar starters estáticos, hoy disponible en Node.js, Python, V y Rust.',
         links: [{ href: localizePath('/create-awesome', locale), label: 'Explorar Create Awesome' }],
       },
       {
         id: 'linux',
         tone: 'pink',
-        period: 'HorneroConfig → HorneroOS v0.3.0',
+        period: 'HorneroConfig y HorneroOS v0.3.0',
         mapLabel: 'Sistemas Linux',
         mapShort: 'HORNERO OS',
         heading: 'Un sistema Linux propio y reproducible',
-        body: 'HorneroConfig sigue siendo mi overlay declarativo con chezmoi sobre Hyprland, Wayland y Quickshell, y evolucionó hacia HorneroOS v0.3.0: una distribución basada en Arch Linux con variantes Desktop, Studio y Gaming, instalador Calamares e ISO en vivo (absorbiendo el prototipo anterior de Royal-Linux y el setup Linux de Workstation).',
+        body: 'HorneroConfig es mi overlay declarativo con chezmoi sobre Hyprland, Wayland y Quickshell, y dio origen a HorneroOS v0.3.0: una distribución basada en Arch Linux con ediciones Desktop, Studio y Gaming, instalador Calamares e ISO en vivo.',
         links: [
           { href: 'https://www.horneroos.com', label: 'horneroos.com', external: true },
           { href: localizePath('/hornero-os', locale), label: 'HorneroOS' },
@@ -83,7 +73,7 @@ const trajectory: TrajectoryStage[] = isEs
         mapLabel: 'Veasel Code y agentes',
         mapShort: 'VEASEL CODE',
         heading: 'Llevar la ingeniería de sistemas al coding agéntico',
-        body: 'Mi foco principal hoy es Veasel Code (veasel.dev), un entorno y harness de código asistido por agentes que continúa el modelo de contexto persistente iniciado en Agentic Harness, junto a Agent Toolkit (agent-toolkit.io) para distribuir skills, agentes y loops entre asistentes.',
+        body: 'Mi foco principal hoy es Veasel Code (veasel.dev), un runtime local-first de orquestación de agentes con estado SQLite, escritorio y TUI, junto a Agent Toolkit (agent-toolkit.io) para distribuir skills, agentes y loops entre asistentes.',
         links: [
           { href: 'https://veasel.dev', label: 'veasel.dev', external: true },
           { href: 'https://agent-toolkit.io', label: 'agent-toolkit.io', external: true },
@@ -93,23 +83,13 @@ const trajectory: TrajectoryStage[] = isEs
     ]
   : [
       {
-        id: 'foundations',
-        tone: 'cyan',
-        period: 'Foundations',
-        mapLabel: 'Developer tooling',
-        mapShort: 'DEV TOOLING',
-        heading: 'Developer tools begin at the workbench',
-        body: 'I started with command-line tools, automation, and a Linux desktop I kept rebuilding by hand until it became declarative. That foundation also includes co-authoring and maintaining Gura, a human-readable configuration format.',
-        links: [{ href: 'https://gura.netlify.app', label: 'Gura', external: true }],
-      },
-      {
         id: 'v-science',
         tone: 'blue',
         period: 'Since 2019',
         mapLabel: 'Vlang Science & Vulpi',
         mapShort: 'V + SCIENCE',
         heading: 'Give V a scientific and desktop ecosystem',
-        body: 'I founded Vlang Science in 2019 and steward its 14 active repositories: VSL for scientific computing, VTL for tensors and autograd, and packages like Studio, VDL, VQL, and VPQC — alongside Vulpi for V desktop apps, RxV reactive streams, and setup-v (with early cmathl work absorbed into VSL).',
+        body: 'I founded Vlang Science in 2019 and steward its 14 active repositories: VSL for scientific computing, VTL for tensors and autograd, and modules like Studio, VDL, VQL, and VPQC — alongside Vulpi for native WebView desktop apps in V, RxV reactive streams, and setup-v.',
         links: [
           { href: localizePath('/v', locale), label: 'Explore V & Vlang Science' },
           { href: 'https://vulpi-apps.github.io', label: 'Vulpi', external: true },
@@ -122,17 +102,17 @@ const trajectory: TrajectoryStage[] = isEs
         mapLabel: 'App composition',
         mapShort: 'APP COMPOSE',
         heading: 'Compose applications from parts',
-        body: 'Create Awesome Node App began in 2020 as a way to combine a base template with extensions instead of copying static starters. Python, V, and Rust siblings share that model, alongside ongoing maintenance of Recoil DevTools.',
+        body: 'Create Awesome began in 2020 as a way to combine a base template with extensions instead of copying static starters, now spanning Node.js, Python, V, and Rust.',
         links: [{ href: localizePath('/create-awesome', locale), label: 'Explore Create Awesome' }],
       },
       {
         id: 'linux',
         tone: 'pink',
-        period: 'HorneroConfig → HorneroOS v0.3.0',
+        period: 'HorneroConfig & HorneroOS v0.3.0',
         mapLabel: 'Linux systems',
         mapShort: 'HORNERO OS',
         heading: 'Ship a reproducible Arch + Wayland Linux system',
-        body: 'HorneroConfig remains my personal chezmoi overlay for Hyprland and Quickshell, and grew into HorneroOS v0.3.0 — a full Arch-based Linux OS with Desktop, Studio, and Gaming variants, Calamares installer, and live ISOs (absorbing earlier Royal-Linux and Workstation OS setup work).',
+        body: 'HorneroConfig is my personal chezmoi overlay for Hyprland and Quickshell, paired with HorneroOS v0.3.0 — an Arch-based Wayland Linux OS with Desktop, Studio, and Gaming editions, Calamares installer, and live ISOs.',
         links: [
           { href: 'https://www.horneroos.com', label: 'horneroos.com', external: true },
           { href: localizePath('/hornero-os', locale), label: 'HorneroOS' },
@@ -146,7 +126,7 @@ const trajectory: TrajectoryStage[] = isEs
         mapLabel: 'Veasel Code & agents',
         mapShort: 'VEASEL CODE',
         heading: 'Carry systems thinking into agentic engineering',
-        body: 'My flagship active project is Veasel Code (veasel.dev), an agentic coding harness that advances the persistent workspace-context discipline pioneered in Agentic Harness, paired with Agent Toolkit (agent-toolkit.io) for portable skills, agents, and loops.',
+        body: 'My flagship active project is Veasel Code (veasel.dev), a local-first AI agent orchestration runtime with SQLite state, desktop ops board, and TUI, paired with Agent Toolkit (agent-toolkit.io) for portable skills, agents, and loops.',
         links: [
           { href: 'https://veasel.dev', label: 'veasel.dev', external: true },
           { href: 'https://agent-toolkit.io', label: 'agent-toolkit.io', external: true },
@@ -373,8 +353,8 @@ const roleGroups = isEs
       </div>
       <p class="about-roles__provenance">
         {isEs
-          ? 'La autoría y el rol son explícitos en todo el sitio: trabajo propio, mantenimiento dentro de organizaciones como vlang o gura-conf y contribuciones externas llevan etiquetas distintas. '
-          : 'Project ownership is explicit throughout the site: work I own, work I maintain within organizations such as vlang or gura-conf, and upstream contributions are labelled differently. '}
+          ? 'La autoría y el rol son explícitos en todo el sitio: trabajo propio, mantenimiento dentro de organizaciones como vlang-science o vlang y contribuciones externas llevan etiquetas distintas. '
+          : 'Project ownership is explicit throughout the site: work I own, work I maintain within organizations such as vlang-science or vlang, and upstream contributions are labelled differently. '}
         <a href={localizePath('/open-source', locale)}>{dict.nav.openSource}</a>
         {isEs ? ' enlaza directamente con la evidencia.' : ' links to the evidence.'}
       </p>

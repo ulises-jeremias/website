@@ -84,26 +84,6 @@
         "requests": 17
       }
     },
-    "/agentic-workstation/": {
-      "mobile": {
-        "total": 121856,
-        "document": 10240,
-        "script": 0,
-        "style": 15360,
-        "image": 5120,
-        "font": 93184,
-        "requests": 13
-      },
-      "desktop": {
-        "total": 121856,
-        "document": 10240,
-        "script": 0,
-        "style": 15360,
-        "image": 5120,
-        "font": 93184,
-        "requests": 13
-      }
-    },
     "/agent-toolkit/": {
       "mobile": {
         "total": 185344,
@@ -122,26 +102,6 @@
         "image": 35840,
         "font": 117760,
         "requests": 15
-      }
-    },
-    "/agentic-harness/": {
-      "mobile": {
-        "total": 121856,
-        "document": 10240,
-        "script": 0,
-        "style": 14336,
-        "image": 5120,
-        "font": 93184,
-        "requests": 12
-      },
-      "desktop": {
-        "total": 121856,
-        "document": 10240,
-        "script": 0,
-        "style": 14336,
-        "image": 5120,
-        "font": 93184,
-        "requests": 12
       }
     },
     "/v/": {
@@ -404,26 +364,6 @@
         "requests": 17
       }
     },
-    "/es/agentic-workstation/": {
-      "mobile": {
-        "total": 121856,
-        "document": 10240,
-        "script": 0,
-        "style": 15360,
-        "image": 5120,
-        "font": 93184,
-        "requests": 13
-      },
-      "desktop": {
-        "total": 121856,
-        "document": 10240,
-        "script": 0,
-        "style": 15360,
-        "image": 5120,
-        "font": 93184,
-        "requests": 13
-      }
-    },
     "/es/agent-toolkit/": {
       "mobile": {
         "total": 185344,
@@ -442,26 +382,6 @@
         "image": 35840,
         "font": 117760,
         "requests": 15
-      }
-    },
-    "/es/agentic-harness/": {
-      "mobile": {
-        "total": 121856,
-        "document": 11264,
-        "script": 0,
-        "style": 14336,
-        "image": 5120,
-        "font": 93184,
-        "requests": 12
-      },
-      "desktop": {
-        "total": 121856,
-        "document": 11264,
-        "script": 0,
-        "style": 14336,
-        "image": 5120,
-        "font": 93184,
-        "requests": 12
       }
     },
     "/es/v/": {

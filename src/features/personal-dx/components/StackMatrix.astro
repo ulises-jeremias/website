@@ -15,9 +15,9 @@ const MARK_LABELS: Record<OwnershipMark, string> = {
 };
 
 const COLUMNS = [
-  { key: 'workstation', label: 'Workstation' },
+  { key: 'hornero', label: 'Hornero' },
   { key: 'toolkit', label: 'Toolkit' },
-  { key: 'harness', label: 'Harness' },
+  { key: 'veasel', label: 'Veasel' },
   { key: 'project', label: 'Project' },
 ] as const;
 ---
@@ -34,7 +34,7 @@ const COLUMNS = [
   <div class="stack-matrix__scroll" role="region" aria-label="Ownership matrix" tabindex="0">
     <table>
       <caption class="visually-hidden">
-        Ownership of platform concepts across Workstation, Toolkit, Harness, and project repositories
+        Ownership of platform concepts across Hornero, Agent Toolkit, Veasel Code, and project repositories
       </caption>
       <thead>
         <tr>
@@ -65,8 +65,8 @@ const COLUMNS = [
     </table>
   </div>
   <p class="stack-matrix__note">
-    Derived from the repositories at agent-toolkit <code>4ea5878</code>, agentic-workstation <code>1bbeb07</code>, and
-    agentic-harness <code>a3f8822</code> (re-verified 2026-09-30).
+    Derived from the active repositories across HorneroOS, HorneroConfig, Agent Toolkit, and Veasel Code (verified
+    2026-12-21).
   </p>
 </section>
 

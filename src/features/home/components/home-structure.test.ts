@@ -15,7 +15,7 @@ async function readSource(path: string): Promise<string> {
 }
 
 describe('Synthwave Systems Atlas homepage', () => {
-  it('uses the immersive hero, flagship areas, selected strip, evidence, and secondary exploration in EN and ES', async () => {
+  it('uses the immersive hero, flagship areas, evidence, and secondary exploration in EN and ES', async () => {
     const [pageEn, pageEs, view] = await Promise.all([
       readSource('pages/index.astro'),
       readSource('pages/es/index.astro'),
@@ -25,9 +25,9 @@ describe('Synthwave Systems Atlas homepage', () => {
     expect(pageEn).toContain('<HomePageView locale="en" />');
     expect(pageEs).toContain('<HomePageView locale="es" />');
     expect(view).toContain("import NestExplore from './NestExplore.astro'");
-    expect(view).toContain("import SelectedWorkStrip from './SelectedWorkStrip.astro'");
     expect(view).toContain("import NestStatus from './NestStatus.astro'");
     expect(view).toContain("import AboutPanel from './AboutPanel.astro'");
+    expect(view).not.toContain('SelectedWorkStrip');
     expect(view).not.toContain('FeaturedProjectLedger');
     expect(view).not.toContain('slot="atlas"');
     expect(view).not.toMatch(/ProfileSection|CurrentlyBuilding|FeaturedWorlds|Strengths|OpenSourceProof|Contact/);
@@ -41,12 +41,10 @@ describe('Synthwave Systems Atlas homepage', () => {
 
     const heroIndex = view.indexOf('<Hero');
     const featuredIndex = view.indexOf('<FeaturedAreas');
-    const selectedIndex = view.indexOf('<SelectedWorkStrip');
     const evidenceIndex = view.indexOf('home-evidence');
     const nestIndex = view.indexOf('<NestExplore');
     expect(featuredIndex).toBeGreaterThan(heroIndex);
-    expect(selectedIndex).toBeGreaterThan(featuredIndex);
-    expect(evidenceIndex).toBeGreaterThan(selectedIndex);
+    expect(evidenceIndex).toBeGreaterThan(featuredIndex);
     expect(nestIndex).toBeGreaterThan(evidenceIndex);
 
     expect(data).toContain('getHomepagePortfolioAreas()');

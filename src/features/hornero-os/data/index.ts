@@ -23,7 +23,6 @@ export const horneroFacts = {
   latestRelease: 'v0.3.0',
   latestReleaseDate: '2026-12-09',
   repositoryCount: 12,
-  predecessorRepoUrl: 'https://github.com/Royal-Linux/hornero',
 } as const;
 
 export interface HorneroEdition {
@@ -83,12 +82,6 @@ export interface HorneroLocalizedContent {
   capturesEyebrow: string;
   capturesLead: string;
   captures: readonly HorneroCapture[];
-  lineageHeading: string;
-  lineageEyebrow: string;
-  lineageBody: string;
-  lineagePredecessorTitle: string;
-  lineagePredecessorDesc: string;
-  lineagePredecessorCta: string;
   portalHeading: string;
   portalLead: string;
   relatedHeading: string;
@@ -185,21 +178,12 @@ const en: HorneroLocalizedContent = {
       credit: 'HorneroOS/website · buenos-aires-cyberpunk.webp · MIT',
     },
   ],
-  lineageEyebrow: 'Historical lineage & personal overlay',
-  lineageHeading: 'What came before and what stays personal',
-  lineageBody:
-    'Before HorneroOS, I experimented with an Arch TUI installer under Royal-Linux/hornero (2020–2021). That repository is archived and absorbed into HorneroOS. Meanwhile, my personal chezmoi setup lives in HorneroConfig (dotfiles), which absorbed agentic-workstation provisioning.',
-  lineagePredecessorTitle: 'Royal-Linux/hornero (2020–2021)',
-  lineagePredecessorDesc:
-    'Early Arch Linux TUI installer experiment — preserved read-only and superseded by HorneroOS.',
-  lineagePredecessorCta: 'View archived repo',
   portalHeading: 'Continue on the canonical HorneroOS website',
   portalLead:
     'ISO downloads, Calamares install guides, extension SDKs, and interactive browser previews live on horneroos.com.',
   relatedHeading: 'Related portfolio portals',
   relatedLinks: [
     { label: 'HorneroConfig (dotfiles)', href: '/dotfiles' },
-    { label: 'Agentic Workstation (archived)', href: '/agentic-workstation' },
     { label: 'All work', href: '/projects' },
   ],
 };
@@ -294,21 +278,12 @@ const es: HorneroLocalizedContent = {
       credit: 'HorneroOS/website · buenos-aires-cyberpunk.webp · MIT',
     },
   ],
-  lineageEyebrow: 'Linaje histórico y overlay personal',
-  lineageHeading: 'Qué existió antes y qué sigue siendo personal',
-  lineageBody:
-    'Antes de HorneroOS experimenté con un instalador TUI para Arch en Royal-Linux/hornero (2020–2021). Ese repositorio está archivado y absorbido por HorneroOS. En paralelo, mi configuración personal con chezmoi vive en HorneroConfig (dotfiles), que también absorbió el aprovisionamiento de agentic-workstation.',
-  lineagePredecessorTitle: 'Royal-Linux/hornero (2020–2021)',
-  lineagePredecessorDesc:
-    'Experimento inicial de instalador TUI en Arch Linux — preservado en solo lectura y reemplazado por HorneroOS.',
-  lineagePredecessorCta: 'Ver repo archivado',
   portalHeading: 'Continuar en el sitio oficial de HorneroOS',
   portalLead:
     'Las descargas ISO, guías de Calamares, SDK de extensiones y pruebas interactivas en el navegador están en horneroos.com.',
   relatedHeading: 'Portales relacionados del portafolio',
   relatedLinks: [
     { label: 'HorneroConfig (dotfiles)', href: '/dotfiles' },
-    { label: 'Agentic Workstation (archivado)', href: '/agentic-workstation' },
     { label: 'Todos los proyectos', href: '/projects' },
   ],
 };

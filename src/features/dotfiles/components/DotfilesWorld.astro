@@ -48,16 +48,11 @@ const copy =
         problem:
           'La configuración personal de Linux se degrada cuando cuesta inspeccionarla, repetirla o separarla de los valores base del sistema.',
         ledePrefix:
-          'HorneroConfig es mi fuente personal con chezmoi para una estación Arch Linux sobre HorneroOS (ulises-jeremias/dotfiles). Gestiona aplicaciones de usuario, preferencias personales y absorbió el aprovisionamiento de agentic-workstation, mientras los valores base del sistema viven en ',
+          'HorneroConfig es mi fuente personal con chezmoi para una estación Arch Linux sobre HorneroOS (ulises-jeremias/dotfiles). Gestiona aplicaciones de usuario y preferencias personales, mientras los valores base del sistema viven en ',
         ledeLink: 'HorneroOS',
         ledeSuffix: '.',
-        provenanceNote:
-          'Overlay personal con chezmoi que absorbió el aprovisionamiento de agentic-workstation (2026-12-03).',
+        provenanceNote: 'Overlay personal declarativo con chezmoi sobre HorneroOS.',
         headerBannerAlt: 'Banner de presentación del repositorio ulises-jeremias/dotfiles HorneroConfig',
-        absorbedNoticeTitle: 'Absorbió el aprovisionamiento de agentic-workstation',
-        absorbedNoticeBody:
-          'Al archivar ulises-jeremias/agentic-workstation el 2026-12-03, la configuración de máquina con chezmoi volvió a este repositorio para mantener una única fuente personal sobre HorneroOS.',
-        absorbedLink: 'Ver retrospectiva de Agentic Workstation',
         dockLabel: 'Inspeccionar repositorio y HorneroOS',
         horneroSiteCta: 'HorneroOS (capturas Wayland)',
         copyBtn: 'Copiar comando de revisión',
@@ -80,7 +75,6 @@ const copy =
         productAcceptance: 'Aceptación del producto',
         relatedAria: 'Mundos relacionados',
         communityLink: t('es').nav.community,
-        workstationLink: 'Workstation (archivado)',
         copyOk: 'Comando copiado.',
         copyErr: 'No se pudo copiar.',
       }
@@ -91,16 +85,11 @@ const copy =
         problem:
           'Personal Linux configuration drifts when it is hard to inspect, repeat, or keep separate from system defaults.',
         ledePrefix:
-          'HorneroConfig is the personal chezmoi source for an Arch Linux workstation. It manages user-level applications, preferences, and absorbed agentic-workstation provisioning, while product defaults, appearance packs, the Quickshell shell, and live ISOs live in ',
+          'HorneroConfig is my personal chezmoi source for an Arch Linux workstation. It manages user-level applications and personal preferences, while product defaults, appearance packs, the Quickshell shell, and live ISOs live in ',
         ledeLink: 'HorneroOS',
         ledeSuffix: '.',
-        provenanceNote:
-          'A personal chezmoi overlay for HorneroOS that absorbed agentic-workstation provisioning (2026-12-03).',
+        provenanceNote: 'Personal declarative chezmoi overlay on top of HorneroOS.',
         headerBannerAlt: 'ulises-jeremias/dotfiles HorneroConfig repository header banner',
-        absorbedNoticeTitle: 'Absorbed agentic-workstation provisioning',
-        absorbedNoticeBody:
-          'When ulises-jeremias/agentic-workstation was archived on 2026-12-03, host machine provisioning merged back into this dotfiles repository so one chezmoi source owns my personal overlay on HorneroOS.',
-        absorbedLink: 'Read Agentic Workstation retrospective',
         dockLabel: 'Review configuration & live Wayland site',
         horneroSiteCta: 'HorneroOS (Wayland captures)',
         copyBtn: 'Copy review command',
@@ -123,7 +112,6 @@ const copy =
         productAcceptance: 'Product acceptance',
         relatedAria: 'Related worlds',
         communityLink: t('en').nav.community,
-        workstationLink: 'Workstation',
         copyOk: 'Command copied.',
         copyErr: 'Copy failed.',
       };
@@ -182,17 +170,6 @@ const copy =
       <SmartColorsPipeline locale={locale} />
     </div>
   </header>
-
-  <aside class="df-world__absorbed-callout" aria-label={copy.absorbedNoticeTitle}>
-    <h2>{copy.absorbedNoticeTitle}</h2>
-    <p>{copy.absorbedNoticeBody}</p>
-    <p class="df-world__absorbed-links">
-      <a href={localizePath('/agentic-workstation', locale)}>{copy.absorbedLink} →</a>
-      <a href={verifiedFacts.horneroOsUrl} target="_blank" rel="noopener noreferrer">
-        horneroos.com ↗
-      </a>
-    </p>
-  </aside>
 
   <HorneroExtractionBridge
     currentPage="dotfiles"
@@ -345,7 +322,7 @@ const copy =
   <nav class="df-world__links" aria-label={copy.relatedAria}>
     <a href={localizePath('/hornero-os', locale)}>HorneroOS</a>
     <a href={localizePath('/community', locale)}>{copy.communityLink}</a>
-    <a href={localizePath('/agentic-workstation', locale)}>{copy.workstationLink}</a>
+    <a href={localizePath('/agentic', locale)}>Veasel & Agentic</a>
     <a href={localizePath('/agent-toolkit', locale)}>Agent Toolkit</a>
     <a href={verifiedFacts.repoUrl} target="_blank" rel="noopener noreferrer">
       GitHub ↗

@@ -13,9 +13,9 @@ test.describe('About systems-builder story', () => {
       const orbit = page.locator('.about-orbit');
       const nodes = orbit.locator('a.about-orbit__station');
       await expect(orbit.getByText('A builder’s systems orbit')).toBeVisible();
-      await expect(nodes).toHaveCount(5);
+      await expect(nodes).toHaveCount(4);
       expect(await nodes.evaluateAll((items) => items.every((item) => !item.hasAttribute('aria-label')))).toBe(true);
-      for (const name of ['DEV TOOLING', 'V + SCIENCE', 'APP COMPOSE', 'HORNERO OS', 'VEASEL CODE']) {
+      for (const name of ['V + SCIENCE', 'APP COMPOSE', 'HORNERO OS', 'VEASEL CODE']) {
         await expect(orbit.getByRole('link', { name })).toBeVisible();
       }
 
@@ -49,7 +49,7 @@ test.describe('About systems-builder story', () => {
   });
 
   for (const width of [320, 390, 768, 1024, 1440]) {
-    test(`keeps the identity and five-stage path readable at ${width}px`, async ({ page }) => {
+    test(`keeps the identity and four-stage path readable at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/about');
@@ -58,15 +58,14 @@ test.describe('About systems-builder story', () => {
       await expect(page.getByText('Solutions Architect @ NaNLABS · open-source builder')).toBeVisible();
 
       const orbitNodes = page.locator('.about-orbit__station');
-      await expect(orbitNodes).toHaveCount(5);
+      await expect(orbitNodes).toHaveCount(4);
       const orbitNode = await orbitNodes.first().boundingBox();
       expect(orbitNode?.height).toBeGreaterThanOrEqual(44);
 
       const path = page.getByTestId('about-build-path');
       const stops = path.locator('ol > li');
-      await expect(stops).toHaveCount(5);
+      await expect(stops).toHaveCount(4);
       await expect(path.getByRole('link')).toHaveText([
-        'Developer tooling',
         'Vlang Science & Vulpi',
         'App composition',
         'Linux systems',
@@ -75,7 +74,7 @@ test.describe('About systems-builder story', () => {
       const nodeColors = await path
         .locator('.about-path__node')
         .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).color));
-      expect(new Set(nodeColors).size).toBe(5);
+      expect(new Set(nodeColors).size).toBe(4);
 
       const documentWidth = await page.locator('body').evaluate((element) => element.scrollWidth);
       expect(documentWidth, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(width);
@@ -84,10 +83,10 @@ test.describe('About systems-builder story', () => {
         items.map((item) => Math.round(item.getBoundingClientRect().top)),
       );
       expect(stopTops).toEqual([...stopTops].sort((a, b) => a - b));
-      expect(new Set(stopTops).size).toBe(5);
+      expect(new Set(stopTops).size).toBe(4);
 
       const stations = page.getByTestId('about-trajectory').locator(':scope > li');
-      await expect(stations).toHaveCount(5);
+      await expect(stations).toHaveCount(4);
       for (const station of await stations.all()) {
         await expect(station.locator('article')).toBeVisible();
       }
@@ -114,7 +113,7 @@ test.describe('About systems-builder story', () => {
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await page.goto('/about');
 
-    const link = page.getByTestId('about-build-path').getByRole('link', { name: 'Developer tooling' });
+    const link = page.getByTestId('about-build-path').getByRole('link', { name: 'Vlang Science & Vulpi' });
     await link.focus();
     const outline = await link.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -131,7 +130,7 @@ test.describe('About systems-builder story', () => {
     });
     expect(orbitOutline.style).not.toBe('none');
     expect(orbitOutline.width).toBeGreaterThanOrEqual(2);
-    await expect(page.getByTestId('about-trajectory').locator(':scope > li')).toHaveCount(5);
+    await expect(page.getByTestId('about-trajectory').locator(':scope > li')).toHaveCount(4);
   });
 
   test('tracks the stage at the reading line without moving the page and supports reduced motion', async ({ page }) => {
@@ -143,7 +142,7 @@ test.describe('About systems-builder story', () => {
     const pathStops = path.locator('.about-path__stops');
     const stations = page.getByTestId('about-trajectory').locator(':scope > li');
     const stops = path.locator('.about-path__stop');
-    await expect(stops).toHaveCount(5);
+    await expect(stops).toHaveCount(4);
     await expect(stops.locator('[aria-current="step"]')).toHaveCount(0);
 
     let lastProgress = 0;
@@ -206,8 +205,8 @@ test.describe('About systems-builder story', () => {
     expect(animations).toContainEqual({ state: 'running', duration: 520 });
     expect(animations).toContainEqual({ state: 'running', duration: 320 });
 
-    await stages.nth(3).evaluate((element) => element.scrollIntoView({ block: 'center' }));
-    await expect(stages.nth(3)).toHaveAttribute('data-current', 'true');
+    await stages.nth(2).evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await expect(stages.nth(2)).toHaveAttribute('data-current', 'true');
     const progress = await stops.evaluate((element) =>
       Number.parseFloat(getComputedStyle(element).getPropertyValue('--path-progress')),
     );
@@ -267,10 +266,10 @@ test.describe('About systems-builder story', () => {
     await page.goto('/about');
 
     const path = page.getByTestId('about-build-path');
-    await expect(path.getByRole('link')).toHaveCount(5);
+    await expect(path.getByRole('link')).toHaveCount(4);
     await expect(path.locator('[aria-current="step"]')).toHaveCount(0);
-    await expect(page.locator('.about-orbit__station')).toHaveCount(5);
-    await expect(page.getByTestId('about-trajectory').locator(':scope > li')).toHaveCount(5);
+    await expect(page.locator('.about-orbit__station')).toHaveCount(4);
+    await expect(page.getByTestId('about-trajectory').locator(':scope > li')).toHaveCount(4);
 
     await context.close();
   });

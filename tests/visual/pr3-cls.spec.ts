@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('PR 3 Workstation first-view stability', () => {
+test.describe('PR 3 Agentic first-view stability', () => {
   test('keeps the mobile first view stable across cold loads', async ({ browser }) => {
     const clsRuns: number[] = [];
 
@@ -21,7 +21,7 @@ test.describe('PR 3 Workstation first-view stability', () => {
         }).observe({ type: 'layout-shift', buffered: true });
       });
 
-      await page.goto('/agentic-workstation/', { waitUntil: 'networkidle' });
+      await page.goto('/agentic/', { waitUntil: 'networkidle' });
       await page.waitForTimeout(1000);
       const cls = await page.evaluate(() =>
         ((window as Window & { __layoutShifts?: number[] }).__layoutShifts ?? []).reduce(

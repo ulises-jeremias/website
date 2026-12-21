@@ -13,8 +13,6 @@ const captures: Array<{ path: string; name: string; width: number; height: numbe
   { path: '/agent-toolkit', name: 'routes/agent-toolkit', width: 390, height: 844 },
   { path: '/dotfiles', name: 'routes/dotfiles', width: 1440, height: 1100 },
   { path: '/dotfiles', name: 'routes/dotfiles', width: 390, height: 844 },
-  { path: '/agentic-workstation', name: 'routes/workstation', width: 1440, height: 1100 },
-  { path: '/agentic-workstation', name: 'routes/workstation', width: 390, height: 844 },
   { path: '/v', name: 'routes/v', width: 1440, height: 1100 },
   { path: '/v', name: 'routes/v', width: 390, height: 844 },
   { path: '/create-awesome', name: 'routes/create-awesome', width: 1440, height: 1100 },
@@ -27,8 +25,6 @@ const captures: Array<{ path: string; name: string; width: number; height: numbe
   { path: '/projects', name: 'routes/projects', width: 390, height: 844 },
   { path: '/open-source', name: 'routes/open-source', width: 1440, height: 1100 },
   { path: '/open-source', name: 'routes/open-source', width: 390, height: 844 },
-  { path: '/agentic-harness', name: 'routes/agentic-harness', width: 1440, height: 1100 },
-  { path: '/agentic-harness', name: 'routes/agentic-harness', width: 390, height: 844 },
   { path: '/404.html', name: 'routes/404', width: 1440, height: 1100 },
   { path: '/404.html', name: 'routes/404', width: 390, height: 844 },
 ];

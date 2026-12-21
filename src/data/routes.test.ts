@@ -41,16 +41,14 @@ describe('routes', () => {
     }
   });
 
-  it('covers all B-01 preferred paths', () => {
+  it('covers all active canonical paths', () => {
     const paths = routes.map((r) => r.path);
     const expected = [
       '/',
       '/about',
       '/agentic',
       '/dotfiles',
-      '/agentic-workstation',
       '/agent-toolkit',
-      '/agentic-harness',
       '/v',
       '/create-awesome',
       '/community',
@@ -64,6 +62,8 @@ describe('routes', () => {
     for (const p of expected) {
       expect(paths).toContain(p);
     }
+    expect(paths).not.toContain('/agentic-workstation');
+    expect(paths).not.toContain('/agentic-harness');
   });
 
   it('getRouteByPath finds static, dynamic, and /es-prefixed routes', () => {
@@ -100,9 +100,7 @@ describe('routes', () => {
       ['/es/', null],
       ['/dotfiles', 'projects'],
       ['/es/dotfiles', 'projects'],
-      ['/agentic-workstation', 'projects'],
       ['/agent-toolkit/', 'projects'],
-      ['/agentic-harness', 'projects'],
       ['/v', 'projects'],
       ['/es/v', 'projects'],
       ['/create-awesome', 'projects'],
@@ -160,7 +158,7 @@ describe('routes', () => {
       expect(route.ogImageAlt, `${route.id} social image alt`).toBeTruthy();
       expect(existsSync(resolve(publicDirectory, route.ogImage!.slice(1))), route.ogImage).toBe(true);
     }
-    expect(new Set(routes.filter((route) => route.id !== 'blog-post').map((route) => route.ogImage)).size).toBe(15);
+    expect(new Set(routes.filter((route) => route.id !== 'blog-post').map((route) => route.ogImage)).size).toBe(13);
   });
 
   it('groups the footer directory by visitor intent in EN and ES (ADR-004)', () => {
@@ -172,8 +170,6 @@ describe('routes', () => {
     expect(groupsEn.find((group) => group.id === 'portfolio')!.routes.map((route) => route.path)).toEqual([
       '/agentic',
       '/agent-toolkit',
-      '/agentic-workstation',
-      '/agentic-harness',
       '/dotfiles',
       '/hornero-os',
       '/v',
@@ -239,7 +235,7 @@ describe('routes', () => {
     expect(agentic!.structuredDataType).toBe('ItemList');
     expect(agentic!.ogImage).toBe('/social/agentic.jpg');
     expect(agentic!.headerNavOrder).toBeUndefined();
-    for (const detailPath of ['/agent-toolkit', '/agentic-workstation', '/agentic-harness']) {
+    for (const detailPath of ['/agent-toolkit']) {
       const detail = getRouteByPath(detailPath);
       expect(detail, `${detailPath} remains canonical`).toBeDefined();
       expect(detail!.path).toBe(detailPath);

@@ -3,7 +3,6 @@ import {
   getHomepagePortfolioAreas,
   getLocalizedHomepageCurrentFocus,
   getLocalizedHomepagePortfolioAreas,
-  getLocalizedPortfolioEntries,
 } from '@/data/portfolio.js';
 import { getLocalizedProfile, profile } from '@/data/profile.js';
 import { getLocalizedProjectWorlds, worldsByPriority } from '@/data/project-worlds.js';
@@ -15,9 +14,7 @@ import type { AtlasWorld, ContactLink, FeaturedArea, NestStatusItem } from '../t
 /** Island art filenames (under /assets/nest/), mapped from project-world ids. */
 export const islandArtByWorldId: Record<string, string> = {
   dotfiles: 'island-dotfiles',
-  workstation: 'island-workstation',
   toolkit: 'island-agent',
-  harness: 'island-harness',
   v: 'island-v',
   'create-awesome': 'island-assembly-workshop',
   community: 'island-community',
@@ -238,14 +235,6 @@ export function getFeaturedAreas(locale: Locale = 'en'): FeaturedArea[] {
 }
 
 export const featuredAreas: FeaturedArea[] = getFeaturedAreas('en');
-
-export function getSelectedHomeWork(locale: Locale = 'en') {
-  const entries = getLocalizedPortfolioEntries(locale);
-  const selectedIds = ['gura', 'recoil-devtools', 'cmathl', 'royal-linux-hornero', 'react-webpack-starter'];
-  return selectedIds
-    .map((id) => entries.find((entry) => entry.id === id))
-    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
-}
 
 export function getContactLinks(locale: Locale = 'en'): ContactLink[] {
   return [

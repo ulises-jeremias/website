@@ -21,11 +21,7 @@ test.describe('HorneroOS canonical portal and v0.3.0 story', () => {
     await expect(page.locator('.hos-status')).toContainText('v0.3.0');
     await expect(page.locator('.hos-editions > li')).not.toHaveCount(0);
     await expect(page.locator('.hos-capture img')).not.toHaveCount(0);
-
-    const predecessor = page.locator('.hos-predecessor');
-    await expect(predecessor).toContainText('Royal-Linux/hornero');
-    await expect(predecessor).toContainText('Archived · Absorbed');
-    await expect(predecessor.locator('a[href*="Royal-Linux/hornero"]')).toBeVisible();
+    await expect(page.locator('.hos-predecessor')).toHaveCount(0);
 
     await expect(page.locator('.hos-portal a[href="https://www.horneroos.com"]')).toBeVisible();
     await expect(page.locator('.hos-portal a[href="https://www.horneroos.com/docs"]')).toBeVisible();
@@ -39,10 +35,9 @@ test.describe('HorneroOS canonical portal and v0.3.0 story', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('.hos-hero')).toContainText('Sitio propio');
     await expect(page.locator('.hos-hero .hos-cta--primary')).toHaveAttribute('href', 'https://www.horneroos.com');
-    await expect(page.locator('.hos-predecessor')).toContainText('Archivado · Absorbido');
   });
 
-  test('retains all CTAs, captures, and lineage without JavaScript across narrow viewports', async ({ browser }) => {
+  test('retains all CTAs and captures without JavaScript across narrow viewports', async ({ browser }) => {
     for (const width of [320, 390]) {
       const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 844 } });
       const page = await context.newPage();
@@ -50,7 +45,6 @@ test.describe('HorneroOS canonical portal and v0.3.0 story', () => {
 
       await expect(page.locator('.hos-hero .hos-cta--primary')).toBeVisible();
       await expect(page.locator('.hos-capture img')).not.toHaveCount(0);
-      await expect(page.locator('.hos-predecessor')).toBeVisible();
 
       for (const link of await page.locator('.hos-actions a').all()) {
         const bounds = await link.boundingBox();

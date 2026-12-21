@@ -287,9 +287,8 @@ export const createAwesomeCards: readonly CreateAwesomeEchoCard[] = [
     title: 'Create Awesome Node App',
     eyebrow: `${catalogTotals.node.templates} templates · ${catalogTotals.node.addons} addons`,
     summaryEn:
-      'The flagship TypeScript/Node.js scaffolder (91★) covering Next.js, NestJS, Vite, Monorepos, and AI SDKs. Absorbed the earlier react-webpack-starter.',
-    summaryEs:
-      'El generador principal en TypeScript/Node.js (91★) para Next.js, NestJS, Vite, monorepos y AI SDKs. Absorbió al antiguo react-webpack-starter.',
+      'The flagship TypeScript/Node.js scaffolder (91★) covering Next.js, NestJS, Vite, Monorepos, and AI SDKs.',
+    summaryEs: 'El generador principal en TypeScript/Node.js (91★) para Next.js, NestJS, Vite, monorepos y AI SDKs.',
     roleEn: 'Creator & maintainer · Create-Node-App',
     roleEs: 'Creador y mantenedor · Create-Node-App',
     websiteUrl: 'https://create-awesome-node-app.vercel.app',
@@ -388,12 +387,6 @@ export function getLocalizedCreateAwesomeCopy(locale: Locale = 'en') {
         cardsEyebrow: 'Cuatro variantes con identidad propia',
         cardsTitle: 'Portales por lenguaje',
         cardsLead: 'Visitá el sitio oficial (o crate/repositorio en Rust) para usar los selectores completos.',
-        lineageEyebrow: 'Linaje archivado desde 2020',
-        lineageTitle: 'react-webpack-starter → Create Awesome Node App',
-        lineageBody:
-          'El proyecto comenzó en 2020 como react-webpack-starter (luego create-react-webpack-app). Al generalizar el motor de plantillas + addons nació Create Awesome Node App, que absorbió a ambos repositorios archivados.',
-        lineageRepo1: 'ulises-jeremias/react-webpack-starter',
-        lineageRepo2: 'Create-Node-App/create-react-webpack-app',
         channelsTitle: 'Canales de instalación principales',
         stepsTitle: 'Cómo contribuir',
         dockLabel: 'Sitios oficiales de Create Awesome',
@@ -415,12 +408,6 @@ export function getLocalizedCreateAwesomeCopy(locale: Locale = 'en') {
         cardsTitle: 'Variant portals',
         cardsLead:
           'Each card echoes its own brand palette and links directly to its live site or crates.io/GitHub home.',
-        lineageEyebrow: 'Archived lineage since 2020',
-        lineageTitle: 'react-webpack-starter → Create Awesome Node App',
-        lineageBody:
-          'The family began in 2020 as react-webpack-starter (then create-react-webpack-app). Generalizing that CLI into templates + composable addons produced Create Awesome Node App, which absorbed both archived predecessors.',
-        lineageRepo1: 'ulises-jeremias/react-webpack-starter',
-        lineageRepo2: 'Create-Node-App/create-react-webpack-app',
         channelsTitle: 'Primary distribution channels',
         stepsTitle: 'How to contribute',
         dockLabel: 'Canonical Create Awesome sites',

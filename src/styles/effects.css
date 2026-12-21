@@ -211,21 +211,8 @@
   --echo-surface: color-mix(in srgb, #fb923c 6%, #0d0810);
 }
 
-[data-project-aesthetic='gura'] {
-  --echo-accent: #2dd4bf;
-  --echo-secondary: #55b9ff;
-  --echo-surface: color-mix(in srgb, #14b8a6 7%, #070d14);
-}
-
 [data-project-aesthetic='recoil'] {
   --echo-accent: #38bdf8;
   --echo-secondary: #ff84f1;
   --echo-surface: color-mix(in srgb, #38bdf8 6%, #09061a);
-}
-
-[data-project-aesthetic='archived'] {
-  --echo-accent: #b9b2d8;
-  --echo-secondary: #8f88b4;
-  --echo-surface: #080614;
-  --echo-border: color-mix(in srgb, #8f88b4 36%, transparent);
 }

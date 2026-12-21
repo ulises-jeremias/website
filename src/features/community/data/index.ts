@@ -31,7 +31,7 @@ export const communityMeta: CommunityMeta = {
  * EDITORIAL: keep in sync with communityProjects[].repo / org fields.
  */
 export const COMMUNITY_ISSUE_SEARCH_BASE =
-  'org:veasel-labs OR repo:ulises-jeremias/dotfiles OR org:HorneroOS OR repo:ulises-jeremias/agentic-workstation OR repo:ulises-jeremias/agentic-harness OR repo:ulises-jeremias/agent-toolkit OR org:Create-Node-App OR org:Create-Python-App OR org:Create-Vlang-App OR org:Create-Rust-App OR org:vlang-science OR org:vulpi-apps';
+  'org:veasel-labs OR repo:ulises-jeremias/dotfiles OR org:HorneroOS OR repo:ulises-jeremias/agent-toolkit OR org:Create-Node-App OR org:Create-Python-App OR org:Create-Vlang-App OR org:Create-Rust-App OR org:vlang-science OR org:vulpi-apps';
 
 export function communityIssueSearch(extraQuery: string): string {
   const q = `${COMMUNITY_ISSUE_SEARCH_BASE} ${extraQuery} is:open type:issue`;
@@ -114,39 +114,6 @@ const _projects: CommunityProject[] = [
     state: 'active',
     communityEnabled: true,
     contributionAreas: ['agent harness', 'CLI/UX', 'workflows', 'docs'],
-    interests: ['ai-agents', 'documentation', 'testing'],
-    beginnerFriendly: false,
-    role: 'Creator',
-    source: 'github',
-  },
-  {
-    id: 'agentic-workstation',
-    name: 'Agentic Workstation',
-    summary: 'Archived / absorbed setup layer — OS and WM setup now live in HorneroOS & HorneroConfig.',
-    ecosystem: 'personal-dx',
-    alsoIn: [],
-    repo: 'ulises-jeremias/agentic-workstation',
-    worldPath: '/agentic-workstation',
-    state: 'maintained',
-    communityEnabled: true,
-    contributionAreas: ['migration notes', 'profiles', 'docs'],
-    interests: ['linux-desktop', 'ai-agents', 'devops-infra', 'documentation'],
-    beginnerFriendly: true,
-    role: 'Creator',
-    source: 'github',
-  },
-  {
-    id: 'agentic-harness',
-    name: 'Agentic Harness',
-    summary: 'Minimal .veasel/ per-repo starter evolving alongside Veasel Code SQLite workspace state (veasel.dev).',
-    ecosystem: 'agentic',
-    alsoIn: ['personal-dx'],
-    repo: 'ulises-jeremias/agentic-harness',
-    website: 'https://veasel.dev',
-    worldPath: '/agentic-harness',
-    state: 'active',
-    communityEnabled: true,
-    contributionAreas: ['.veasel/ starter', 'workspace context', 'docs', 'loops'],
     interests: ['ai-agents', 'documentation', 'testing'],
     beginnerFriendly: false,
     role: 'Creator',
@@ -296,24 +263,6 @@ const _projects: CommunityProject[] = [
     source: 'github',
   },
   {
-    id: 'gura',
-    name: 'Gura',
-    summary: 'Human-readable configuration format & parser specification.',
-    ecosystem: 'lab',
-    alsoIn: [],
-    org: 'gura-conf',
-    repo: 'gura-conf/gura',
-    website: 'https://gura.netlify.app',
-    worldPath: '/projects',
-    state: 'maintained',
-    communityEnabled: true,
-    contributionAreas: ['parsers', 'spec', 'docs'],
-    interests: ['rust', 'python', 'documentation'],
-    beginnerFriendly: true,
-    role: 'Maintainer',
-    source: 'github',
-  },
-  {
     id: 'rxv',
     name: 'RxV',
     summary: 'ReactiveX for V — observables and channel pipelines.',
@@ -370,8 +319,8 @@ export const incubatingProjects: IncubatingProject[] = [
 
 export const interestFilters: InterestFilter[] = [
   interestFilterSchema.parse({ id: 'beginner', label: 'Easy first PR', hint: 'Docs, labels, small fixes' }),
-  interestFilterSchema.parse({ id: 'linux-desktop', label: 'Linux / DevEx', hint: 'HorneroConfig & workstation' }),
-  interestFilterSchema.parse({ id: 'ai-agents', label: 'AI / agents', hint: 'Toolkit, harness, workflows' }),
+  interestFilterSchema.parse({ id: 'linux-desktop', label: 'Linux / DevEx', hint: 'HorneroOS & HorneroConfig' }),
+  interestFilterSchema.parse({ id: 'ai-agents', label: 'AI / agents', hint: 'Veasel Code & Agent Toolkit' }),
   interestFilterSchema.parse({ id: 'node', label: 'Node', hint: 'Create Awesome Node' }),
   interestFilterSchema.parse({ id: 'python', label: 'Python', hint: 'Create Awesome Python' }),
   interestFilterSchema.parse({ id: 'v', label: 'V / scientific', hint: 'VSL, VTL, RxV, CVA' }),
@@ -413,13 +362,11 @@ export const contributionOpportunities: ContributionOpportunity[] = [
   }),
   contributionOpportunitySchema.parse({
     id: 'personal-dx',
-    title: 'Linux desktop & workstation',
-    description: 'HorneroConfig, Hornero OS, workstation provisioning, and harness workspace issues.',
+    title: 'Linux desktop & HorneroOS',
+    description: 'HorneroConfig, HorneroOS desktop editions, shell, and installer issues.',
     interests: ['linux-desktop', 'devops-infra'],
     labels: [],
-    href: communityIssueSearch(
-      '(repo:ulises-jeremias/dotfiles OR org:HorneroOS OR repo:ulises-jeremias/agentic-workstation OR repo:ulises-jeremias/agentic-harness)',
-    ),
+    href: communityIssueSearch('(repo:ulises-jeremias/dotfiles OR org:HorneroOS)'),
   }),
   contributionOpportunitySchema.parse({
     id: 'create-awesome',
@@ -539,11 +486,7 @@ const projectSummaryEs: Record<string, string> = {
   'hornero-os':
     'HorneroOS v0.3.0 — SO Linux Wayland basado en Arch con variantes Desktop, Studio y Gaming, instalador Calamares e ISOs en vivo.',
   'veasel-code':
-    'Harness agéntico principal de programación — contexto portátil, flujos multi-agente y control del desarrollador.',
-  'agentic-workstation':
-    'Capa de provisión archivada / absorbida — el sistema y gestor viven hoy en HorneroOS y HorneroConfig.',
-  'agentic-harness':
-    'Starter mínimo .veasel/ por repositorio que evoluciona junto al estado SQLite local-first de Veasel Code (veasel.dev).',
+    'Runtime agéntico local-first de programación — estado SQLite, flujos multi-agente y control del desarrollador.',
   'agent-toolkit': 'Capacidades componibles — skills, agentes, loops, MCP, recetas de swarm y superficies Herdr/tmux.',
   'create-awesome-node': 'Scaffolds componibles para Node — plantillas y extensiones bajo tu control.',
   'create-awesome-python': 'Scaffolds componibles para Python con uv — FastAPI, Django, CLI y workers.',
@@ -554,7 +497,6 @@ const projectSummaryEs: Record<string, string> = {
   vulpi: 'Framework multiplataforma de interfaces y apps de escritorio en V.',
   rxv: 'ReactiveX para V — observables y pipelines sobre canales.',
   'setup-v': 'GitHub Action para instalar y cachear V entre sistemas operativos.',
-  gura: 'Formato de configuración legible para humanos y especificación de parsers.',
 };
 
 export function getLocalizedCommunityData(locale: 'en' | 'es') {

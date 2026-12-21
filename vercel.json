@@ -1,5 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/agentic-workstation", "destination": "/agentic", "permanent": true },
+    { "source": "/agentic-workstation/", "destination": "/agentic", "permanent": true },
+    { "source": "/es/agentic-workstation", "destination": "/es/agentic", "permanent": true },
+    { "source": "/es/agentic-workstation/", "destination": "/es/agentic", "permanent": true },
+    { "source": "/agentic-harness", "destination": "/agentic", "permanent": true },
+    { "source": "/agentic-harness/", "destination": "/agentic", "permanent": true },
+    { "source": "/es/agentic-harness", "destination": "/es/agentic", "permanent": true },
+    { "source": "/es/agentic-harness/", "destination": "/es/agentic", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

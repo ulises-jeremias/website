@@ -1,6 +1,5 @@
 ---
 import FlagshipProvenance from '@/shared/components/FlagshipProvenance.astro';
-import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
 import { WorldDock } from '@/shared/components/visual';
 import '@/shared/components/visual/visual.css';
 import type { Locale } from '@/i18n/types.js';
@@ -66,34 +65,6 @@ const steps = getLocalizedContributionSteps(locale);
   </header>
 
   <Variants locale={locale} />
-
-  <section class="ca-world__lineage" aria-labelledby="ca-lineage-title">
-    <div class="ca-world__lineage-head">
-      <div>
-        <p class="ca-world__eyebrow">{copy.lineageEyebrow}</p>
-        <h2 id="ca-lineage-title">{copy.lineageTitle}</h2>
-      </div>
-      <ProjectStatusBadge
-        status="absorbed"
-        isArchived={true}
-        successor={{ label: 'Create Awesome Node App', url: 'https://create-awesome-node-app.vercel.app' }}
-        locale={locale}
-        compact={true}
-      />
-    </div>
-    <p>{copy.lineageBody}</p>
-    <div class="ca-world__lineage-links">
-      <a href="https://github.com/ulises-jeremias/react-webpack-starter" target="_blank" rel="noopener noreferrer">
-        {copy.lineageRepo1} ↗
-      </a>
-      <a href="https://github.com/Create-Node-App/create-react-webpack-app" target="_blank" rel="noopener noreferrer">
-        {copy.lineageRepo2} ↗
-      </a>
-      <a href="https://create-awesome-node-app.vercel.app" target="_blank" rel="noopener noreferrer">
-        create-awesome-node-app.vercel.app ↗
-      </a>
-    </div>
-  </section>
 
   <div class="ca-world__fold">
     <div>

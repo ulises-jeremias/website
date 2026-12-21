@@ -13,7 +13,7 @@ test.describe('V & Native Systems static assets and layout', () => {
       await expect(page.locator('#vlang-science')).toBeVisible();
       await expect(page.locator('#vulpi')).toBeVisible();
       await expect(page.locator('#rxv')).toBeVisible();
-      await expect(page.locator('#cmathl')).toBeVisible();
+      await expect(page.locator('#cmathl')).toHaveCount(0);
       await expect(page.locator('#v-upstream')).toBeVisible();
       await expect(page.locator('.v-lab__licenses')).toBeVisible();
 

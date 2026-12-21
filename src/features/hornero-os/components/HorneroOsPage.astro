@@ -128,30 +128,6 @@ const systemRepositories = getLocalizedHorneroSystemRepositories(locale);
     </div>
   </section>
 
-  <section class="hos-section hos-lineage" aria-labelledby="hos-lineage-title">
-    <header class="hos-section__head">
-      <p class="hos-kicker">{copy.lineageEyebrow}</p>
-      <h2 id="hos-lineage-title">{copy.lineageHeading}</h2>
-      <p class="hos-section__lead">{copy.lineageBody}</p>
-    </header>
-    <article class="hos-predecessor">
-      <div class="hos-predecessor__head">
-        <h3>{copy.lineagePredecessorTitle}</h3>
-        <ProjectStatusBadge
-          status="absorbed"
-          isArchived={true}
-          successor={{ label: 'HorneroOS', url: horneroFacts.websiteUrl }}
-          locale={locale}
-          compact={true}
-        />
-      </div>
-      <p>{copy.lineagePredecessorDesc}</p>
-      <a href={horneroFacts.predecessorRepoUrl} target="_blank" rel="noopener noreferrer">
-        {copy.lineagePredecessorCta} ↗<span class="sr-only"> {dict.shell.opensInNewTab}</span>
-      </a>
-    </article>
-  </section>
-
   <section class="hos-portal" aria-labelledby="hos-portal-title">
     <div>
       <h2 id="hos-portal-title">{copy.portalHeading}</h2>

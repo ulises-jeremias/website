@@ -5,11 +5,10 @@ import type { VLicenseEntry, VProject } from '../types/index.js';
  * V Ecosystem & Native Systems Portfolio — audited 2026-12-21.
  *
  * Canonical URLs:
- * - Vlang Science: https://vlang-science.github.io/ (vsl & vtl transferred from vlang/ to vlang-science/)
+ * - Vlang Science: https://vlang-science.github.io/ (vlang-science/vsl, vtl, studio, vdl, vql, vpqc, vsciml, vsim)
  * - Vulpi: https://vulpi-apps.github.io/ (vulpi-apps/vulpi v0.20.1)
  * - RxV: https://ulises-jeremias.github.io/rxv/ (ulises-jeremias/rxv)
  * - V compiler & CI: https://vlang.io, https://github.com/vlang/v, https://github.com/vlang/setup-v, https://github.com/vlang/awesome-v
- * - Historical predecessor: https://scientificc.github.io/cmathl/ (ScientificC/cmathl, archived)
  */
 
 export const SETUP_V_PIN = 'vlang/setup-v@v1.7';
@@ -22,8 +21,6 @@ export const vEcosystemUrls = {
   vulpiRepo: 'https://github.com/vulpi-apps/vulpi',
   rxvSite: 'https://ulises-jeremias.github.io/rxv/',
   rxvRepo: 'https://github.com/ulises-jeremias/rxv',
-  cmathlSite: 'https://scientificc.github.io/cmathl/',
-  cmathlRepo: 'https://github.com/ScientificC/cmathl',
 } as const;
 
 export const vSourceFacts = {
@@ -40,7 +37,6 @@ export const vSourceFacts = {
     rxv: 'MIT',
     setupV: 'MIT',
     awesomeV: 'CC0 1.0',
-    cmathl: 'MIT',
   },
 } as const;
 
@@ -312,12 +308,6 @@ export const licenseEntries: VLicenseEntry[] = [
     source: 'github.com/vlang/awesome-v',
     notes: 'Community-curated catalog under CC0 1.0 Universal.',
   },
-  {
-    component: 'cmathl (archived)',
-    license: vSourceFacts.licenses.cmathl,
-    source: 'github.com/ScientificC/cmathl',
-    notes: 'Historical C89/C90 math library that preceded VSL.',
-  },
 ];
 
 export function getLocalizedVLicenseEntries(locale: Locale = 'en'): VLicenseEntry[] {
@@ -354,19 +344,13 @@ export function getLocalizedVLicenseEntries(locale: Locale = 'en'): VLicenseEntr
       source: 'github.com/vlang/awesome-v',
       notes: 'Catálogo curado por la comunidad bajo CC0 1.0 Universal.',
     },
-    {
-      component: 'cmathl (archivado)',
-      license: vSourceFacts.licenses.cmathl,
-      source: 'github.com/ScientificC/cmathl',
-      notes: 'Biblioteca matemática histórica en C89/C90 que precedió a VSL.',
-    },
   ];
 }
 
 export const vMeta = {
   title: 'V & Native Systems — Vlang Science, Vulpi & RxV',
   description:
-    'Ulises Jeremias in the V ecosystem: Vlang Science (14 repos), Vulpi desktop framework, RxV streams, setup-v, and archived cmathl.',
+    'Ulises Jeremias in the V ecosystem: Vlang Science (14 repos), Vulpi desktop framework, RxV streams, and setup-v.',
   accent: '#1e5a8a',
   accentStrong: '#16446a',
   accentLight: '#55b9ff',
@@ -397,11 +381,6 @@ export interface VLocalizedCopy {
   upstreamEyebrow: string;
   upstreamTitle: string;
   upstreamLead: string;
-  cmathlEyebrow: string;
-  cmathlTitle: string;
-  cmathlLead: string;
-  cmathlDocsCta: string;
-  cmathlSuccessorCta: string;
   dockLabel: string;
   licensesTitle: string;
   portalSummaryAria: string;
@@ -415,10 +394,10 @@ const en: VLocalizedCopy = {
   lede: 'My work across the V ecosystem spans scientific computing under Vlang Science (14 repositories), native WebView desktop apps with Vulpi, reactive channels with RxV, official CI tooling (setup-v), and compiler contributions.',
   provenanceNote:
     'Vlang projects are maintained by Ulises, not owned personally; scale belongs to the ecosystem, not to personal ownership.',
-  vlangScienceEyebrow: 'Vlang Science · 14 repositories (absorbed vlang/vsl & vlang/vtl)',
+  vlangScienceEyebrow: 'Vlang Science · 14 active scientific repositories',
   vlangScienceTitle: 'Vlang Science',
   vlangScienceLead:
-    'What started as VSL and VTL inside vlang/ grew into an independent 14-repository scientific organization at vlang-science.github.io — covering numerical linear algebra, tensors, autograd, data loading, cryptography, simulation, and AI tooling (including llama.v by @james-yusuke).',
+    'An independent 14-repository scientific organization at vlang-science.github.io — covering numerical linear algebra, tensors, autograd, data loading, cryptography, simulation, and AI tooling (including llama.v by @james-yusuke).',
   vlangScienceSiteCta: 'Explore vlang-science.github.io',
   vulpiEyebrow: 'Vulpi Apps · v0.20.1 · Obsidian Forge & Foxfire',
   vulpiTitle: 'Vulpi Desktop Framework',
@@ -438,12 +417,6 @@ const en: VLocalizedCopy = {
   upstreamTitle: 'Selected V ecosystem projects',
   upstreamLead:
     'Repositories where I contribute or maintain core tooling — links group ecosystem work and do not indicate dependencies.',
-  cmathlEyebrow: 'Archived C Predecessor (2018–2020)',
-  cmathlTitle: 'ScientificC/cmathl',
-  cmathlLead:
-    'Pure-C (C89/C90) portable mathematical library (808 commits, 56★) that preceded my V scientific libraries and directly informed VSL’s early design.',
-  cmathlDocsCta: 'Read archived cmathl docs',
-  cmathlSuccessorCta: 'See successor VSL',
   dockLabel: 'Explore canonical V sites & community',
   licensesTitle: 'Licenses',
   portalSummaryAria: 'Canonical V websites',
@@ -457,10 +430,10 @@ const es: VLocalizedCopy = {
   lede: 'Mi trabajo en el ecosistema V abarca cómputo científico bajo Vlang Science (14 repositorios), aplicaciones desktop nativas con WebView en Vulpi, flujos reactivos con RxV, integración continua oficial (setup-v) y aportes al compilador.',
   provenanceNote:
     'Los proyectos bajo vlang son mantenidos por Ulises, no de propiedad personal; la escala pertenece al ecosistema.',
-  vlangScienceEyebrow: 'Vlang Science · 14 repositorios (absorbió vlang/vsl y vlang/vtl)',
+  vlangScienceEyebrow: 'Vlang Science · 14 repositorios científicos activos',
   vlangScienceTitle: 'Vlang Science',
   vlangScienceLead:
-    'Lo que comenzó con VSL y VTL dentro de vlang/ evolucionó a una organización científica independiente de 14 repositorios en vlang-science.github.io — abarcando álgebra lineal, tensores, diferenciación automática, datos, criptografía post-cuántica, simulación e IA (incluido llama.v por @james-yusuke).',
+    'Organización científica independiente de 14 repositorios en vlang-science.github.io — abarcando álgebra lineal, tensores, diferenciación automática, datos, criptografía post-cuántica, simulación e IA (incluido llama.v por @james-yusuke).',
   vlangScienceSiteCta: 'Explorar vlang-science.github.io',
   vulpiEyebrow: 'Vulpi Apps · v0.20.1 · Forja Obsidiana y Foxfire',
   vulpiTitle: 'Framework Desktop Vulpi',
@@ -479,12 +452,6 @@ const es: VLocalizedCopy = {
   upstreamEyebrow: 'Compilador, CI y Comunidad',
   upstreamTitle: 'Proyectos seleccionados del ecosistema V',
   upstreamLead: 'Repositorios donde contribuyo o mantengo herramientas centrales del ecosistema V.',
-  cmathlEyebrow: 'Predecesor en C Archivado (2018–2020)',
-  cmathlTitle: 'ScientificC/cmathl',
-  cmathlLead:
-    'Biblioteca matemática portable en C puro (C89/C90, 808 commits) que precedió a mis bibliotecas en V e inspiró el diseño inicial de VSL.',
-  cmathlDocsCta: 'Ver documentación archivada',
-  cmathlSuccessorCta: 'Continuar al sucesor VSL',
   dockLabel: 'Explorar sitios oficiales en V y comunidad',
   licensesTitle: 'Licencias',
   portalSummaryAria: 'Sitios oficiales en V',

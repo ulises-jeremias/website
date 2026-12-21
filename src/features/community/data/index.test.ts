@@ -20,8 +20,11 @@ describe('community registry', () => {
     expect(ecosystems.has('personal-dx')).toBe(true);
     expect(ecosystems.has('agentic')).toBe(true);
     expect(ecosystems.has('v-ecosystem')).toBe(true);
-    expect(communityProjects.some((p) => p.id === 'agentic-harness')).toBe(true);
+    expect(communityProjects.some((p) => p.id === 'veasel-code')).toBe(true);
     expect(communityProjects.some((p) => p.id === 'horneroconfig')).toBe(true);
+    expect(communityProjects.some((p) => p.id === 'agentic-workstation')).toBe(false);
+    expect(communityProjects.some((p) => p.id === 'agentic-harness')).toBe(false);
+    expect(communityProjects.some((p) => p.id === 'gura')).toBe(false);
   });
 
   it('keeps incubating projects URL-free and public-only', () => {
@@ -40,8 +43,10 @@ describe('community registry', () => {
 
   it('uses a verified Discord invite and multi-repo issue search', () => {
     expect(communityMeta.discordInviteUrl).toBe('https://discord.gg/bR5VyATgka');
-    expect(COMMUNITY_ISSUE_SEARCH_BASE).toContain('agentic-harness');
+    expect(COMMUNITY_ISSUE_SEARCH_BASE).toContain('veasel-labs');
     expect(COMMUNITY_ISSUE_SEARCH_BASE).toContain('Create-Node-App');
+    expect(COMMUNITY_ISSUE_SEARCH_BASE).not.toContain('agentic-workstation');
+    expect(COMMUNITY_ISSUE_SEARCH_BASE).not.toContain('agentic-harness');
     expect(communityIssueSearch('label:documentation')).toContain('github.com/search');
     expect(communityIssueSearch('label:documentation')).not.toContain('ulises-jeremias/website');
   });

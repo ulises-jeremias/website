@@ -13,9 +13,7 @@ const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
 const dict = t(resolvedLocale);
 const areas = getLocalizedPortfolioAreas(resolvedLocale);
 const ownSiteCount = ledgerProjects.filter((p) => p.canonicalStatus === 'own-website' && !p.repoOnly).length;
-const archivedOrAbsorbedCount = ledgerProjects.filter(
-  (p) => p.canonicalStatus === 'archived' || p.canonicalStatus === 'absorbed' || p.isArchived,
-).length;
+const activeProjectCount = ledgerProjects.length;
 const ossHref = localizePath('/open-source', resolvedLocale);
 
 const copy =
@@ -27,10 +25,10 @@ const copy =
         ossLink: 'Código abierto',
         ossAfter: 'documenta autoría, mantenimiento y contribuciones verificadas.',
         readoutAria: 'Resumen del portafolio',
-        readoutTitle: 'Portafolio / índice auditado',
+        readoutTitle: 'Portafolio / índice activo',
         areasLabel: 'Áreas insignia',
         ownSitesLabel: 'Con sitio propio',
-        archivedLabel: 'Archivados / absorbidos',
+        activeLabel: 'Proyectos activos',
       }
     : {
         eyebrow: dict.portfolio.workEyebrow,
@@ -39,10 +37,10 @@ const copy =
         ossLink: 'Open Source',
         ossAfter: 'records ownership, maintenance, and verified upstream contributions.',
         readoutAria: 'Portfolio readout',
-        readoutTitle: 'Portfolio / audited index',
+        readoutTitle: 'Portfolio / active index',
         areasLabel: 'Flagship areas',
         ownSitesLabel: 'Live project sites',
-        archivedLabel: 'Archived / absorbed',
+        activeLabel: 'Active projects',
       };
 ---
 
@@ -66,8 +64,8 @@ const copy =
         <dd>{String(ownSiteCount).padStart(2, '0')}</dd>
       </div>
       <div>
-        <dt>{copy.archivedLabel}</dt>
-        <dd>{String(archivedOrAbsorbedCount).padStart(2, '0')}</dd>
+        <dt>{copy.activeLabel}</dt>
+        <dd>{String(activeProjectCount).padStart(2, '0')}</dd>
       </div>
     </dl>
   </aside>

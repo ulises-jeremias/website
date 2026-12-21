@@ -22,7 +22,7 @@ test.describe('Agentic Engineering overview (Veasel Code + Agent Toolkit)', () =
     });
   }
 
-  test('presents Veasel Code, Agent Toolkit, real captures, and archived lineage on desktop', async ({ page }) => {
+  test('presents Veasel Code, Agent Toolkit, real captures, and active stack on desktop', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.goto('/agentic');
@@ -38,13 +38,10 @@ test.describe('Agentic Engineering overview (Veasel Code + Agent Toolkit)', () =
     const stripImages = page.locator('.agentic-page__veasel-strip img');
     await expect(stripImages).toHaveCount(2);
 
-    const lineage = page.locator('.agentic-page__lineage');
-    await expect(lineage.locator('.agentic-page__lineage-card')).toHaveCount(3);
-    await expect(lineage.locator('a[href="/agentic-harness"]').first()).toBeVisible();
-    await expect(lineage.locator('a[href="/agentic-workstation"]').first()).toBeVisible();
-    await expect(lineage).toContainText('Absorbed');
-    await expect(lineage).toContainText('Archived · Absorbed');
-    await expect(lineage).toContainText('Archived');
+    const stack = page.locator('.agentic-page__lineage');
+    await expect(stack.locator('.agentic-page__stack-item')).toHaveCount(3);
+    await expect(stack.locator('a[href="/agentic-harness"]')).toHaveCount(0);
+    await expect(stack.locator('a[href="/agentic-workstation"]')).toHaveCount(0);
 
     await expect(page.getByRole('heading', { name: 'Current precedence chain' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Start with the need you have' })).toBeVisible();
@@ -81,8 +78,7 @@ test.describe('Agentic Engineering overview (Veasel Code + Agent Toolkit)', () =
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.locator('.agentic-page__flagships')).toContainText('Sitio propio');
-    await expect(page.locator('.agentic-page__lineage')).toContainText('Absorbido');
-    await expect(page.locator('.agentic-page__lineage')).toContainText('Archivado · Absorbido');
+    await expect(page.locator('.agentic-page__lineage')).toContainText('Veasel Code');
     await expect(page.getByRole('heading', { name: 'Empezá por la necesidad concreta' })).toBeVisible();
   });
 });

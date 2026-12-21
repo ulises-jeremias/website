@@ -24,11 +24,10 @@ describe('V Ecosystem & Native Systems portfolio data (2026-12-21 audit)', () =>
     expect(SETUP_V_PIN).toBe('vlang/setup-v@v1.7');
   });
 
-  it('covers Vlang Science modules, Vulpi, RxV, and archived cmathl without stale vlang/vsl URLs', () => {
+  it('covers Vlang Science modules, Vulpi, and RxV without stale or archived URLs', () => {
     expect(vEcosystemUrls.vlangScienceSite).toBe('https://vlang-science.github.io/');
     expect(vEcosystemUrls.vulpiSite).toBe('https://vulpi-apps.github.io/');
     expect(vEcosystemUrls.rxvSite).toBe('https://ulises-jeremias.github.io/rxv/');
-    expect(vEcosystemUrls.cmathlSite).toBe('https://scientificc.github.io/cmathl/');
 
     const ids = vlangScienceModules.map((m) => m.id);
     expect(ids).toEqual(

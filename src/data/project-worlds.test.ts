@@ -16,8 +16,8 @@ import { variants as createAwesomeVariants } from '@/features/create-awesome/dat
 import { vProjects } from '@/features/v/data/index';
 
 describe('project-world taxonomy', () => {
-  it('has 10 worlds', () => {
-    expect(projectWorlds).toHaveLength(10);
+  it('has 8 active worlds', () => {
+    expect(projectWorlds).toHaveLength(8);
   });
 
   it('all worlds validate against Zod schema', () => {
@@ -46,10 +46,10 @@ describe('project-world taxonomy', () => {
     }
   });
 
-  it('featuredWorlds contains exactly the 6 hero worlds', () => {
-    expect(featuredWorlds).toHaveLength(6);
+  it('featuredWorlds contains exactly the 4 active hero worlds', () => {
+    expect(featuredWorlds).toHaveLength(4);
     const ids = featuredWorlds.map((w) => w.id);
-    expect(ids).toEqual(['dotfiles', 'toolkit', 'workstation', 'harness', 'v', 'create-awesome']);
+    expect(ids).toEqual(['dotfiles', 'toolkit', 'v', 'create-awesome']);
   });
 
   it('all featured worlds have subdomain candidates', () => {
@@ -78,10 +78,10 @@ describe('project-world taxonomy', () => {
     }
   });
 
-  it('crossLinks includes key relationships: workstation→toolkit and dotfiles→workstation', () => {
+  it('crossLinks includes key active relationships: dotfiles→toolkit and v→open-source', () => {
     const pairs = crossLinks.map((c) => `${c.from}→${c.to}`);
-    expect(pairs).toContain('workstation→toolkit');
-    expect(pairs).toContain('dotfiles→workstation');
+    expect(pairs).toContain('dotfiles→toolkit');
+    expect(pairs).toContain('v→open-source');
   });
 
   it('keeps all six V station fragments aligned with the V project registry', () => {
@@ -113,12 +113,10 @@ describe('project-world taxonomy', () => {
     expect(errors.some((e) => e.includes('Duplicate path'))).toBe(true);
   });
 
-  it('route table covers all 10 preferred paths plus /blog/[slug] via ADR', async () => {
-    // Verify that every world path appears in project-worlds
+  it('route table covers all active world paths plus /blog/[slug]', async () => {
     const paths = new Set(projectWorlds.map((w) => w.path));
     const expected = [
       '/dotfiles',
-      '/agentic-workstation',
       '/agent-toolkit',
       '/v',
       '/create-awesome',
@@ -130,20 +128,11 @@ describe('project-world taxonomy', () => {
     for (const p of expected) {
       expect(paths.has(p)).toBe(true);
     }
-    // Home (/) is not a world but is the brand route
     expect(paths.has('/')).toBe(false);
   });
 
   it('homepage can render worlds in defined priority order', () => {
-    // Simulate homepage hero rendering: featuredWorlds in priority order
     const rendered = featuredWorlds.map((w) => w.title);
-    expect(rendered).toEqual([
-      'Dotfiles',
-      'Agent Toolkit',
-      'Agentic Workstation',
-      'Agentic Harness',
-      'V Ecosystem',
-      'Create Awesome',
-    ]);
+    expect(rendered).toEqual(['Dotfiles', 'Agent Toolkit', 'V Ecosystem', 'Create Awesome']);
   });
 });

@@ -508,12 +508,12 @@ describe('global design system architecture', () => {
   });
 
   it('classifies current route theme consumers as dark world-surface usages', async () => {
-    const [workstationMap, vLab, vCard] = await Promise.all([
-      readSource('../features/workstation/components/WorkstationSystemMap.astro'),
+    const [agenticOverview, vLab, vCard] = await Promise.all([
+      readSource('../features/agent-toolkit/components/AgenticOverview.astro'),
       readSource('../features/v/components/VComputationalLab.astro'),
       readSource('../features/v/components/VCards.astro'),
     ]);
-    const currentRouteSources = `${workstationMap}\n${vLab}\n${vCard}`;
+    const currentRouteSources = `${agenticOverview}\n${vLab}\n${vCard}`;
 
     expect(currentRouteSources).toMatch(/background:\s*var\(--(?:color-surface|nest-midnight-900|world-surface-tint)/);
     expect(currentRouteSources).not.toMatch(/background:\s*var\(--color-(?:paper|warm-white)/);

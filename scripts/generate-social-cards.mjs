@@ -20,25 +20,11 @@ const cards = [
     art: 'island-dotfiles.webp',
   },
   {
-    id: 'agentic-workstation',
-    title: 'AGENTIC\nWORKSTATION',
-    subtitle: 'Machine provisioning · profiles · LLM policy',
-    accent: '#1cefff',
-    art: 'island-workstation.webp',
-  },
-  {
     id: 'agent-toolkit',
     title: 'AGENT\nTOOLKIT',
     subtitle: 'Portable skills · agents · loops · CLI runtime',
     accent: '#ff4fd8',
     art: 'island-agent.webp',
-  },
-  {
-    id: 'agentic-harness',
-    title: 'AGENTIC\nHARNESS',
-    subtitle: 'Persistent workspace context · knowledge · state',
-    accent: '#1cefff',
-    art: 'island-harness.webp',
   },
   {
     id: 'v',
@@ -92,14 +78,14 @@ const cards = [
   {
     id: 'agentic',
     title: 'AGENTIC\nDEVELOPER STACK',
-    subtitle: 'Toolkit · Workstation · Harness — composable',
+    subtitle: 'Veasel Code · Agent Toolkit · HorneroOS',
     accent: '#ff4fd8',
     artPath: path.join('src', 'media-sources', 'social', 'agentic-stack.svg'),
   },
   {
     id: 'hornero-os',
     title: 'HORNERO OS',
-    subtitle: 'Early-stage Arch desktop · not yet installable',
+    subtitle: 'Arch Wayland desktop · live v0.3.0',
     accent: '#f2b749',
     // Project-owned MIT brand mark (HorneroOS/config assets/brand/logo.svg).
     artPath: path.join('public', 'media', 'hornero-os', 'hornero-logo.svg'),

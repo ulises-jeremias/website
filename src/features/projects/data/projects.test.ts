@@ -22,14 +22,11 @@ describe('projects ledger', () => {
     }
   });
 
-  it('includes all audited flagship and independent entries (Veasel, Vulpi, Vlang Science, Gura, cmathl, Royal Linux)', () => {
+  it('includes all active flagship ecosystems and excludes archived, absorbed, or old entries', () => {
     const slugs = new Set(projects.map((p) => p.slug));
     for (const required of [
       'veasel',
       'agent-toolkit',
-      'agentic-workstation',
-      'agentic-workstation-demo',
-      'agentic-harness',
       'hornero-os',
       'dotfiles',
       'v-ecosystem',
@@ -39,24 +36,35 @@ describe('projects ledger', () => {
       'rxv',
       'setup-v',
       'awesome-v',
-      'hello-vsl',
+      'create-awesome',
       'create-node-app',
       'create-python-app',
       'create-vlang-app',
       'create-rust-app',
-      'gura',
       'recoil-devtools',
-      'cmathl',
-      'royal-linux-hornero',
-      'react-webpack-starter',
-      'github-actions-aur-publish',
-      'v-pendulum-simulation',
-      'onecontext',
-      'informatica-unlp',
-      'fft-parallel',
-      'rofi-themes',
     ]) {
       expect(slugs.has(required), `Missing project slug: ${required}`).toBe(true);
+    }
+
+    expect(archivedProjects).toEqual([]);
+    for (const excluded of [
+      'agentic-workstation',
+      'agentic-workstation-demo',
+      'agentic-harness',
+      'royal-linux-hornero',
+      'rofi-themes',
+      'react-webpack-starter',
+      'cmathl',
+      'onecontext',
+      'hello-vsl',
+      'v-pendulum-simulation',
+      'fft-parallel',
+      'informatica-unlp',
+      'vlang-v-mascot',
+      'gura',
+      'github-actions-aur-publish',
+    ]) {
+      expect(slugs.has(excluded), `Excluded slug still present: ${excluded}`).toBe(false);
     }
   });
 
@@ -68,38 +76,12 @@ describe('projects ledger', () => {
     expect(serialized).not.toContain('github.com/vlang/vtl');
   });
 
-  it('groups ledger into Agentic / Personal DX / V / Create Awesome / Dev tools / Experiments in EN and ES', () => {
+  it('groups ledger into Agentic / Personal DX / V / Create Awesome / Dev Tools in EN and ES', () => {
     const groupsEn = getGroupedLedger(projects, 'en');
     const groupsEs = getGroupedLedger(projects, 'es');
     const ids = groupsEn.map((g) => g.id);
-    expect(ids).toContain('personal-dx');
-    expect(ids).toContain('agentic');
-    expect(ids).toContain('v');
-    expect(ids).toContain('create-awesome');
-    expect(ids).toContain('dev-tools');
-    expect(ids).toContain('experiments');
+    expect(ids).toEqual(['agentic', 'personal-dx', 'v', 'create-awesome', 'dev-tools']);
     expect(groupsEs).toHaveLength(groupsEn.length);
-  });
-
-  it('classifies recoil-devtools as maintained selected work with upstream-archived context (#398)', () => {
-    const recoil = projects.find((p) => p.slug === 'recoil-devtools');
-    const mascot = projects.find((p) => p.slug === 'vlang-v-mascot');
-    expect(recoil).toMatchObject({
-      group: 'dev-tools',
-      status: 'maintained',
-      role: 'maintainer',
-      featured: false,
-      visibility: 'public',
-    });
-    expect(recoil?.summary.toLowerCase()).toContain('maintained');
-    expect(recoil?.summary.toLowerCase()).toContain('upstream recoil is archived');
-    expect(recoil?.lastVerified).toBe('2026-09-30');
-    expect(recoil?.metrics).toBeUndefined();
-    expect(mascot).toMatchObject({
-      featured: false,
-      role: 'contributor',
-    });
-    expect(mascot?.licenseNote).toMatch(/CC BY-NC/i);
   });
 
   it('uses the canonical Awesome V repository and contributor role', () => {

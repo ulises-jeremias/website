@@ -7,7 +7,6 @@
  * labs/demos, and archived/absorbed lineage with explicit successor links.
  */
 import {
-  getArchivedAndAbsorbed,
   getLabAndDemo,
   getLocalizedHomepagePortfolioAreas,
   getLocalizedPortfolioEntries,
@@ -41,7 +40,6 @@ const showcaseIds = [
   'create-node-app',
   'create-python-app',
   'create-vlang-app',
-  'gura',
 ];
 const showcaseEntries = showcaseIds
   .map((id) => allEntries.find((entry) => entry.id === id))
@@ -56,7 +54,6 @@ const maintained: PortfolioEntry[] = allEntries.filter(
 
 const selected = getSelectedWork(resolvedLocale);
 const labs = getLabAndDemo(resolvedLocale);
-const archivedLineage = getArchivedAndAbsorbed(resolvedLocale);
 
 const areaArt: Record<string, { src: string; code: string }> = {
   agentic: { src: 'island-agent', code: 'SYS / 01' },
@@ -73,11 +70,6 @@ const showcaseNote =
   resolvedLocale === 'es'
     ? 'Cada tarjeta adopta la paleta y capturas de su sitio oficial para facilitar el salto directo sin duplicar contenido.'
     : 'Each card echoes its canonical website palette and captures so you can jump straight to the project home without duplicated manuals.';
-const lineageHeading = resolvedLocale === 'es' ? 'Linaje archivado y absorbido' : 'Archived & absorbed lineage';
-const lineageNote =
-  resolvedLocale === 'es'
-    ? 'Repositorios históricos o monolitos retirados preservados en solo lectura o absorbidos por sucesores activos.'
-    : 'Historical repositories and retired monoliths preserved read-only or absorbed into active successors.';
 ---
 
 <div class="work-tiers" data-testid="work-tiers">
@@ -290,45 +282,6 @@ const lineageNote =
                   isArchived={entry.isArchived}
                   repoOnly={entry.repoOnly}
                   locale={resolvedLocale}
-                  compact
-                />
-              </div>
-              <p class="work-tiers__entry-desc">{entry.description}</p>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  )}
-
-  {archivedLineage.length > 0 && (
-    <section id="archived-lineage" class="work-tiers__tier" aria-labelledby="work-lineage-title">
-      <h2 id="work-lineage-title" class="work-tiers__heading">
-        {lineageHeading}
-      </h2>
-      <p class="work-tiers__tier-note">{lineageNote}</p>
-      <ul class="work-tiers__entry-list">
-        {archivedLineage.map((entry) => {
-          const repoUrl = `https://github.com/${entry.repositoryOwner}/${entry.repositorySlug}`;
-          const caseStudyHref = entry.path.startsWith('/') ? localizePath(entry.path, resolvedLocale) : undefined;
-          return (
-            <li class="work-tiers__entry-card work-tiers__entry-card--archived">
-              <div class="work-tiers__entry-top">
-                <a
-                  class="work-tiers__entry-link"
-                  href={caseStudyHref ?? repoUrl}
-                  target={caseStudyHref ? undefined : '_blank'}
-                  rel={caseStudyHref ? undefined : 'noopener noreferrer'}
-                >
-                  <strong>{entry.title}</strong>
-                  {!caseStudyHref && <span aria-hidden="true"> ↗</span>}
-                </a>
-                <ProjectStatusBadge
-                  status={entry.canonicalStatus}
-                  isArchived={entry.isArchived}
-                  repoOnly={entry.repoOnly}
-                  locale={resolvedLocale}
-                  successor={entry.successor ? { label: entry.successor.label, url: entry.successor.url } : undefined}
                   compact
                 />
               </div>

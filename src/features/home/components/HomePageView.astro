@@ -4,7 +4,6 @@ import { getLocalizedRouteMeta } from '../../../data/routes.js';
 import type { Locale } from '../../../i18n/types.js';
 import Hero from './Hero.astro';
 import FeaturedAreas from './FeaturedAreas.astro';
-import SelectedWorkStrip from './SelectedWorkStrip.astro';
 import NestStatus from './NestStatus.astro';
 import AboutPanel from './AboutPanel.astro';
 import NestExplore from './NestExplore.astro';
@@ -33,8 +32,6 @@ if (!route) throw new Error('Home route metadata is required');
     <Hero locale={locale} />
 
     <FeaturedAreas locale={locale} />
-
-    <SelectedWorkStrip locale={locale} />
 
     <div class="home-evidence" data-reveal>
       <NestStatus locale={locale} />

@@ -146,7 +146,7 @@ test.describe('Create Awesome 4-card overview & distribution channels', () => {
     await expect(page.locator('[data-testid="ca-variants"] .ca-variants__item')).toHaveCount(4);
     await expect(page.locator('.ca-world__channels > li')).toHaveCount(4);
     await expect(page.locator('a[href*="create-awesome-rust-app.vercel.app"]')).toHaveCount(0);
-    await expect(page.locator('.ca-world__lineage')).toContainText('Archived · Absorbed');
+    await expect(page.locator('.ca-world__lineage')).toHaveCount(0);
   });
 
   test('does not trap Create Awesome cards or channels in an internal horizontal overflow at 390px', async ({
