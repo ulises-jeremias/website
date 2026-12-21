@@ -13,7 +13,9 @@
  * Data comes exclusively from `src/data/portfolio.ts` — routes never retype
  * role or ownership strings.
  */
-import { getPortfolioEntryById } from '@/data/portfolio.js';
+import { getLocalizedPortfolioEntryById } from '@/data/portfolio.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath } from '@/i18n/utils.js';
 import ProofStrip from './ProofStrip.astro';
 
 export interface Props {
@@ -21,30 +23,42 @@ export interface Props {
   entryId: string;
   /** Optional extra context sentence (e.g. per-station note on /v). */
   note?: string;
+  locale?: Locale;
 }
 
-const { entryId, note } = Astro.props as Props;
-const entry = getPortfolioEntryById(entryId);
+const { entryId, note, locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const entry = getLocalizedPortfolioEntryById(entryId, resolvedLocale);
 if (!entry) throw new Error(`FlagshipProvenance: unknown portfolio entry "${entryId}"`);
 
 const role = entry.roleLabel ?? entry.responsibility.replaceAll('-', ' ');
 const repository = `${entry.repositoryOwner}/${entry.repositorySlug}`;
 const ownership =
-  entry.repositoryOwner === 'ulises-jeremias'
-    ? `owned and maintained at ${repository}`
-    : entry.responsibility === 'author-owner'
-      ? `${repository} — created and maintained by Ulises under the ${entry.repositoryOwner} organization`
-      : `${repository} — ${entry.roleLabel ? 'maintained by Ulises, owned by the organization' : 'external project'}`;
+  resolvedLocale === 'es'
+    ? entry.repositoryOwner === 'ulises-jeremias'
+      ? `propiedad y mantenimiento en ${repository}`
+      : entry.responsibility === 'author-owner'
+        ? `${repository} — creado y mantenido por Ulises bajo la organización ${entry.repositoryOwner}`
+        : `${repository} — ${entry.roleLabel ? 'mantenido por Ulises bajo la organización' : 'proyecto externo'}`
+    : entry.repositoryOwner === 'ulises-jeremias'
+      ? `owned and maintained at ${repository}`
+      : entry.responsibility === 'author-owner'
+        ? `${repository} — created and maintained by Ulises under the ${entry.repositoryOwner} organization`
+        : `${repository} — ${entry.roleLabel ? 'maintained by Ulises, owned by the organization' : 'external project'}`;
+const ariaLabel =
+  resolvedLocale === 'es'
+    ? `Rol, propiedad y evidencia de ${entry.title}`
+    : `Role, ownership, and proof for ${entry.title}`;
 ---
 
-<aside class="flagship-provenance" aria-label={`Role, ownership, and proof for ${entry.title}`}>
+<aside class="flagship-provenance" aria-label={ariaLabel}>
   <p class="flagship-provenance__role">
     <strong>{role}</strong>
     <span aria-hidden="true">·</span>
     <span>{ownership}</span>
   </p>
   {note && <p class="flagship-provenance__note">{note}</p>}
-  <ProofStrip entry={entry} />
+  <ProofStrip entry={entry} locale={resolvedLocale} />
 </aside>
 
 <style>

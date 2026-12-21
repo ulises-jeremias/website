@@ -1,6 +1,15 @@
 ---
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath } from '@/i18n/utils.js';
 import { worldPointerProjects } from '../data/index.js';
-import { groupLabels } from '../types/index.js';
+import { getGroupLabel } from '../types/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
 
 const islandByWorld: Record<string, string> = {
   dotfiles: 'island-dotfiles',
@@ -10,25 +19,42 @@ const islandByWorld: Record<string, string> = {
   'create-awesome': 'island-assembly-workshop',
 };
 
-const islands = worldPointerProjects.map((project, index) => ({
-  ...project,
-  island: islandByWorld[project.worldId ?? ''] ?? 'island-projects',
-  number: String(index + 1).padStart(2, '0'),
-  href: project.links.find((l) => l.kind === 'world')?.href ?? project.links[0]?.href ?? '/projects',
-}));
+const islands = worldPointerProjects.map((project, index) => {
+  const rawHref = project.links.find((l) => l.kind === 'world')?.href ?? project.links[0]?.href ?? '/projects';
+  return {
+    ...project,
+    island: islandByWorld[project.worldId ?? ''] ?? 'island-projects',
+    number: String(index + 1).padStart(2, '0'),
+    href: rawHref.startsWith('/') ? localizePath(rawHref, resolvedLocale) : rawHref,
+  };
+});
+
+const copy =
+  resolvedLocale === 'es'
+    ? {
+        eyebrow: 'Digital Nest · mapa de rutas',
+        title: 'Explorar casos de estudio',
+        lede: 'Las cuatro áreas principales enlazan con estos casos de estudio dedicados y sus sitios web canónicos.',
+        noteSuffix: 'casos de estudio',
+      }
+    : {
+        eyebrow: 'Digital Nest · route map',
+        title: 'Explore case-study portals',
+        lede: 'The four portfolio areas branch into these dedicated case-study pages linked to their canonical project websites.',
+        noteSuffix: 'project destinations',
+      };
 ---
 
 <section class="archipelago" aria-labelledby="archipelago-title" data-testid="projects-archipelago">
   <header class="archipelago__header">
     <div>
-      <p class="archipelago__eyebrow">Digital Nest · route map</p>
-      <h2 id="archipelago-title">Explore project worlds</h2>
-      <p class="archipelago__lede">
-        The four portfolio areas branch into these dedicated project pages. Open a world for its architecture, tools,
-        and current work.
-      </p>
+      <p class="archipelago__eyebrow">{copy.eyebrow}</p>
+      <h2 id="archipelago-title">{copy.title}</h2>
+      <p class="archipelago__lede">{copy.lede}</p>
     </div>
-    <p class="archipelago__index-note">01–{String(islands.length).padStart(2, '0')} · project destinations</p>
+    <p class="archipelago__index-note">
+      01–{String(islands.length).padStart(2, '0')} · {copy.noteSuffix}
+    </p>
   </header>
 
   <ul class="archipelago__map" role="list">
@@ -51,7 +77,7 @@ const islands = worldPointerProjects.map((project, index) => ({
           />
           <span class="archipelago__label">
             <span class="archipelago__title">{island.title}</span>
-            <span class="archipelago__group">{groupLabels[island.group]}</span>
+            <span class="archipelago__group">{getGroupLabel(island.group, resolvedLocale)}</span>
           </span>
         </a>
       </li>
@@ -129,12 +155,8 @@ const islands = worldPointerProjects.map((project, index) => ({
     margin: 0.85rem 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.85rem;
-  }
-
-  .archipelago__island:nth-child(even) {
-    margin-block-start: 1.25rem;
   }
 
   .archipelago__link {
@@ -160,11 +182,6 @@ const islands = worldPointerProjects.map((project, index) => ({
 
   .archipelago__link:focus-visible {
     outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
-  .archipelago__link:focus-visible .archipelago__art {
-    outline: 2px solid var(--nest-cyan);
     outline-offset: 3px;
   }
 
@@ -217,10 +234,6 @@ const islands = worldPointerProjects.map((project, index) => ({
 
     .archipelago__map {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .archipelago__island:nth-child(even) {
-      margin-block-start: 0;
     }
   }
 

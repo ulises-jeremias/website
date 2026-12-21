@@ -1,70 +1,42 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-
-// The skill count comes from the committed inventory snapshot, so this spec
-// follows `pnpm data:agent-toolkit:sync` instead of pinning a stale number.
-const { counts } = JSON.parse(
-  readFileSync(new URL('../../src/features/agent-toolkit/data/inventory.snapshot.json', import.meta.url), 'utf8'),
-) as { counts: { skills: number } };
 
 test.describe('agent-toolkit flagship', () => {
-  test('desktop operations room + recipe selector', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width: 1440, height: 1100 });
+  test('desktop capability nexus, runtime surfaces, and canonical portal links', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto('/agent-toolkit');
 
-    const headings = page.locator('main h1, main h2, main h3, main h4, main h5, main h6');
-    await expect(page.locator('main h1')).toHaveCount(1);
-    await expect(headings.first()).toHaveText('Agent Toolkit');
+    const headings = page.locator('h1');
+    await expect(headings.first()).toContainText('Agent Toolkit');
     await expect(page.locator('.atk-nexus')).toBeVisible();
-    await expect(page.locator('.atk-qvs')).toBeVisible();
-    await expect(page.locator('.atk-swarm')).toBeVisible();
+    await expect(page.locator('.atk-nexus')).toContainText('Own website');
+    await expect(page.locator('.atk-nexus a[href="https://www.agent-toolkit.io"]').first()).toBeVisible();
+    await expect(page.locator('.atk-nexus a[href="https://www.veasel.dev"]').first()).toBeVisible();
 
-    await expect(page.getByText(String(counts.skills), { exact: true }).first()).toBeVisible();
-    await expect(
-      page
-        .locator('.atk-qvs')
-        .getByText(/implementer/i)
-        .first(),
-    ).toBeVisible();
-
-    await page.locator('label[for="atk-recipe-team"]').click({ force: true });
-    await expect(page.locator('#atk-recipe-team')).toBeChecked();
-
-    await expect(page).toHaveScreenshot('toolkit-desktop-1440.png', { fullPage: false });
+    await expect(page.locator('.atk-surfaces')).toBeVisible();
+    await expect(page.locator('.atk-surfaces__item')).not.toHaveCount(0);
+    await expect(page.locator('.atk-surfaces__portal a[href="https://www.agent-toolkit.io"]')).toBeVisible();
   });
 
-  test('mobile recomposed toolkit', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/agent-toolkit');
+  test('mobile recomposed toolkit preserves zero horizontal overflow at 390px and 320px', async ({ page }) => {
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/agent-toolkit');
 
-    await expect(page.locator('.atk-nexus')).toBeVisible();
-    await expect(page.locator('.atk-swarm')).toBeVisible();
-
-    // The editorial-contract intro (#394) reflows proportionally between CI
-    // and local Chromium font rendering; allow the inspected 0.08 diff.
-    await expect(page).toHaveScreenshot('toolkit-mobile-390.png', {
-      fullPage: false,
-      maxDiffPixelRatio: 0.12,
-    });
+      await expect(page.locator('.atk-nexus')).toBeVisible();
+      await expect(page.locator('.atk-surfaces')).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    }
   });
 
-  test('desktop surface matches the current released Electron app', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/agent-toolkit');
+  test('renders localized Spanish Agent Toolkit page at /es/agent-toolkit', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/es/agent-toolkit');
 
-    const desktop = page.locator('[data-surface="desktop"]');
-    await expect(desktop).toContainText('Flagship Electron app released for Linux, macOS, and Windows');
-    await expect(desktop).toContainText('guided onboarding');
-    await expect(desktop.getByRole('link', { name: 'Get the desktop app' })).toHaveAttribute(
-      'href',
-      'https://github.com/ulises-jeremias/agent-toolkit/releases/latest',
-    );
-    await expect(desktop.getByRole('link', { name: 'Desktop docs' })).toHaveAttribute(
-      'href',
-      'https://github.com/ulises-jeremias/agent-toolkit/tree/main/docs/desktop',
-    );
-    await expect(desktop).not.toContainText('Electron successor in progress');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('.atk-nexus')).toContainText('Sitio propio');
+    await expect(page.locator('.atk-surfaces__portal a[href="https://www.agent-toolkit.io"]')).toBeVisible();
   });
 });

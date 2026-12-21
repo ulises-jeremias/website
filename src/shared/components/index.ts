@@ -4,6 +4,8 @@ export { default as DigitalNestMark } from './DigitalNestMark.astro';
 export { default as FlagshipProvenance } from './FlagshipProvenance.astro';
 export { default as JsonLd } from './JsonLd.astro';
 export { default as MobileNav } from './MobileNav.astro';
+export { default as ProjectEchoCard } from './ProjectEchoCard.astro';
+export { default as ProjectStatusBadge } from './ProjectStatusBadge.astro';
 export { default as ProofStrip } from './ProofStrip.astro';
 export { default as SiteHeader } from './SiteHeader.astro';
 export { default as SiteFooter } from './SiteFooter.astro';

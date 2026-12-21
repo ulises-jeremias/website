@@ -1,19 +1,24 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
-import { getRouteMeta } from '@/data/routes.js';
+import { getRouteMeta, localizePath } from '@/data/routes.js';
 import DotfilesWorld from '@/features/dotfiles/components/DotfilesWorld.astro';
 import '@/styles/dotfiles.css';
 
-const meta = getRouteMeta('/dotfiles')!;
+const locale = 'en';
+const currentPath = localizePath('/dotfiles', locale);
+const meta = getRouteMeta('/dotfiles', locale)!;
 ---
 
 <SectionLayout
   title={meta.title}
   description={meta.description}
-  currentPath="/dotfiles"
+  currentPath={currentPath}
+  locale={locale}
   world="HorneroConfig"
   theme="dotfiles"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
   immersive
 >
-  <DotfilesWorld />
+  <DotfilesWorld locale={locale} />
 </SectionLayout>

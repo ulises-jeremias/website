@@ -25,7 +25,7 @@ test.describe('global shell visual coverage', () => {
     const pageShell = page.locator('.section-layout');
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const dialog = page.getByRole('dialog', { name: 'Navigate the atlas' });
+    const dialog = page.getByRole('dialog', { name: 'Navigation' });
     await expect(dialog).toBeVisible();
     const drawerBox = await dialog.boundingBox();
     expect(drawerBox?.height).toBeGreaterThanOrEqual(843);
@@ -35,7 +35,7 @@ test.describe('global shell visual coverage', () => {
     await expect(pageShell).toHaveAttribute('inert', '');
     await expect(pageShell).toHaveAttribute('aria-hidden', 'true');
 
-    await dialog.getByRole('button', { name: 'Close navigation' }).click();
+    await dialog.getByRole('button', { name: 'Close navigation menu' }).click();
     await expect(dialog).toBeHidden();
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await expect(compact).toBeVisible();

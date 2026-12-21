@@ -1,0 +1,138 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+import ProjectEchoCard from '@/shared/components/ProjectEchoCard.astro';
+import { getSelectedHomeWork } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const entries = getSelectedHomeWork(resolvedLocale);
+const allProjectsHref = localizePath('/projects', resolvedLocale);
+const allProjectsCta =
+  resolvedLocale === 'es' ? 'Ver el registro completo de proyectos' : 'View the complete audited project ledger';
+---
+
+<section class="selected-work-strip" data-reveal aria-labelledby="selected-work-strip-title">
+  <header class="selected-work-strip__header">
+    <div>
+      <p class="selected-work-strip__eyebrow text-glow-accent">
+        <span aria-hidden="true">/</span> {dict.home.selectedEyebrow}
+      </p>
+      <h2 id="selected-work-strip-title" class="selected-work-strip__title">
+        {dict.home.selectedTitle}
+      </h2>
+      <p class="selected-work-strip__lead">{dict.home.selectedLead}</p>
+    </div>
+    <a class="selected-work-strip__all" href={allProjectsHref}>
+      {allProjectsCta} <span aria-hidden="true">→</span>
+    </a>
+  </header>
+
+  <div class="selected-work-strip__grid">
+    {entries.map((entry) => {
+      const repoUrl = `https://github.com/${entry.repositoryOwner}/${entry.repositorySlug}`;
+      const caseStudyHref = entry.path.startsWith('/') ? entry.path : undefined;
+      return (
+        <ProjectEchoCard
+          aestheticId={entry.aestheticId ?? 'archived'}
+          title={entry.title}
+          eyebrow={entry.repositoryOwner}
+          summary={entry.description}
+          role={entry.roleLabel}
+          status={entry.canonicalStatus}
+          isArchived={entry.isArchived}
+          repoOnly={entry.repoOnly}
+          locale={resolvedLocale}
+          websiteUrl={entry.websiteUrl}
+          repoUrl={repoUrl}
+          caseStudyHref={caseStudyHref}
+          successor={entry.successor ? { label: entry.successor.label, url: entry.successor.url } : undefined}
+          media={
+            entry.media
+              ? {
+                  src: entry.media.src,
+                  width: entry.media.width,
+                  height: entry.media.height,
+                  alt: resolvedLocale === 'es' ? entry.media.altEs : entry.media.altEn,
+                  credit: entry.media.credit,
+                }
+              : undefined
+          }
+        />
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .selected-work-strip {
+    padding: clamp(1.5rem, 4vw, 2.75rem) clamp(0.75rem, 3vw, 2rem);
+    border-block-end: 1px solid color-mix(in srgb, var(--nest-cyan) 24%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-950) 88%, transparent);
+  }
+
+  .selected-work-strip__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1.25rem;
+  }
+
+  .selected-work-strip__eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--nest-cyan);
+  }
+
+  .selected-work-strip__title {
+    margin: 0 0 0.3rem;
+    font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+    color: var(--nest-paper);
+  }
+
+  .selected-work-strip__lead {
+    margin: 0;
+    max-inline-size: 64ch;
+    font-size: 0.9rem;
+    color: var(--nest-text-muted);
+  }
+
+  .selected-work-strip__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: var(--touch-min, 44px);
+    padding: 0.45rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--nest-cyan) 45%, transparent);
+    color: var(--nest-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+    clip-path: var(--clip-corner-sm);
+  }
+
+  .selected-work-strip__all:hover,
+  .selected-work-strip__all:focus-visible {
+    color: var(--nest-paper);
+    border-color: var(--nest-cyan);
+    background: color-mix(in srgb, var(--nest-cyan) 14%, transparent);
+  }
+
+  .selected-work-strip__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: 1rem;
+  }
+</style>

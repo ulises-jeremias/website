@@ -1,57 +1,118 @@
 ---
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
+import { getGroupedLedger, getProjectSummary, ledgerProjects } from '../data/index.js';
+import { getKindLabel, getLinkLabel, getRoleLabel, type Project } from '../types/index.js';
 import Archipelago from './Archipelago.astro';
 import WorkHeader from './WorkHeader.astro';
 import WorkTiers from './WorkTiers.astro';
-import ProofStrip from '@/shared/components/ProofStrip.astro';
-import { getGroupedLedger, ledgerProjects } from '../data/index.js';
-import { roleLabels, statusLabels, type Project } from '../types/index.js';
 
-const groups = getGroupedLedger(ledgerProjects);
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const groups = getGroupedLedger(ledgerProjects, resolvedLocale);
 const groupOptions = groups.map((g) => ({ id: g.id, label: g.label, count: g.projects.length }));
 
 function primaryHref(project: Project): string {
-  return project.links[0]?.href ?? '#';
+  if (project.websiteUrl) return project.websiteUrl;
+  const raw = project.links[0]?.href ?? '#';
+  return raw.startsWith('/') ? localizePath(raw, resolvedLocale) : raw;
 }
 
-const verifiedDateFormatter = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
-const worldCount = ledgerProjects.filter((project) => project.visibility === 'world').length;
-const archivedCount = ledgerProjects.filter((project) => project.status === 'archived').length;
+const verifiedDateFormatter = new Intl.DateTimeFormat(resolvedLocale === 'es' ? 'es-AR' : 'en-US', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
+const ownWebsiteCount = ledgerProjects.filter((p) => p.canonicalStatus === 'own-website').length;
+const archivedCount = ledgerProjects.filter((p) => p.canonicalStatus === 'archived' || p.isArchived).length;
+const absorbedCount = ledgerProjects.filter((p) => p.canonicalStatus === 'absorbed').length;
 
 function formatVerifiedDate(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : verifiedDateFormatter.format(date);
 }
+
+const copy =
+  resolvedLocale === 'es'
+    ? {
+        eyebrow: 'Trabajo · registro auditado',
+        readoutAria: 'Resumen del registro de proyectos',
+        readoutKey: 'Clave de lectura',
+        recordsLabel: 'Registros',
+        ownLabel: 'Activos / sitio propio',
+        archivedLabel: 'Archivados',
+        absorbedLabel: 'Absorbidos',
+        groupLabel: 'Grupo',
+        allGroups: 'Todos los grupos',
+        noscript: 'El filtrado mejora la búsqueda; todos los grupos son visibles sin JavaScript.',
+        colProject: 'Proyecto',
+        colStatus: 'Estado',
+        colLinks: 'Enlaces',
+        caseStudyBadge: 'caso de estudio',
+        countSingular: 'proyecto mostrado.',
+        countPlural: 'proyectos mostrados.',
+      }
+    : {
+        eyebrow: 'Work · audited ledger',
+        readoutAria: 'Project ledger readout',
+        readoutKey: 'Reading key',
+        recordsLabel: 'Records',
+        ownLabel: 'Active / own site',
+        archivedLabel: 'Archived',
+        absorbedLabel: 'Absorbed',
+        groupLabel: 'Group',
+        allGroups: 'All groups',
+        noscript: 'Filtering enhances this page; group headings remain available without JS.',
+        colProject: 'Project',
+        colStatus: 'Status',
+        colLinks: 'Links',
+        caseStudyBadge: 'case study',
+        countSingular: 'project shown.',
+        countPlural: 'projects shown.',
+      };
+
+const statusOptions = [
+  { id: '', label: dict.statuses.filterAll },
+  { id: 'own-website', label: dict.statuses.ownWebsite },
+  { id: 'archived', label: dict.statuses.archived },
+  { id: 'absorbed', label: dict.statuses.absorbed },
+];
 ---
 
-<WorkHeader />
-<WorkTiers />
-<Archipelago />
+<WorkHeader locale={resolvedLocale} />
+<WorkTiers locale={resolvedLocale} />
+<Archipelago locale={resolvedLocale} />
 
 <section class="projects-ledger" data-reveal aria-labelledby="projects-ledger-title" data-testid="projects-ledger">
   <div class="projects-ledger__head">
     <div class="projects-ledger__head-copy">
-      <p class="projects-ledger__eyebrow">Work · detailed ledger</p>
-      <h2 id="projects-ledger-title">Grouped ledger</h2>
-      <p class="projects-ledger__lede">
-        Every project I own, maintain, or contribute to, grouped by ecosystem. Entries marked
-        <span class="projects-ledger__world-tag">world</span> have a dedicated page on this site. No stars or download
-        counts appear unless independently verified.
-      </p>
+      <p class="projects-ledger__eyebrow">{copy.eyebrow}</p>
+      <h2 id="projects-ledger-title">{dict.portfolio.ledgerTitle}</h2>
+      <p class="projects-ledger__lede">{dict.portfolio.ledgerNote}</p>
     </div>
 
-    <aside class="projects-ledger__readout" aria-label="Project ledger readout">
-      <p class="projects-ledger__readout-kicker">Reading key</p>
+    <aside class="projects-ledger__readout" aria-label={copy.readoutAria}>
+      <p class="projects-ledger__readout-kicker">{copy.readoutKey}</p>
       <dl>
         <div>
-          <dt>Records</dt>
+          <dt>{copy.recordsLabel}</dt>
           <dd>{ledgerProjects.length}</dd>
         </div>
         <div>
-          <dt>World pointers</dt>
-          <dd>{worldCount}</dd>
+          <dt>{copy.ownLabel}</dt>
+          <dd>{ownWebsiteCount}</dd>
         </div>
         <div>
-          <dt>Archived</dt>
+          <dt>{copy.absorbedLabel}</dt>
+          <dd>{absorbedCount}</dd>
+        </div>
+        <div>
+          <dt>{copy.archivedLabel}</dt>
           <dd>{archivedCount}</dd>
         </div>
       </dl>
@@ -59,13 +120,19 @@ function formatVerifiedDate(value: string): string {
 
     <form class="projects-ledger__controls" role="search" data-projects-search>
       <label class="projects-ledger__search">
-        <span class="visually-hidden">Filter projects</span>
-        <input type="search" name="q" placeholder="Filter by name, tag, role…" autocomplete="off" data-projects-query />
+        <span class="visually-hidden">{dict.portfolio.searchLabel}</span>
+        <input
+          type="search"
+          name="q"
+          placeholder={dict.portfolio.searchPlaceholder}
+          autocomplete="off"
+          data-projects-query
+        />
       </label>
       <label class="projects-ledger__group-filter">
-        <span class="visually-hidden">Group</span>
+        <span class="visually-hidden">{copy.groupLabel}</span>
         <select name="group" data-projects-group>
-          <option value="">All groups</option>
+          <option value="">{copy.allGroups}</option>
           {groupOptions.map((g) => (
             <option value={g.id}>
               {g.label} ({g.count})
@@ -73,10 +140,16 @@ function formatVerifiedDate(value: string): string {
           ))}
         </select>
       </label>
+      <label class="projects-ledger__group-filter">
+        <span class="visually-hidden">{dict.portfolio.statusFilterLabel}</span>
+        <select name="status" data-projects-status-filter>
+          {statusOptions.map((opt) => (
+            <option value={opt.id}>{opt.label}</option>
+          ))}
+        </select>
+      </label>
       <noscript>
-        <p class="projects-ledger__noscript">
-          Filtering enhances this page; group headings remain available without JS.
-        </p>
+        <p class="projects-ledger__noscript">{copy.noscript}</p>
       </noscript>
     </form>
   </div>
@@ -91,65 +164,102 @@ function formatVerifiedDate(value: string): string {
       <h3 id={`group-${bucket.id}`}>{bucket.label}</h3>
       <div class="projects-ledger__table">
         <div class="projects-ledger__row projects-ledger__row--head" aria-hidden="true">
-          <span>Project</span>
-          <span>Status</span>
-          <span>Links</span>
+          <span>{copy.colProject}</span>
+          <span>{copy.colStatus}</span>
+          <span>{copy.colLinks}</span>
         </div>
-        {bucket.projects.map((p) => (
-          <article
-            class="projects-ledger__row"
-            aria-labelledby={`project-${p.slug}-title`}
-            data-status={p.status}
-            data-visibility={p.visibility}
-            data-testid="project-row"
-            data-projects-row
-            data-search={`${p.title} ${p.summary} ${p.tags.join(' ')} ${p.role} ${p.kind} ${p.slug}`}
-          >
-            <div>
-              <h4 id={`project-${p.slug}-title`}>
-                <a href={primaryHref(p)}>{p.title}</a>
-                {p.visibility === 'world' ? <span class="projects-ledger__world-tag">world</span> : null}
-              </h4>
-              <div class="projects-ledger__meta">
-                <p class="projects-ledger__summary">{p.summary}</p>
-                {p.licenseNote ? <p class="projects-ledger__caution">{p.licenseNote}</p> : null}
-                {p.archivedNote ? <p class="projects-ledger__archived-note">{p.archivedNote}</p> : null}
-                <p class="projects-ledger__tags">
-                  {p.tags.slice(0, 2).map((t) => (
-                    <span>#{t}</span>
-                  ))}
-                </p>
+        {bucket.projects.map((p) => {
+          const summary = getProjectSummary(p, resolvedLocale);
+          const licenseNote = resolvedLocale === 'es' ? (p.licenseNoteEs ?? p.licenseNote) : p.licenseNote;
+          const archivedNote = resolvedLocale === 'es' ? (p.archivedNoteEs ?? p.archivedNote) : p.archivedNote;
+          const primary = primaryHref(p);
+          const primaryExternal = primary.startsWith('http');
+          return (
+            <article
+              class="projects-ledger__row"
+              aria-labelledby={`project-${p.slug}-title`}
+              data-status={p.status}
+              data-canonical-status={p.canonicalStatus}
+              data-is-archived={p.isArchived ? 'true' : 'false'}
+              data-visibility={p.visibility}
+              data-testid="project-row"
+              data-projects-row
+              data-search={`${p.title} ${summary} ${p.tags.join(' ')} ${p.role} ${p.kind} ${p.slug} ${p.canonicalStatus}`}
+            >
+              <div>
+                <h4 id={`project-${p.slug}-title`}>
+                  <a
+                    href={primary}
+                    target={primaryExternal ? '_blank' : undefined}
+                    rel={primaryExternal ? 'noopener noreferrer' : undefined}
+                  >
+                    {p.title}
+                    {primaryExternal && <span aria-hidden="true"> ↗</span>}
+                  </a>
+                  {p.visibility === 'world' ? (
+                    <span class="projects-ledger__world-tag">{copy.caseStudyBadge}</span>
+                  ) : null}
+                </h4>
+                <div class="projects-ledger__meta">
+                  <p class="projects-ledger__summary">{summary}</p>
+                  {licenseNote ? <p class="projects-ledger__caution">{licenseNote}</p> : null}
+                  {archivedNote ? <p class="projects-ledger__archived-note">{archivedNote}</p> : null}
+                  <p class="projects-ledger__tags">
+                    {p.tags.slice(0, 3).map((tag) => (
+                      <span>#{tag}</span>
+                    ))}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div>
-              <span class={`projects-ledger__badge projects-ledger__badge--${p.status}`}>{statusLabels[p.status]}</span>
-              <span class="projects-ledger__kind">
-                {p.kind} · {roleLabels[p.role]} ·{' '}
-                <time datetime={p.lastVerified}>{formatVerifiedDate(p.lastVerified)}</time>
-              </span>
-            </div>
-            <div class="projects-ledger__links">
-              {p.links.map((l) => (
-                <a
-                  href={l.href}
-                  target={l.href.startsWith('http') ? '_blank' : undefined}
-                  rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                >
-                  {l.label}
-                </a>
-              ))}
-            </div>
-          </article>
-        ))}
+              <div class="projects-ledger__status-col">
+                <ProjectStatusBadge
+                  status={p.canonicalStatus}
+                  isArchived={p.isArchived}
+                  repoOnly={p.repoOnly}
+                  locale={resolvedLocale}
+                  successor={p.absorbedInto ? { label: p.absorbedInto.label, url: p.absorbedInto.href } : undefined}
+                  compact
+                />
+                <span class="projects-ledger__kind">
+                  {getKindLabel(p.kind, resolvedLocale)} · {getRoleLabel(p.role, resolvedLocale)} ·{' '}
+                  <time datetime={p.lastVerified}>{formatVerifiedDate(p.lastVerified)}</time>
+                </span>
+              </div>
+              <div class="projects-ledger__links">
+                {p.links.map((l) => {
+                  const href = l.href.startsWith('/') ? localizePath(l.href, resolvedLocale) : l.href;
+                  const external = href.startsWith('http');
+                  return (
+                    <a
+                      href={href}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                    >
+                      {getLinkLabel(l.kind, l.label, resolvedLocale)}
+                      {external && <span aria-hidden="true"> ↗</span>}
+                    </a>
+                  );
+                })}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   ))}
 
   <p class="projects-ledger__empty" data-projects-empty hidden>
-    No projects match this filter.
+    {dict.portfolio.emptyResults}
   </p>
-  <p class="visually-hidden" role="status" aria-atomic="true" data-projects-status>
-    {ledgerProjects.length} projects shown.
+  <p
+    class="visually-hidden"
+    role="status"
+    aria-atomic="true"
+    data-projects-status
+    data-count-singular={copy.countSingular}
+    data-count-plural={copy.countPlural}
+  >
+    {ledgerProjects.length} {copy.countPlural}
   </p>
 </section>
 
@@ -159,24 +269,37 @@ function formatVerifiedDate(value: string): string {
   if (root && ledger) {
     const query = root.querySelector('[data-projects-query]');
     const group = root.querySelector('[data-projects-group]');
+    const statusFilter = root.querySelector('[data-projects-status-filter]');
     const rows = [...ledger.querySelectorAll('[data-projects-row]')];
     const sections = [...ledger.querySelectorAll('[data-projects-group-section]')];
     const empty = ledger.querySelector('[data-projects-empty]');
     const status = ledger.querySelector('[data-projects-status]');
+    const singular = status?.getAttribute('data-count-singular') ?? 'project shown.';
+    const plural = status?.getAttribute('data-count-plural') ?? 'projects shown.';
+
+    const fold = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
 
     const apply = (updateUrl = true) => {
       const rawQuery = (query instanceof HTMLInputElement ? query.value : '').trim();
-      const q = rawQuery.toLowerCase();
+      const q = fold(rawQuery);
       const g = group instanceof HTMLSelectElement ? group.value : '';
+      const s = statusFilter instanceof HTMLSelectElement ? statusFilter.value : '';
       let visible = 0;
 
       for (const row of rows) {
-        const hay = (row.getAttribute('data-search') ?? '').toLowerCase();
+        const hay = fold(row.getAttribute('data-search') ?? '');
         const section = row.closest('[data-projects-group-section]');
         const groupId = section?.getAttribute('data-group') ?? '';
+        const canonicalStatus = row.getAttribute('data-canonical-status') ?? '';
+        const isArchived = row.getAttribute('data-is-archived') === 'true';
         const matchQ = !q || hay.includes(q);
         const matchG = !g || groupId === g;
-        const show = matchQ && matchG;
+        const matchS = !s || canonicalStatus === s || (s === 'archived' && isArchived);
+        const show = matchQ && matchG && matchS;
         row.toggleAttribute('hidden', !show);
         if (show) visible += 1;
       }
@@ -189,7 +312,7 @@ function formatVerifiedDate(value: string): string {
       }
 
       empty?.toggleAttribute('hidden', visible > 0);
-      if (status) status.textContent = `${visible} ${visible === 1 ? 'project' : 'projects'} shown.`;
+      if (status) status.textContent = `${visible} ${visible === 1 ? singular : plural}`;
 
       if (updateUrl) {
         const url = new URL(window.location.href);
@@ -197,6 +320,8 @@ function formatVerifiedDate(value: string): string {
         else url.searchParams.delete('q');
         if (g) url.searchParams.set('group', g);
         else url.searchParams.delete('group');
+        if (s) url.searchParams.set('status', s);
+        else url.searchParams.delete('status');
         window.history.replaceState({}, '', url);
       }
     };
@@ -210,6 +335,12 @@ function formatVerifiedDate(value: string): string {
       if (group instanceof HTMLSelectElement) {
         const requested = params.get('group') ?? '';
         group.value = [...group.options].some((option) => option.value === requested) ? requested : '';
+      }
+      if (statusFilter instanceof HTMLSelectElement) {
+        const requestedStatus = params.get('status') ?? '';
+        statusFilter.value = [...statusFilter.options].some((option) => option.value === requestedStatus)
+          ? requestedStatus
+          : '';
       }
       apply(false);
     };
@@ -286,6 +417,11 @@ function formatVerifiedDate(value: string): string {
       grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.9fr);
       align-items: end;
     }
+
+    .projects-ledger__controls {
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(14rem, 1.5fr) minmax(11rem, 0.8fr) minmax(10rem, 0.7fr);
+    }
   }
 
   .projects-ledger__eyebrow {
@@ -360,7 +496,7 @@ function formatVerifiedDate(value: string): string {
 
   .projects-ledger__row {
     display: grid;
-    grid-template-columns: minmax(14rem, 2.6fr) 1.1fr 0.9fr;
+    grid-template-columns: minmax(14rem, 2.4fr) 1.25fr 0.95fr;
     gap: 0.75rem;
     padding: 0.85rem 1rem;
     border-block-end: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
@@ -441,48 +577,23 @@ function formatVerifiedDate(value: string): string {
     color: var(--color-text-faint);
   }
 
-  .projects-ledger__metrics {
-    color: var(--nest-cyan);
+  .projects-ledger__status-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
   }
 
   .projects-ledger__kind {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--color-text-muted);
-  }
-
-  .projects-ledger__badge {
-    display: inline-flex;
-    padding: 0.2rem 0.45rem;
-    border: 1px solid var(--color-border);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .projects-ledger__badge--active {
-    border-color: color-mix(in srgb, var(--nest-cyan) 50%, transparent);
-    color: var(--nest-cyan);
-  }
-
-  .projects-ledger__badge--maintained {
-    border-color: color-mix(in srgb, var(--nest-pink) 45%, transparent);
-    color: var(--nest-pink);
-  }
-
-  .projects-ledger__badge--experimental {
-    border-color: color-mix(in srgb, var(--nest-sunset-orange) 45%, transparent);
-    color: var(--nest-sunset-orange);
-  }
-
-  .projects-ledger__badge--archived {
-    color: var(--color-text-faint);
   }
 
   .projects-ledger__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    align-items: flex-start;
+    gap: 0.45rem 0.7rem;
   }
 
   .projects-ledger__links a {
@@ -526,7 +637,7 @@ function formatVerifiedDate(value: string): string {
 
     .projects-ledger__row {
       grid-template-columns: 1fr;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }
   }
 </style>

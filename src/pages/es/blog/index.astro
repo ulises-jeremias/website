@@ -1,0 +1,43 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getCollection } from 'astro:content';
+import { getCanonicalUrl, getLocalizedRouteMeta, localizePath } from '@/data/routes';
+import { BlogIndexView } from '@/features/blog';
+
+const locale = 'es';
+const currentPath = localizePath('/blog', locale);
+const meta = getLocalizedRouteMeta('/blog', locale)!;
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft && (p.data.lang === 'es' || !p.data.lang))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const hasPosts = posts.length > 0;
+
+const itemListJsonLd = hasPosts
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: posts.map((post, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: getCanonicalUrl(`/es/blog/${post.id}/`, undefined),
+        name: post.data.title,
+      })),
+    }
+  : undefined;
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  headerAccent="var(--nest-blue)"
+  world="Blog"
+  title={meta.title}
+  description={meta.description}
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  theme="blog"
+  noIndex={!hasPosts}
+  jsonLd={itemListJsonLd}
+>
+  <BlogIndexView locale={locale} posts={posts} />
+</SectionLayout>

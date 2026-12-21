@@ -1,13 +1,30 @@
 ---
-import { profile } from '@/data/profile.js';
-import { heroKeywords } from '../data/index.js';
+import { getLocalizedProfile } from '@/data/profile.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+import { getHeroKeywords } from '../data/index.js';
 import HeroPortals from './HeroPortals.astro';
 import CurrentFocus from './CurrentFocus.astro';
 import SynthwaveEnvironment from './SynthwaveEnvironment.astro';
 
-const [firstName, ...restName] = profile.displayName.split(' ');
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const localizedProfile = getLocalizedProfile(resolvedLocale);
+const heroKeywords = getHeroKeywords(resolvedLocale);
+
+const [firstName, ...restName] = localizedProfile.displayName.split(' ');
 const lastName = restName.join(' ');
 const keywordRows = [heroKeywords.slice(0, 3), heroKeywords.slice(3)] as const;
+const projectsHref = localizePath('/projects', resolvedLocale);
+const sponsorHref = localizePath('/sponsor', resolvedLocale);
+const supportLine =
+  resolvedLocale === 'es' ? 'Open source, mantenido en público.' : 'Open source, maintained in public.';
+const supportCta = resolvedLocale === 'es' ? 'Apoyar el trabajo' : 'Support the work';
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -26,11 +43,8 @@ const keywordRows = [heroKeywords.slice(0, 3), heroKeywords.slice(3)] as const;
         <span class="hero__nest-rule"></span>
       </div>
 
-      <p class="hero__role">{profile.title}</p>
-      <p class="hero__summary">
-        I build developer tooling that reduces friction and keeps developers in control — agent workflows for coding
-        assistants, Linux desktops, scientific computing for V, and app scaffolding.
-      </p>
+      <p class="hero__role">{localizedProfile.title}</p>
+      <p class="hero__summary">{dict.hero.pitch}</p>
 
       <div class="hero__keywords" role="list">
         {keywordRows.map((row) => (
@@ -50,7 +64,7 @@ const keywordRows = [heroKeywords.slice(0, 3), heroKeywords.slice(3)] as const;
       </div>
 
       <div class="hero__actions">
-        <a class="hero__cta hero__cta--primary neon-frame clip-corner-sm" href="/projects">
+        <a class="hero__cta hero__cta--primary neon-frame clip-corner-sm" href={projectsHref}>
           <svg class="hero__cta-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="2.5" y="4" width="19" height="16" rx="2" stroke="currentColor" stroke-width="1.6"></rect>
             <path
@@ -60,29 +74,30 @@ const keywordRows = [heroKeywords.slice(0, 3), heroKeywords.slice(3)] as const;
               stroke-linecap="round"
             ></path>
           </svg>
-          Explore my work
+          {dict.hero.primaryCta}
         </a>
         <a
           class="hero__cta hero__cta--secondary clip-corner-sm"
-          href={profile.links.github}
+          href={localizedProfile.links.github}
           target="_blank"
           rel="noopener noreferrer"
         >
           <svg class="hero__cta-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 1.8a10.2 10.2 0 0 0-3.23 19.88c.51.1.7-.22.7-.44v-1.7c-2.84.62-3.44-1.2-3.44-1.2-.46-1.19-1.13-1.5-1.13-1.5-.93-.64.07-.62.07-.62 1.03.07 1.57 1.06 1.57 1.06.9 1.56 2.37 1.11 2.95.85.09-.66.35-1.11.64-1.37-2.27-.26-4.65-1.14-4.65-5.06 0-1.12.4-2.03 1.06-2.75-.11-.26-.46-1.3.1-2.71 0 0 .86-.28 2.82 1.05a9.7 9.7 0 0 1 5.14 0c1.96-1.33 2.82-1.05 2.82-1.05.56 1.41.21 2.45.1 2.71.66.72 1.06 1.63 1.06 2.75 0 3.93-2.39 4.8-4.67 5.05.36.32.68.94.68 1.9v2.81c0 .22.19.55.71.44A10.2 10.2 0 0 0 12 1.8Z"></path>
           </svg>
-          View on GitHub
+          {dict.hero.secondaryCta}
+          <span class="sr-only"> {dict.shell.opensInNewTab}</span>
         </a>
       </div>
       <p class="hero__support">
-        Open source, maintained in public. <a href="/sponsor">Support the work</a>
+        {supportLine} <a href={sponsorHref}>{supportCta}</a>
       </p>
-      <p class="hero__location">{profile.location}</p>
+      <p class="hero__location">{localizedProfile.location}</p>
     </div>
 
     <div class="hero__atlas-slot">
-      <HeroPortals />
-      <CurrentFocus />
+      <HeroPortals locale={resolvedLocale} />
+      <CurrentFocus locale={resolvedLocale} />
     </div>
   </div>
 </section>

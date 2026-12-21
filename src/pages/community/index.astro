@@ -1,18 +1,23 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
 import CommunityPlaza from '@/features/community/components/CommunityPlaza.astro';
-import { getRouteMeta } from '@/data/routes';
+import { getLocalizedRouteMeta, localizePath } from '@/data/routes';
 
-const meta = getRouteMeta('/community')!;
+const locale = 'en';
+const currentPath = localizePath('/community', locale);
+const meta = getLocalizedRouteMeta('/community', locale)!;
 ---
 
 <SectionLayout
-  currentPath="/community"
+  currentPath={currentPath}
+  locale={locale}
   world="Community"
   title={meta.title}
   description={meta.description}
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
   theme="community"
   immersive
 >
-  <CommunityPlaza />
+  <CommunityPlaza locale={locale} />
 </SectionLayout>

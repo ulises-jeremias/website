@@ -1,16 +1,20 @@
 ---
-/**
- * Compact repo strip — does not duplicate the lab teaching surface.
- * Prefer VComputationalLab inspector for project detail.
- */
+import type { Locale } from '@/i18n/types.js';
 import { vProjects } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const label = locale === 'es' ? 'Repositorios clave en V' : 'Core V repositories';
 ---
 
 <section class="v-cards" aria-labelledby="v-cards-title">
   <header class="v-cards__header">
-    <p class="v-cards__eyebrow">Repos</p>
+    <p class="v-cards__eyebrow">{label}</p>
     <h2 id="v-cards-title" class="v-cards__title">
-      Repos
+      {label}
     </h2>
   </header>
 
@@ -64,6 +68,7 @@ import { vProjects } from '../data/index.js';
     min-height: 44px;
     padding: 0.45rem 0.7rem;
     border: 1px solid var(--color-border);
+    background: var(--world-surface-tint);
     text-decoration: none;
     color: var(--color-text);
     clip-path: var(--clip-corner-sm);

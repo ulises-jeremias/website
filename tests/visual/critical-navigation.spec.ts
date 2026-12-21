@@ -24,6 +24,21 @@ const PRIMARY_ROUTES = [
   '/hornero-os',
   '/sponsor',
   '/404.html',
+  '/es/',
+  '/es/about',
+  '/es/agentic',
+  '/es/dotfiles',
+  '/es/agentic-workstation',
+  '/es/agent-toolkit',
+  '/es/v',
+  '/es/create-awesome',
+  '/es/community',
+  '/es/blog',
+  '/es/projects',
+  '/es/open-source',
+  '/es/agentic-harness',
+  '/es/hornero-os',
+  '/es/sponsor',
 ] as const;
 
 test.describe('Skip link', () => {
@@ -42,10 +57,12 @@ test.describe('Skip link', () => {
 
 test.describe('Desktop navigation landmark', () => {
   for (const route of PRIMARY_ROUTES) {
-    test(`desktop nav is labelled "Primary" and marks current page on ${route}`, async ({ page }) => {
+    const isEs = route === '/es/' || route.startsWith('/es/');
+    const navLabel = isEs ? 'Navegación principal' : 'Primary';
+    test(`desktop nav is labelled "${navLabel}" and marks current page on ${route}`, async ({ page }) => {
       await page.goto(route);
 
-      const nav = page.locator('.site-header__desktop-nav[aria-label="Primary"]');
+      const nav = page.locator(`.site-header__desktop-nav[aria-label="${navLabel}"]`);
       await expect(nav).toHaveCount(1);
 
       // Each primary nav item that matches the current route has aria-current="page"

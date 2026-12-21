@@ -36,9 +36,32 @@ describe('site / SEO foundations', () => {
     expect(seo.themeColor).toBeTruthy();
     expect(seo.author).toBe('Ulises Jeremias');
     expect(seo.locale).toBe('en_US');
+    expect(seo.alternateLocale).toBe('es_AR');
+    expect(seo.alternates).toEqual({
+      en: `${PRODUCTION_SITE_URL}/`,
+      es: `${PRODUCTION_SITE_URL}/es/`,
+      xDefault: `${PRODUCTION_SITE_URL}/`,
+    });
     expect(seo.jsonLd.length).toBeGreaterThanOrEqual(2);
-    expect(seo.jsonLd.some((block) => block['@type'] === 'WebSite')).toBe(true);
+    expect(seo.jsonLd.some((block) => block['@type'] === 'WebSite' && block['inLanguage'] === 'en')).toBe(true);
     expect(seo.jsonLd.some((block) => block['@type'] === 'Person')).toBe(true);
+  });
+
+  it('builds Spanish SEO metadata with es_AR locale, hreflang alternates, and inLanguage: es', () => {
+    const seo = buildPageSeo({
+      path: '/es/projects',
+      title: 'Proyectos — Ulises Jeremias',
+    });
+    expect(seo.canonical).toBe(`${PRODUCTION_SITE_URL}/es/projects`);
+    expect(seo.locale).toBe('es_AR');
+    expect(seo.alternateLocale).toBe('en_US');
+    expect(seo.lang).toBe('es');
+    expect(seo.alternates).toEqual({
+      en: `${PRODUCTION_SITE_URL}/projects`,
+      es: `${PRODUCTION_SITE_URL}/es/projects`,
+      xDefault: `${PRODUCTION_SITE_URL}/projects`,
+    });
+    expect(seo.jsonLd.some((block) => block['inLanguage'] === 'es')).toBe(true);
   });
 
   it('references complete conventional and manifest icon sets', () => {

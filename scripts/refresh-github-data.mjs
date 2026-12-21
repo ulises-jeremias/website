@@ -23,15 +23,20 @@ const USER_AGENT = 'digital-nest-data-refresh/1.0 (+https://www.ulises-jeremias.
 
 /** Subjects the pipeline knows how to re-verify. Do not invent new evidence here. */
 const VERIFY_REPOS = [
+  { id: 'veasel-owned', repo: 'veasel-labs/veasel' },
+  { id: 'vulpi-owned', repo: 'vulpi-apps/vulpi' },
   { id: 'rxv-owned', repo: 'ulises-jeremias/rxv' },
   { id: 'dotfiles-owned', repo: 'ulises-jeremias/dotfiles' },
   { id: 'recoil-devtools-owned', repo: 'ulises-jeremias/recoil-devtools' },
   { id: 'agent-toolkit-owned', repo: 'ulises-jeremias/agent-toolkit' },
-  { id: 'agentic-workstation-owned', repo: 'ulises-jeremias/agentic-workstation' },
+  { id: 'agentic-workstation-owned', repo: 'ulises-jeremias/agentic-workstation', archived: true },
   { id: 'agentic-harness-owned', repo: 'ulises-jeremias/agentic-harness' },
   { id: 'setup-v-maintained', repo: 'vlang/setup-v' },
-  { id: 'vtl-maintained', repo: 'vlang/vtl' },
-  { id: 'vsl-maintained', repo: 'vlang/vsl' },
+  { id: 'vtl-maintained', repo: 'vlang-science/vtl' },
+  { id: 'vsl-maintained', repo: 'vlang-science/vsl' },
+  { id: 'gura-maintained', repo: 'gura-conf/gura' },
+  { id: 'cmathl-archived', repo: 'ScientificC/cmathl', archived: true },
+  { id: 'create-rust-app-org', repo: 'Create-Rust-App/create-rust-app' },
 ];
 
 function loadCache() {

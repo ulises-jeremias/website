@@ -1,20 +1,23 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
-import { getRouteMeta } from '@/data/routes';
-import WorkstationSystemMap from '@/features/workstation/components/WorkstationSystemMap.astro';
-import ResponsibilityTopology from '@/shared/components/ResponsibilityTopology.astro';
+import { getRouteMeta, localizePath } from '@/data/routes';
+import { WorkstationSystemMap } from '@/features/workstation';
 
-const meta = getRouteMeta('/agentic-workstation')!;
+const locale = 'en';
+const currentPath = localizePath('/agentic-workstation', locale);
+const meta = getRouteMeta('/agentic-workstation', locale)!;
 ---
 
 <SectionLayout
-  currentPath="/agentic-workstation"
+  currentPath={currentPath}
+  locale={locale}
   world="Agentic Workstation"
   title={meta.title}
   description={meta.description}
   theme="workstation"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
   immersive
 >
-  <WorkstationSystemMap />
-  <ResponsibilityTopology />
+  <WorkstationSystemMap locale={locale} />
 </SectionLayout>

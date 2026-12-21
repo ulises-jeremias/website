@@ -2,42 +2,61 @@
 /**
  * WorkTiers — visitor-oriented portfolio tiers (#404, ADR-003).
  *
- * The /projects (Work) page leads with four editorial tiers sourced from the
- * portfolio taxonomy, then the detailed grouped ledger continues below
- * (Catalog). Tier order: Featured → Maintained ecosystems → Selected work →
- * Labs/demos. No popularity ranking; roles distinguish ownership.
+ * Leads with the four flagship areas, showcases live project aesthetics and media
+ * via ProjectEchoCard, then lists maintained ecosystems, selected independent work,
+ * labs/demos, and archived/absorbed lineage with explicit successor links.
  */
 import {
-  getHomepagePortfolioAreas,
-  portfolioEntries,
-  getPortfolioEntriesByTier,
+  getArchivedAndAbsorbed,
+  getLabAndDemo,
+  getLocalizedHomepagePortfolioAreas,
+  getLocalizedPortfolioEntries,
+  getSelectedWork,
   type PortfolioEntry,
 } from '@/data/portfolio.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+import ProjectEchoCard from '@/shared/components/ProjectEchoCard.astro';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
 import ProofStrip from '@/shared/components/ProofStrip.astro';
 
-/** Featured areas share the homepage selector — facts are never retyped. */
-const featured = getHomepagePortfolioAreas();
+export interface Props {
+  locale?: Locale;
+}
 
-const maturityLabel: Record<string, string> = {
-  established: 'established',
-  active: 'active',
-  early: 'early',
-  preview: 'preview · not installable',
-};
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
 
-/** Maintained ecosystems: significant responsibility with external/org ownership. */
-const maintained: PortfolioEntry[] = portfolioEntries.filter(
+const featured = getLocalizedHomepagePortfolioAreas(resolvedLocale);
+const allEntries = getLocalizedPortfolioEntries(resolvedLocale);
+
+const showcaseIds = [
+  'veasel',
+  'agent-toolkit',
+  'hornero-os',
+  'horneroconfig',
+  'vlang-science',
+  'vulpi',
+  'create-node-app',
+  'create-python-app',
+  'create-vlang-app',
+  'gura',
+];
+const showcaseEntries = showcaseIds
+  .map((id) => allEntries.find((entry) => entry.id === id))
+  .filter((entry): entry is PortfolioEntry => Boolean(entry));
+
+const maintained: PortfolioEntry[] = allEntries.filter(
   (entry) =>
     entry.tier === 'flagship-component' &&
     entry.repositoryOwner !== 'ulises-jeremias' &&
     ['primary-maintainer', 'maintainer'].includes(entry.responsibility),
 );
 
-/** Selected work: narrower/earlier tooling with continuing relevance. */
-const selected = getPortfolioEntriesByTier('selected-work');
-
-/** Labs, demos, and supporting resources. */
-const labs = [...getPortfolioEntriesByTier('lab-demo'), ...getPortfolioEntriesByTier('supporting-resource')];
+const selected = getSelectedWork(resolvedLocale);
+const labs = getLabAndDemo(resolvedLocale);
+const archivedLineage = getArchivedAndAbsorbed(resolvedLocale);
 
 const areaArt: Record<string, { src: string; code: string }> = {
   agentic: { src: 'island-agent', code: 'SYS / 01' },
@@ -45,20 +64,34 @@ const areaArt: Record<string, { src: string; code: string }> = {
   'v-ecosystem': { src: 'island-v', code: 'LAB / 03' },
   'create-awesome': { src: 'island-assembly-workshop', code: 'FORGE / 04' },
 };
+
+const sponsorHref = localizePath('/sponsor', resolvedLocale);
+const areaPrefix = resolvedLocale === 'es' ? 'Área' : 'Area';
+const showcaseHeading =
+  resolvedLocale === 'es' ? 'Ecosistemas y sitios propios destacados' : 'Project showcases & live websites';
+const showcaseNote =
+  resolvedLocale === 'es'
+    ? 'Cada tarjeta adopta la paleta y capturas de su sitio oficial para facilitar el salto directo sin duplicar contenido.'
+    : 'Each card echoes its canonical website palette and captures so you can jump straight to the project home without duplicated manuals.';
+const lineageHeading = resolvedLocale === 'es' ? 'Linaje archivado y absorbido' : 'Archived & absorbed lineage';
+const lineageNote =
+  resolvedLocale === 'es'
+    ? 'Repositorios históricos o monolitos retirados preservados en solo lectura o absorbidos por sucesores activos.'
+    : 'Historical repositories and retired monoliths preserved read-only or absorbed into active successors.';
 ---
 
 <div class="work-tiers" data-testid="work-tiers">
   <section class="work-tiers__tier" aria-labelledby="work-featured-title">
     <header class="work-tiers__section-head">
       <div>
-        <p class="work-tiers__eyebrow">Portfolio / four connected areas</p>
+        <p class="work-tiers__eyebrow">{dict.portfolio.flagshipEyebrow}</p>
         <h2 id="work-featured-title" class="work-tiers__heading">
-          Flagship systems
+          {dict.portfolio.flagshipTitle}
         </h2>
       </div>
-      <p>Start with an area, then follow its component projects.</p>
+      <p>{dict.portfolio.flagshipLead}</p>
     </header>
-    <ul class="work-tiers__featured-grid" aria-label="Four flagship work areas" data-work-atlas>
+    <ul class="work-tiers__featured-grid" aria-label={dict.portfolio.flagshipTitle} data-work-atlas>
       {featured.map((area, areaIndex) => (
         <li class="work-tiers__plate" data-area={area.id} style={`--order: ${areaIndex}`}>
           <div class="work-tiers__plate-art" aria-hidden="true">
@@ -76,57 +109,123 @@ const areaArt: Record<string, { src: string; code: string }> = {
           </div>
           <div class="work-tiers__plate-main">
             <p class="work-tiers__plate-index">
-              <span>Area / {String(areaIndex + 1).padStart(2, '0')}</span>
+              <span>
+                {areaPrefix} / {String(areaIndex + 1).padStart(2, '0')}
+              </span>
               <span class="work-tiers__lens">{area.lens}</span>
             </p>
             <h3>
-              <a href={area.path}>{area.title}</a>
+              <a href={localizePath(area.path, resolvedLocale)}>{area.title}</a>
             </h3>
             <p class="work-tiers__proposition">{area.proposition}</p>
-            <ul class="work-tiers__members" aria-label={`${area.title} projects`}>
+            <ul class="work-tiers__members" aria-label={`${area.title}`}>
               {area.memberLinks.map((member, index) => (
                 <li>
                   <span class="work-tiers__member-node" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <a href={member.path}>{member.title}</a>
-                  {member.maturity && <span class="work-tiers__maturity">{maturityLabel[member.maturity]}</span>}
+                  <a href={localizePath(member.path, resolvedLocale)}>{member.title}</a>
+                  {member.maturity && (
+                    <span class="work-tiers__maturity">
+                      {dict.portfolio.maturityLabels[member.maturity as keyof typeof dict.portfolio.maturityLabels] ??
+                        member.maturity}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
-            <a class="work-tiers__enter" href={area.path}>
-              Open area <span aria-hidden="true">↗</span>
+            <a class="work-tiers__enter" href={localizePath(area.path, resolvedLocale)}>
+              {dict.portfolio.openAreaCta} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </li>
       ))}
     </ul>
     <p class="work-tiers__support">
-      Building on one of these, or want to support one? <a href="/sponsor">Sponsorship and partnerships</a> are
-      disclosed and scoped per area.
+      {dict.portfolio.supportPrompt} <a href={sponsorHref}>{dict.portfolio.supportLink}</a>{' '}
+      {dict.portfolio.supportSuffix}
     </p>
+  </section>
+
+  <section class="work-tiers__tier" aria-labelledby="work-showcase-title">
+    <h2 id="work-showcase-title" class="work-tiers__heading">
+      {showcaseHeading}
+    </h2>
+    <p class="work-tiers__tier-note">{showcaseNote}</p>
+    <div class="work-tiers__echo-grid">
+      {showcaseEntries.map((entry) => {
+        const repoUrl = `https://github.com/${entry.repositoryOwner}/${entry.repositorySlug}`;
+        const caseStudyHref = entry.path.startsWith('/') ? entry.path : undefined;
+        return (
+          <ProjectEchoCard
+            aestheticId={entry.aestheticId ?? 'veasel'}
+            title={entry.title}
+            eyebrow={entry.repositoryOwner}
+            summary={entry.description}
+            role={entry.roleLabel}
+            status={entry.canonicalStatus}
+            isArchived={entry.isArchived}
+            repoOnly={entry.repoOnly}
+            locale={resolvedLocale}
+            websiteUrl={entry.websiteUrl}
+            repoUrl={repoUrl}
+            caseStudyHref={caseStudyHref}
+            successor={entry.successor ? { label: entry.successor.label, url: entry.successor.url } : undefined}
+            media={
+              entry.media
+                ? {
+                    src: entry.media.src,
+                    width: entry.media.width,
+                    height: entry.media.height,
+                    alt: resolvedLocale === 'es' ? entry.media.altEs : entry.media.altEn,
+                    credit: entry.media.credit,
+                  }
+                : undefined
+            }
+          />
+        );
+      })}
+    </div>
   </section>
 
   {maintained.length > 0 && (
     <section class="work-tiers__tier" aria-labelledby="work-maintained-title">
       <h2 id="work-maintained-title" class="work-tiers__heading">
-        Maintained ecosystems
+        {dict.portfolio.maintainedTitle}
       </h2>
-      <p class="work-tiers__tier-note">
-        Projects where I hold significant responsibility but external or organization ownership stays explicit.
-      </p>
+      <p class="work-tiers__tier-note">{dict.portfolio.maintainedNote}</p>
       <ul class="work-tiers__entry-list">
-        {maintained.map((entry) => (
-          <li>
-            <a class="work-tiers__row" href={entry.path}>
-              <strong>{entry.title}</strong>
-              <span>
+        {maintained.map((entry) => {
+          const href = entry.websiteUrl ?? localizePath(entry.path, resolvedLocale);
+          const isExternal = href.startsWith('http');
+          return (
+            <li class="work-tiers__entry-card">
+              <div class="work-tiers__entry-top">
+                <a
+                  class="work-tiers__entry-link"
+                  href={href}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  <strong>{entry.title}</strong>
+                  {isExternal && <span aria-hidden="true"> ↗</span>}
+                </a>
+                <ProjectStatusBadge
+                  status={entry.canonicalStatus}
+                  isArchived={entry.isArchived}
+                  repoOnly={entry.repoOnly}
+                  locale={resolvedLocale}
+                  compact
+                />
+              </div>
+              <p class="work-tiers__entry-meta">
                 {entry.roleLabel ?? entry.responsibility.replaceAll('-', ' ')} · {entry.repositoryOwner}/
                 {entry.repositorySlug}
-              </span>
-            </a>
-          </li>
-        ))}
+              </p>
+              <p class="work-tiers__entry-desc">{entry.description}</p>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )}
@@ -134,18 +233,31 @@ const areaArt: Record<string, { src: string; code: string }> = {
   {selected.length > 0 && (
     <section class="work-tiers__tier" aria-labelledby="work-selected-title">
       <h2 id="work-selected-title" class="work-tiers__heading">
-        Selected work
+        {dict.portfolio.selectedTitle}
       </h2>
+      <p class="work-tiers__tier-note">{dict.portfolio.selectedNote}</p>
       <ul class="work-tiers__entry-list">
-        {selected.map((entry) => (
-          <li>
-            <a class="work-tiers__row" href={entry.path}>
-              <strong>{entry.title}</strong>
-              <span>{entry.description}</span>
-            </a>
-            <ProofStrip entry={entry} label={`Contextual proof for ${entry.title}`} />
-          </li>
-        ))}
+        {selected.map((entry) => {
+          const href = entry.websiteUrl ?? `https://github.com/${entry.repositoryOwner}/${entry.repositorySlug}`;
+          return (
+            <li class="work-tiers__entry-card">
+              <div class="work-tiers__entry-top">
+                <a class="work-tiers__entry-link" href={href} target="_blank" rel="noopener noreferrer">
+                  <strong>{entry.title}</strong> <span aria-hidden="true">↗</span>
+                </a>
+                <ProjectStatusBadge
+                  status={entry.canonicalStatus}
+                  isArchived={entry.isArchived}
+                  repoOnly={entry.repoOnly}
+                  locale={resolvedLocale}
+                  compact
+                />
+              </div>
+              <p class="work-tiers__entry-desc">{entry.description}</p>
+              <ProofStrip entry={entry} locale={resolvedLocale} />
+            </li>
+          );
+        })}
       </ul>
     </section>
   )}
@@ -153,18 +265,77 @@ const areaArt: Record<string, { src: string; code: string }> = {
   {labs.length > 0 && (
     <section class="work-tiers__tier" aria-labelledby="work-labs-title">
       <h2 id="work-labs-title" class="work-tiers__heading">
-        Labs, demos &amp; references
+        {dict.portfolio.labsTitle}
       </h2>
-      <p class="work-tiers__tier-note">Supporting material — useful context, not flagship products.</p>
+      <p class="work-tiers__tier-note">{dict.portfolio.labsNote}</p>
       <ul class="work-tiers__entry-list">
-        {labs.map((entry) => (
-          <li>
-            <a class="work-tiers__row" href={entry.path}>
-              <strong>{entry.title}</strong>
-              <span>{entry.description}</span>
-            </a>
-          </li>
-        ))}
+        {labs.map((entry) => {
+          const href =
+            entry.websiteUrl ?? (entry.path.startsWith('/') ? localizePath(entry.path, resolvedLocale) : entry.path);
+          const isExternal = href.startsWith('http');
+          return (
+            <li class="work-tiers__entry-card">
+              <div class="work-tiers__entry-top">
+                <a
+                  class="work-tiers__entry-link"
+                  href={href}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  <strong>{entry.title}</strong>
+                  {isExternal && <span aria-hidden="true"> ↗</span>}
+                </a>
+                <ProjectStatusBadge
+                  status={entry.canonicalStatus}
+                  isArchived={entry.isArchived}
+                  repoOnly={entry.repoOnly}
+                  locale={resolvedLocale}
+                  compact
+                />
+              </div>
+              <p class="work-tiers__entry-desc">{entry.description}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  {archivedLineage.length > 0 && (
+    <section id="archived-lineage" class="work-tiers__tier" aria-labelledby="work-lineage-title">
+      <h2 id="work-lineage-title" class="work-tiers__heading">
+        {lineageHeading}
+      </h2>
+      <p class="work-tiers__tier-note">{lineageNote}</p>
+      <ul class="work-tiers__entry-list">
+        {archivedLineage.map((entry) => {
+          const repoUrl = `https://github.com/${entry.repositoryOwner}/${entry.repositorySlug}`;
+          const caseStudyHref = entry.path.startsWith('/') ? localizePath(entry.path, resolvedLocale) : undefined;
+          return (
+            <li class="work-tiers__entry-card work-tiers__entry-card--archived">
+              <div class="work-tiers__entry-top">
+                <a
+                  class="work-tiers__entry-link"
+                  href={caseStudyHref ?? repoUrl}
+                  target={caseStudyHref ? undefined : '_blank'}
+                  rel={caseStudyHref ? undefined : 'noopener noreferrer'}
+                >
+                  <strong>{entry.title}</strong>
+                  {!caseStudyHref && <span aria-hidden="true"> ↗</span>}
+                </a>
+                <ProjectStatusBadge
+                  status={entry.canonicalStatus}
+                  isArchived={entry.isArchived}
+                  repoOnly={entry.repoOnly}
+                  locale={resolvedLocale}
+                  successor={entry.successor ? { label: entry.successor.label, url: entry.successor.url } : undefined}
+                  compact
+                />
+              </div>
+              <p class="work-tiers__entry-desc">{entry.description}</p>
+            </li>
+          );
+        })}
       </ul>
     </section>
   )}
@@ -219,13 +390,20 @@ const areaArt: Record<string, { src: string; code: string }> = {
     color: var(--color-text-faint);
   }
 
+  .work-tiers__echo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+  }
+
   .work-tiers__featured-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
     margin: 0;
-    padding: 0;
+    padding: 2.25rem 0 0;
     list-style: none;
+    position: relative;
   }
 
   .work-tiers__support {
@@ -246,26 +424,61 @@ const areaArt: Record<string, { src: string; code: string }> = {
 
   .work-tiers__entry-list {
     display: grid;
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .work-tiers__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem 0.75rem;
-    padding: 0.5rem 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--nest-cyan) 22%, transparent);
-    border-radius: 8px;
+  .work-tiers__entry-card {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--nest-cyan) 24%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-900) 86%, transparent);
   }
 
-  .work-tiers__row span {
-    font-size: 0.8rem;
-    line-height: 1.45;
-    color: var(--color-text-faint);
+  .work-tiers__entry-card--archived {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--nest-text-faint) 40%, transparent);
+  }
+
+  .work-tiers__entry-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .work-tiers__entry-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-min, 44px);
+    color: var(--nest-paper);
+    text-decoration: none;
+  }
+
+  .work-tiers__entry-link:hover,
+  .work-tiers__entry-link:focus-visible {
+    color: var(--nest-cyan);
+    text-decoration: underline;
+  }
+
+  .work-tiers__entry-meta {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--nest-cyan);
+  }
+
+  .work-tiers__entry-desc {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.48;
+    color: var(--color-text-muted);
   }
 
   .work-tiers__tier:first-child {
@@ -298,17 +511,6 @@ const areaArt: Record<string, { src: string; code: string }> = {
     font-size: 0.65rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-  }
-
-  .work-tiers__heading {
-    margin-bottom: 0;
-  }
-
-  .work-tiers__featured-grid {
-    position: relative;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    padding-top: 2.25rem;
   }
 
   .work-tiers__featured-grid::before {
@@ -485,6 +687,8 @@ const areaArt: Record<string, { src: string; code: string }> = {
     display: grid;
     gap: 0.2rem;
     margin: 0.15rem 0 0;
+    padding: 0;
+    list-style: none;
   }
 
   .work-tiers__plate .work-tiers__members li {
@@ -515,6 +719,8 @@ const areaArt: Record<string, { src: string; code: string }> = {
     margin-inline-start: 0;
     color: var(--color-text-faint);
     font-size: 0.56rem;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
   }
 
   .work-tiers__enter {
@@ -536,10 +742,6 @@ const areaArt: Record<string, { src: string; code: string }> = {
   .work-tiers__enter:focus-visible {
     text-decoration: underline;
     text-underline-offset: 0.25em;
-  }
-
-  .work-tiers__row {
-    border-radius: 0;
   }
 
   @media (width < 760px) {

@@ -3,26 +3,32 @@
  * NestExplore — secondary Digital Nest exploration section (#403, ADR-003).
  *
  * Wraps the Project Atlas as an intentional exploration experience placed
- * after the personal/featured-work hierarchy. Includes a plain intro sentence
- * and a compact textual route list so the map degrades to complete text
- * navigation without JavaScript, hover, or motion.
+ * after the personal/featured-work hierarchy.
  */
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, t } from '@/i18n/utils.js';
 import ProjectAtlas from './ProjectAtlas.astro';
-import { atlasWorlds } from '../data/index.js';
+import { getAtlasWorlds } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const atlasWorlds = getAtlasWorlds(resolvedLocale);
 ---
 
 <section class="nest-explore" data-reveal aria-labelledby="nest-explore-title">
   <header class="nest-explore__header">
     <h2 id="nest-explore-title" class="nest-explore__eyebrow text-glow-accent">
-      <span aria-hidden="true">/</span> Explore the Digital Nest
+      <span aria-hidden="true">/</span> {dict.home.nestExploreTitle}
     </h2>
-    <p class="nest-explore__intro">
-      An alternate visual map of the same work — worlds, relationships, and community. Prefer a direct route? The list
-      below links to every destination.
-    </p>
+    <p class="nest-explore__intro">{dict.home.nestExploreLead}</p>
   </header>
 
-  <nav class="nest-explore__textual" aria-label="Digital Nest route list">
+  <nav class="nest-explore__textual" aria-label={dict.home.nestExploreRoutesLabel}>
     <ul class="nest-explore__routes">
       {atlasWorlds.map((world) => (
         <li>
@@ -34,7 +40,7 @@ import { atlasWorlds } from '../data/index.js';
   </nav>
 
   <div class="nest-explore__atlas">
-    <ProjectAtlas />
+    <ProjectAtlas locale={resolvedLocale} />
   </div>
 </section>
 

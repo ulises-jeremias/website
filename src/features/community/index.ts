@@ -20,6 +20,7 @@ export {
   activeWorkshopProjects,
   communityIssueSearch,
   validateCommunityRegistry,
+  getLocalizedCommunityData,
   COMMUNITY_ISSUE_SEARCH_BASE,
 } from './data/index.js';
 

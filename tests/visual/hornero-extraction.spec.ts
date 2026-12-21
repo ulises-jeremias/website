@@ -17,18 +17,24 @@ test.describe('HorneroConfig to Hornero OS extraction path', () => {
 
         await expect(bridge).toHaveAttribute('data-current-page', route.current);
         await expect(bridge.getByRole('heading', { level: 2 })).toHaveText(
-          'From a personal desktop to a shared system',
+          'From a personal desktop to a Wayland operating system',
         );
         await expect(bridge.locator('[data-stage]')).toHaveCount(3);
-        await expect(bridge.locator('[data-stage="personal"]')).toContainText('daily use');
-        await expect(bridge.locator('[data-stage="personal"]')).toContainText('experiments');
-        await expect(bridge.locator('[data-stage="components"]')).toContainText('HorneroOS repositories own');
-        await expect(bridge.locator('[data-stage="composition"]')).toContainText('pins the shell');
-        await expect(bridge.locator('[data-stage="composition"]')).toContainText('builds horneroctl from');
-        await expect(bridge.locator('[data-stage="composition"]')).toContainText('no installer or ISO');
-        await expect(bridge.locator('.hornero-extraction__repositories a')).toHaveCount(4);
+        await expect(bridge.locator('[data-stage="personal"]')).toContainText('personal chezmoi overlay');
+        await expect(bridge.locator('[data-stage="personal"]')).toContainText('Absorbed agentic-workstation');
+        await expect(bridge.locator('[data-stage="components"]')).toContainText(
+          '12 public repositories under HorneroOS',
+        );
+        await expect(bridge.locator('[data-stage="composition"]')).toContainText('v0.3.0');
+        await expect(bridge.locator('[data-stage="composition"]')).toContainText('Calamares installer');
+        await expect(bridge.locator('[data-stage="composition"]')).toContainText('horneroos.com');
+        await expect(bridge.locator('.hornero-extraction__repositories a')).toHaveCount(5);
         await expect(bridge.locator(`a[href="${route.next}"]`)).toBeVisible();
-        await expect(bridge.locator('.hornero-extraction__manifest-link')).toHaveAttribute(
+        await expect(bridge.locator('.hornero-extraction__manifest-link').nth(0)).toHaveAttribute(
+          'href',
+          'https://www.horneroos.com',
+        );
+        await expect(bridge.locator('.hornero-extraction__manifest-link').nth(1)).toHaveAttribute(
           'href',
           'https://github.com/HorneroOS/hornero',
         );
@@ -80,7 +86,7 @@ test.describe('Hornero extraction path without JavaScript', () => {
       const bridge = page.locator('[data-hornero-extraction]');
       await expect(bridge.locator('ol > li')).toHaveCount(3);
       await expect(bridge.locator(`a[href="${route.next}"]`)).toBeVisible();
-      await expect(bridge.getByRole('link', { name: 'Inspect the composition repository' })).toHaveAttribute(
+      await expect(bridge.getByRole('link', { name: 'Inspect HorneroOS/hornero repository' })).toHaveAttribute(
         'href',
         'https://github.com/HorneroOS/hornero',
       );

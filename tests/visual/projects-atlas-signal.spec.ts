@@ -60,9 +60,9 @@ test('portfolio areas remain navigable without JavaScript', async ({ browser }) 
     await page.goto('/projects');
     const atlas = page.locator('[data-work-atlas]');
     await expect(atlas.locator('.work-tiers__plate')).toHaveCount(4);
-    await expect(atlas.getByRole('link', { name: 'Agentic Developer Stack' })).toBeVisible();
+    await expect(atlas.getByRole('link', { name: 'Agentic Engineering' })).toBeVisible();
     await expect(atlas.getByRole('link', { name: 'Hornero Linux Desktop' })).toBeVisible();
-    await expect(atlas.getByRole('link', { name: 'V Ecosystem' })).toBeVisible();
+    await expect(atlas.getByRole('link', { name: 'V & Native Systems' })).toBeVisible();
     await expect(atlas.getByRole('link', { name: 'Create Awesome', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   } finally {

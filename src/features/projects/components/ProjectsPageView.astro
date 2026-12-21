@@ -1,0 +1,29 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getLocalizedRouteMeta, localizePath } from '@/data/routes.js';
+import type { Locale } from '@/i18n/types.js';
+import Catalog from './Catalog.astro';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const meta = getLocalizedRouteMeta('/projects', locale)!;
+const currentPath = localizePath('/projects', locale);
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  world="Projects"
+  title={meta.title}
+  description={meta.description}
+  theme="projects"
+  headerAccent="var(--nest-cyan)"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  immersive
+>
+  <Catalog locale={locale} />
+</SectionLayout>

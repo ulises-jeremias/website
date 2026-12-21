@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/types.js';
 import {
   countString,
   inventory,
@@ -117,6 +118,42 @@ export const capabilityNodes: CapabilityNode[] = [
     examples: inventory.examples.mcp,
   },
 ];
+
+export function getLocalizedCapabilityNodes(locale: Locale = 'en'): CapabilityNode[] {
+  if (locale === 'en') return capabilityNodes;
+  const esCopy: Record<string, { title?: string; summary: string; detail?: string }> = {
+    skills: {
+      summary: 'Unidades de capacidad reutilizables — un directorio SKILL.md cada una.',
+    },
+    agents: {
+      title: 'Agentes',
+      summary: 'Restricciones de persona que delimitan acciones permitidas/denegadas y handoffs.',
+    },
+    loops: {
+      title: 'Bucles',
+      summary: 'Flujos recurrentes declarados como loops/<nombre>/loop.yaml.',
+      detail: 'L1 solo reporte · L2 controlado · L3 alta autonomía · presupuestos reanudables',
+    },
+    packs: {
+      title: 'Packs',
+      summary: 'Paquetes de contexto por cliente/proyecto cargados en el overlay del harness.',
+    },
+    plugins: {
+      title: 'Plugins',
+      summary: 'Productos nativos de marketplace compilados desde el mismo catálogo.',
+    },
+    mcp: {
+      title: 'MCP',
+      summary: 'Registro + plantillas instalables para servidores de herramientas externos.',
+    },
+  };
+  return capabilityNodes.map((node) => ({
+    ...node,
+    title: esCopy[node.id]?.title ?? node.title,
+    summary: esCopy[node.id]?.summary ?? node.summary,
+    detail: esCopy[node.id]?.detail ?? node.detail,
+  }));
+}
 
 const PROFILE_LABELS: Record<string, { label: string; path: string }> = {
   'claude-code': { label: 'Claude Code', path: '~/.claude/skills + marketplace plugins' },
@@ -386,7 +423,7 @@ export const installSnippets: InstallSnippet[] = [
  * CHANGELOG, docs/desktop, and docs/SERVE_API.md at 524918d5). Unreleased
  * work on `main` is labelled in progress — never presented as shipped.
  */
-export const runtimeSurfaces: RuntimeSurface[] = [
+const runtimeSurfaces: RuntimeSurface[] = [
   {
     id: 'cli',
     title: 'CLI',
@@ -419,6 +456,35 @@ export const runtimeSurfaces: RuntimeSurface[] = [
   },
 ];
 
+export function getLocalizedRuntimeSurfaces(locale: Locale = 'en'): RuntimeSurface[] {
+  if (locale === 'en') return runtimeSurfaces;
+  const esSurfaces: Record<string, { title?: string; statusNote: string; summary: string }> = {
+    cli: {
+      statusNote: `Publicado · ${inventoryVersionLabel}`,
+      summary:
+        'Un binario nativo en V que instala el catálogo en cada asistente detectado y ejecuta bucles, swarms, workspaces y comandos de memoria.',
+    },
+    serve: {
+      title: 'API Local',
+      statusNote: 'Publicado · eventos de ejecución y rutas tipadas de proveedores están en main, aún sin publicar',
+      summary:
+        'agent-toolkit serve expone las mismas capacidades por una API HTTP local con contrato OpenAPI 3.1 para editores y tableros.',
+    },
+    desktop: {
+      title: 'Escritorio',
+      statusNote: 'Aplicación insignia en Electron publicada para Linux, macOS y Windows',
+      summary:
+        'La aplicación empaqueta su backend en V y reúne en una sola interfaz de escritorio la biblioteca de capacidades, Operaciones, Personas, workspaces, una terminal real y onboarding guiado.',
+    },
+  };
+  return runtimeSurfaces.map((surface) => ({
+    ...surface,
+    title: esSurfaces[surface.id]?.title ?? surface.title,
+    statusNote: esSurfaces[surface.id]?.statusNote ?? surface.statusNote,
+    summary: esSurfaces[surface.id]?.summary ?? surface.summary,
+  }));
+}
+
 export const budgetItems: BudgetItem[] = [
   { label: 'tokens', value: 'max_total_tokens / max_role_tokens', description: 'cap per run' },
   { label: 'cost', value: 'max_cost_usd', description: 'spend gate' },
@@ -449,7 +515,7 @@ export const toolkitDocs = {
  * Visual archetypes for swarm role stations and agent explorer.
  * Maps recipe role ids / persona ids onto original synthwave operator props — not real people.
  */
-export const personaVisuals: Record<
+const personaVisuals: Record<
   string,
   {
     label: string;
@@ -474,19 +540,59 @@ export const personaVisuals: Record<
   assistant: { label: 'Assistant', prop: 'ops headset', glyph: 'agent' },
 };
 
+const personaVisualsEs: Record<string, { label: string; prop: string }> = {
+  planner: { label: 'Planificador', prop: 'plano holográfico' },
+  implementer: { label: 'Implementador', prop: 'terminal activa' },
+  reviewer: { label: 'Revisor', prop: 'lupa de diffs' },
+  integrator: { label: 'Integrador', prop: 'nodo de fusión' },
+  architect: { label: 'Arquitecto', prop: 'topología del sistema' },
+  hardener: { label: 'Endurecedor', prop: 'escudo de seguridad' },
+  qa: { label: 'QA', prop: 'consola de pruebas' },
+  refactorer: { label: 'Refactorizador', prop: 'herramientas de limpieza' },
+  'tdd-guide': { label: 'Guía TDD', prop: 'terminal activa' },
+  'code-reviewer': { label: 'Revisor de Código', prop: 'lupa de diffs' },
+  'security-reviewer': { label: 'Revisor de Seguridad', prop: 'escudo de seguridad' },
+  'e2e-runner': { label: 'Ejecutor E2E', prop: 'consola de pruebas' },
+  'refactor-cleaner': { label: 'Limpieza de Código', prop: 'herramientas de limpieza' },
+  'build-error-resolver': { label: 'Resolutor de Build', prop: 'baliza de errores' },
+  assistant: { label: 'Asistente', prop: 'auricular operativo' },
+};
+
+export function getLocalizedPersonaVisuals(locale: Locale = 'en') {
+  if (locale === 'en') return personaVisuals;
+  return Object.fromEntries(
+    Object.entries(personaVisuals).map(([id, visual]) => [
+      id,
+      {
+        ...visual,
+        label: personaVisualsEs[id]?.label ?? visual.label,
+        prop: personaVisualsEs[id]?.prop ?? visual.prop,
+      },
+    ]),
+  );
+}
+
 export const toolkitMeta = {
-  title: 'Agent Toolkit — Portable Agent Capabilities & Runtime',
-  description: `Portable skills, agents, loops, and MCP templates (${inventoryStrip()}) that install into many coding assistants, plus the native CLI, local API, and desktop app that run them.`,
-  accent: '#a05cff',
-  accentStrong: '#7358ff',
+  title: 'Agent Toolkit — Portable Agent Capabilities Case Study',
+  description: `Portable skills, agents, loops, and MCP templates (${inventoryStrip()}) compiled once and installed across coding assistants — paired with Veasel Code.`,
+  websiteUrl: 'https://www.agent-toolkit.io',
+  veaselUrl: 'https://www.veasel.dev',
+  repoUrl: GH,
+  accent: '#38bdf8',
+  accentStrong: '#f59e0b',
   violet: '#a05cff',
-  cyan: '#1cefff',
-  orange: '#ff9a4d',
+  cyan: '#38bdf8',
+  orange: '#f59e0b',
   slate: '#8f88b4',
   version: inventoryVersionLabel,
   provenance: inventoryProvenance,
 };
 
-/** Transitional aliases for older imports */
-export const capabilities = capabilityNodes;
-export const swarmScenes = swarmStages;
+export const toolkitAssets = {
+  ogPortable: {
+    src: '/media/projects/agent-toolkit/og-portable.webp',
+    width: 1200,
+    height: 630,
+    credit: 'agent-toolkit.io · og-portable.png · MIT',
+  },
+} as const;

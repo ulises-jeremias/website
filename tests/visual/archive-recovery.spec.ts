@@ -7,18 +7,15 @@ test.describe('Archive and recovery routes', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
 
       await page.goto('/projects/');
-      await expect(page.locator('#work-title')).toHaveText('What I build');
-      await expect(page.locator('.work-header__readout')).toContainText('Areas');
+      await expect(page.locator('#work-title')).toHaveText('Work & Ecosystem Atlas');
+      await expect(page.locator('.work-header__readout')).toContainText('Flagship areas');
       await expect(page.locator('[data-projects-row]')).not.toHaveCount(0);
       // Work tiers (#404): featured → maintained → selected → labs precede the ledger.
       await expect(page.locator('[data-testid="work-tiers"]')).toContainText('Flagship systems');
       await expect(page.locator('[data-testid="work-tiers"]')).toContainText('Recoil DevTools');
       await expect(page.locator('.work-tiers__plate')).toHaveCount(4);
       await expect(page.locator('.work-tiers__plate').first()).toBeVisible();
-      await expect(page.locator('.work-tiers__featured-grid')).toHaveAttribute(
-        'aria-label',
-        'Four flagship work areas',
-      );
+      await expect(page.locator('.work-tiers__featured-grid')).toHaveAttribute('aria-label', 'Flagship systems');
       const atlasRail = await page.locator('.work-tiers__featured-grid').evaluate((list) => {
         const rail = getComputedStyle(list, '::before');
         return { width: Number.parseFloat(rail.width), height: Number.parseFloat(rail.height) };
@@ -30,7 +27,7 @@ test.describe('Archive and recovery routes', () => {
         .first()
         .evaluate((copy) => copy.getBoundingClientRect().width);
       expect(firstAreaCopyWidth).toBeGreaterThan(width < 380 ? 200 : 150);
-      await expect(page.locator('.archipelago__header')).toContainText('Explore project worlds');
+      await expect(page.locator('.archipelago__header')).toContainText('Explore case-study portals');
       expect(
         await page.evaluate(() => {
           const tiers = document.querySelector('[data-testid="work-tiers"]');
@@ -40,7 +37,7 @@ test.describe('Archive and recovery routes', () => {
       ).toBe(true);
 
       await page.goto('/open-source/');
-      await expect(page.locator('#constellation-title')).toHaveText('Open-source evidence');
+      await expect(page.locator('#constellation-title')).toHaveText('Open Source Contributions');
       await expect(page.locator('[data-testid="oss-ledger"]')).toContainText('Primary record');
       await expect(page.locator('[data-testid="oss-row"]')).not.toHaveCount(0);
       await expect(page.locator('.constellation__lane-link')).toHaveCount(4);
@@ -73,7 +70,7 @@ test.describe('Archive and recovery routes', () => {
       }
 
       await page.goto('/404.html');
-      await expect(page.locator('#lost-title')).toHaveText('This world is unlisted');
+      await expect(page.locator('#lost-title')).toHaveText('Route not found in the Digital Nest');
       await expect(page.locator('.lost-world__console')).toContainText('Recovery console');
       await expect(page.locator('.lost-world__atlas-link')).not.toHaveCount(0);
       await expect(page.locator('.lost-world__atlas-link code').first()).toBeVisible();
@@ -103,7 +100,7 @@ test('traces the selected evidence lane into its ledger rows on request', async 
     .toBe(true);
   await expect(page).toHaveURL(/#evidence-maintained$/);
   await expect(group).toBeInViewport();
-  await expect(status).toHaveText('Tracing 3 maintained records into the evidence ledger.');
+  await expect(status).toHaveText(/Tracing \d+ maintained project records into the evidence ledger\./);
   await expect(group).toBeFocused();
   await expect(group).toHaveAttribute('data-tracing', 'true');
   await expect

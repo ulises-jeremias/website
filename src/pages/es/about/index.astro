@@ -1,0 +1,40 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import AboutPageView from '@/features/about/components/AboutPageView.astro';
+import { getCanonicalUrl, getLocalizedRouteMeta, localizePath } from '@/data/routes';
+import { getLocalizedProfile } from '@/data/profile';
+
+const locale = 'es';
+const currentPath = localizePath('/about', locale);
+const meta = getLocalizedRouteMeta('/about', locale)!;
+const currentProfile = getLocalizedProfile(locale);
+
+const profilePageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  inLanguage: locale,
+  mainEntity: {
+    '@type': 'Person',
+    name: currentProfile.displayName,
+    url: getCanonicalUrl('/es/', undefined),
+    jobTitle: currentProfile.title,
+    sameAs: [currentProfile.links.github, currentProfile.links.linkedin, currentProfile.links.sponsors],
+  },
+  url: getCanonicalUrl(currentPath, undefined),
+};
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  world="Sobre mí"
+  title={meta.title}
+  description={meta.description}
+  theme="about"
+  headerAccent="var(--nest-violet)"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  jsonLd={profilePageJsonLd}
+>
+  <AboutPageView locale={locale} />
+</SectionLayout>

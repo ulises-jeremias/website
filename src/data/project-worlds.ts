@@ -1,16 +1,11 @@
 import { z } from 'astro/zod';
 import { inventoryStrip } from '@/features/agent-toolkit/data/inventory.js';
+import type { Locale } from '../i18n/types.js';
 
 // ---------------------------------------------------------------------------
 // Boundary (ADR-003, #393): this module owns the DIGITAL NEST EXPLORATION
 // layer — visual world identity, atlas ordering, immersive navigation,
-// themes, and illustrations. Professional/editorial interpretation (flagship
-// areas, responsibility, maturity, proof, ownership) lives in
-// `src/data/portfolio.ts`. Do not retype portfolio facts here.
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Theme tokens — shared with navigation for world-aware styling.
+// themes, and illustrations.
 // ---------------------------------------------------------------------------
 
 export const themeIdSchema = z.enum([
@@ -46,13 +41,6 @@ export const worldIllustrationSchema = z.enum([
 ]);
 export type WorldIllustration = z.infer<typeof worldIllustrationSchema>;
 
-// ---------------------------------------------------------------------------
-// Project world taxonomy
-// ---------------------------------------------------------------------------
-
-/**
- * Priority order controls nav and homepage rendering order. Lower number = higher priority.
- */
 export const projectWorldSchema = z.object({
   id: z.string().min(1).describe('Stable identifier, kebab-case'),
   slug: z.string().min(1).describe('URL segment without leading slash'),
@@ -84,16 +72,12 @@ export const projectWorldSchema = z.object({
 
 export type ProjectWorld = z.infer<typeof projectWorldSchema>;
 
-// ---------------------------------------------------------------------------
-// World definitions — ordering rationale in comments / ADR-001
-// ---------------------------------------------------------------------------
-
 export const projectWorlds: ProjectWorld[] = [
   {
     id: 'dotfiles',
     slug: 'dotfiles',
     title: 'Dotfiles',
-    description: 'HorneroConfig — personal Linux configuration',
+    description: 'HorneroConfig — personal chezmoi overlay on HorneroOS',
     path: '/dotfiles',
     theme: 'dotfiles',
     accent: 'magenta',
@@ -107,7 +91,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'toolkit',
     slug: 'agent-toolkit',
     title: 'Agent Toolkit',
-    description: `${inventoryStrip()} — swarm recipes included`,
+    description: `${inventoryStrip()} — decoupled portable catalog at agent-toolkit.io`,
     path: '/agent-toolkit',
     theme: 'toolkit',
     accent: 'violet',
@@ -121,7 +105,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'workstation',
     slug: 'agentic-workstation',
     title: 'Agentic Workstation',
-    description: 'Thin machine provisioning for the Personal DX graph — chezmoi, profiles, LLM policy.',
+    description: 'Archived & absorbed — provisioning merged into HorneroConfig & Agent Toolkit',
     path: '/agentic-workstation',
     theme: 'workstation',
     accent: 'cyan',
@@ -135,7 +119,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'harness',
     slug: 'agentic-harness',
     title: 'Agentic Harness',
-    description: 'Persistent workspace context and state for Agent Toolkit — knowledge, personas, packs, run history.',
+    description: 'Absorbed — evolved into minimal .veasel/ starter for Veasel Code',
     path: '/agentic-harness',
     theme: 'harness',
     accent: 'emerald',
@@ -149,7 +133,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'v',
     slug: 'v',
     title: 'V Ecosystem',
-    description: 'VSL, VTL, RxV, setup-v, and Awesome V across scientific, reactive, CI, and discovery tooling',
+    description: 'Vlang Science (VSL, VTL), Vulpi, RxV, setup-v, and compiler contributions',
     path: '/v',
     theme: 'v',
     accent: 'blue',
@@ -160,8 +144,8 @@ export const projectWorlds: ProjectWorld[] = [
     relatedWorlds: ['open-source', 'community'],
     subWorlds: [
       { id: 'v', title: 'V', path: '/v#v', description: 'V language and toolchain' },
-      { id: 'vsl', title: 'VSL', path: '/v#vsl', description: 'V Scientific Library' },
-      { id: 'vtl', title: 'VTL', path: '/v#vtl', description: 'Beta tensors, autograd, and neural networks for V' },
+      { id: 'vsl', title: 'VSL', path: '/v#vsl', description: 'V Scientific Library (vlang-science/vsl)' },
+      { id: 'vtl', title: 'VTL', path: '/v#vtl', description: 'V Tensor Library & autograd (vlang-science/vtl)' },
       { id: 'rxv', title: 'RxV', path: '/v#rxv', description: 'Reactive extensions for V' },
       { id: 'setup-v', title: 'setup-v', path: '/v#setup-v', description: 'GitHub Action for installing V in CI' },
       { id: 'awesome-v', title: 'Awesome V', path: '/v#awesome-v', description: 'Community-curated V resources' },
@@ -171,7 +155,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'create-awesome',
     slug: 'create-awesome',
     title: 'Create Awesome',
-    description: 'Create Awesome — Node / Python / V / Rust templates + catalog',
+    description: 'Create Awesome — Node / Python / V / Rust scaffolding CLIs',
     path: '/create-awesome',
     theme: 'create-awesome',
     accent: 'orange',
@@ -196,7 +180,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'community',
     slug: 'community',
     title: 'Community',
-    description: 'Shared workshop across Digital Nest projects',
+    description: 'Shared Discord workshop across Digital Nest projects',
     path: '/community',
     theme: 'community',
     accent: 'pink',
@@ -210,7 +194,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'blog',
     slug: 'blog',
     title: 'Blog',
-    description: 'Blog — field notes on tooling, systems, scientific computing',
+    description: 'Field notes on systems, agentic runtimes, V, and Linux',
     path: '/blog',
     theme: 'blog',
     accent: 'blue',
@@ -224,7 +208,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'projects',
     slug: 'projects',
     title: 'Projects',
-    description: 'Projects — curated additional & archived projects',
+    description: 'Projects — curated portfolio & audited repository ledger',
     path: '/projects',
     theme: 'projects',
     accent: 'violet',
@@ -237,7 +221,7 @@ export const projectWorlds: ProjectWorld[] = [
     id: 'open-source',
     slug: 'open-source',
     title: 'Open Source',
-    description: 'Open Source — evidence-based contributions',
+    description: 'Open Source — evidence-based contributions across orgs',
     path: '/open-source',
     theme: 'open-source',
     accent: 'cyan',
@@ -248,34 +232,71 @@ export const projectWorlds: ProjectWorld[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+const projectWorldTranslationsEs: Record<string, { title: string; description: string }> = {
+  dotfiles: {
+    title: 'Dotfiles',
+    description: 'HorneroConfig — overlay personal con chezmoi sobre HorneroOS',
+  },
+  toolkit: {
+    title: 'Agent Toolkit',
+    description: `${inventoryStrip()} — catálogo portable en agent-toolkit.io`,
+  },
+  workstation: {
+    title: 'Agentic Workstation',
+    description: 'Archivado y absorbido — integrado en HorneroConfig y Agent Toolkit',
+  },
+  harness: {
+    title: 'Agentic Harness',
+    description: 'Absorbido — evolucionó al starter mínimo .veasel/ para Veasel Code',
+  },
+  v: {
+    title: 'Ecosistema V',
+    description: 'Vlang Science (VSL, VTL), Vulpi, RxV, setup-v y contribuciones al compilador',
+  },
+  'create-awesome': {
+    title: 'Create Awesome',
+    description: 'Create Awesome — CLIs de scaffolding para Node / Python / V / Rust',
+  },
+  community: {
+    title: 'Comunidad',
+    description: 'Taller compartido en Discord para todos los proyectos de Digital Nest',
+  },
+  blog: {
+    title: 'Artículos',
+    description: 'Notas de campo sobre sistemas, runtimes agénticos, V y Linux',
+  },
+  projects: {
+    title: 'Proyectos',
+    description: 'Proyectos — portafolio curado y registro auditado',
+  },
+  'open-source': {
+    title: 'Código abierto',
+    description: 'Código abierto — contribuciones verificadas en organizaciones y repositorios',
+  },
+};
 
-/** Worlds sorted by priority (homepage / nav order). */
 export const worldsByPriority: ProjectWorld[] = [...projectWorlds].sort((a, b) => a.priority - b.priority);
-
-/** Featured subset for homepage hero. */
 export const featuredWorlds: ProjectWorld[] = worldsByPriority.filter((w) => w.featured);
 
-/** Lookup by id. */
+export function getLocalizedProjectWorlds(locale: Locale = 'en'): ProjectWorld[] {
+  if (locale === 'en') return projectWorlds;
+  return projectWorlds.map((world) => {
+    const tr = projectWorldTranslationsEs[world.id];
+    return tr ? { ...world, title: tr.title, description: tr.description } : world;
+  });
+}
+
 export function getWorldById(id: string): ProjectWorld | undefined {
   return projectWorlds.find((w) => w.id === id);
 }
 
-/** Lookup by path (exact match). */
 export function getWorldByPath(path: string): ProjectWorld | undefined {
   return projectWorlds.find((w) => w.path === path);
 }
 
-/** Lookup by slug. */
 export function getWorldBySlug(slug: string): ProjectWorld | undefined {
   return projectWorlds.find((w) => w.slug === slug);
 }
-
-// ---------------------------------------------------------------------------
-// Cross-link map — explicit edges for related-world rendering
-// ---------------------------------------------------------------------------
 
 export type CrossLink = {
   from: string;
@@ -283,30 +304,47 @@ export type CrossLink = {
   label: string;
 };
 
-/**
- * Directed cross-links between worlds. Useful for "Related" sections
- * and for validating that `relatedWorlds` arrays are consistent.
- */
 export const crossLinks: CrossLink[] = [
-  { from: 'workstation', to: 'toolkit', label: 'Can provision Toolkit host dependencies' },
-  { from: 'toolkit', to: 'workstation', label: 'Can be installed independently' },
-  { from: 'toolkit', to: 'harness', label: 'Provides the runtime Harness state drives' },
-  { from: 'harness', to: 'toolkit', label: 'Calls Toolkit CLIs for all execution' },
-  { from: 'workstation', to: 'harness', label: 'Can provision the host this workspace runs on' },
-  { from: 'dotfiles', to: 'workstation', label: 'Optionally coexists with Workstation' },
-  { from: 'workstation', to: 'dotfiles', label: 'Links to optional desktop configuration' },
-  { from: 'v', to: 'open-source', label: 'V compiler contributions' },
+  { from: 'workstation', to: 'toolkit', label: 'Provisioning absorbed into HorneroConfig & Agent Toolkit' },
+  { from: 'toolkit', to: 'workstation', label: 'Successor to Workstation agent capabilities' },
+  { from: 'toolkit', to: 'harness', label: 'Pairs portable skills with .veasel/ starters' },
+  { from: 'harness', to: 'toolkit', label: 'Calls Agent Toolkit skills alongside Veasel Code' },
+  { from: 'workstation', to: 'harness', label: 'Historical workstation companion' },
+  { from: 'dotfiles', to: 'workstation', label: 'Absorbed Workstation machine provisioning' },
+  { from: 'workstation', to: 'dotfiles', label: 'Succeeded by HorneroConfig (dotfiles)' },
+  { from: 'v', to: 'open-source', label: 'Vlang Science & V compiler contributions' },
   { from: 'create-awesome', to: 'community', label: 'Join the shared community' },
   { from: 'blog', to: 'community', label: 'Continue in Discord' },
   { from: 'toolkit', to: 'community', label: 'Discuss or contribute' },
   { from: 'dotfiles', to: 'community', label: 'Contribute through the Digital Nest community' },
-  { from: 'workstation', to: 'community', label: 'Discuss Personal DX' },
+  { from: 'workstation', to: 'community', label: 'Discuss Personal DX evolution' },
   { from: 'projects', to: 'open-source', label: 'See contributions' },
 ];
 
-// ---------------------------------------------------------------------------
-// Validation — ensure taxonomy invariants at build/test time
-// ---------------------------------------------------------------------------
+const crossLinksEs: string[] = [
+  'Aprovisionamiento absorbido por HorneroConfig y Agent Toolkit',
+  'Sucesor de las capacidades agénticas de Workstation',
+  'Combina habilidades portables con starters .veasel/',
+  'Invoca habilidades de Agent Toolkit junto a Veasel Code',
+  'Acompañante histórico de Workstation',
+  'Absorbió el aprovisionamiento de máquina de Workstation',
+  'Sucedido por HorneroConfig (dotfiles)',
+  'Contribuciones a Vlang Science y al compilador de V',
+  'Sumate a la comunidad compartida',
+  'Continuar en Discord',
+  'Debatir o contribuir',
+  'Contribuir a través de la comunidad Digital Nest',
+  'Conversar sobre la evolución de Personal DX',
+  'Ver contribuciones',
+];
+
+export function getLocalizedCrossLinks(locale: Locale = 'en'): CrossLink[] {
+  if (locale === 'en') return crossLinks;
+  return crossLinks.map((link, index) => ({
+    ...link,
+    label: crossLinksEs[index] ?? link.label,
+  }));
+}
 
 export function validateTaxonomy(worlds: ProjectWorld[] = projectWorlds): string[] {
   const errors: string[] = [];

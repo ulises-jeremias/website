@@ -7,6 +7,8 @@
  * A11y: semantic <button> or <a> when href is provided; focus ring, contrast ≥4.5:1
  */
 
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, t } from '@/i18n/utils.js';
 import { cn } from '@/shared/lib/utils.js';
 
 export interface Props {
@@ -19,6 +21,7 @@ export interface Props {
   rel?: string;
   external?: boolean;
   ariaLabel?: string;
+  locale?: Locale;
   id?: string;
   class?: string;
 }
@@ -33,9 +36,13 @@ const {
   rel,
   external = false,
   ariaLabel,
+  locale,
   id,
   class: className,
 } = Astro.props as Props;
+
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const opensInNewTabLabel = t(resolvedLocale).shell.opensInNewTab;
 
 const isLink = typeof href === 'string' && href.length > 0;
 const isExternal = external || (isLink && /^(https?:)?\/\//.test(href as string));
@@ -81,7 +88,7 @@ const classes = cn(base, variants[variant], sizes[size], className);
         ↗
       </span>
     )}
-    {isExternal && <span class="sr-only"> (opens in new tab)</span>}
+    {isExternal && <span class="sr-only"> {opensInNewTabLabel}</span>}
   </a>
 ) : (
   <button

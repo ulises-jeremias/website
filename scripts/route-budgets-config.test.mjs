@@ -32,6 +32,21 @@ const EXPECTED_ROUTES = [
   '/hornero-os/',
   '/sponsor/',
   '/404.html',
+  '/es/',
+  '/es/about/',
+  '/es/agentic/',
+  '/es/dotfiles/',
+  '/es/agentic-workstation/',
+  '/es/agent-toolkit/',
+  '/es/agentic-harness/',
+  '/es/v/',
+  '/es/create-awesome/',
+  '/es/community/',
+  '/es/blog/',
+  '/es/projects/',
+  '/es/open-source/',
+  '/es/hornero-os/',
+  '/es/sponsor/',
 ];
 
 const VIEWPORTS = ['mobile', 'desktop'];

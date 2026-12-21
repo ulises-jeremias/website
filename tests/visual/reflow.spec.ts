@@ -17,6 +17,21 @@ const routes = [
   '/sponsor/',
   '/v/',
   '/404.html',
+  '/es/',
+  '/es/about/',
+  '/es/agentic/',
+  '/es/agent-toolkit/',
+  '/es/agentic-workstation/',
+  '/es/blog/',
+  '/es/community/',
+  '/es/create-awesome/',
+  '/es/dotfiles/',
+  '/es/open-source/',
+  '/es/agentic-harness/',
+  '/es/hornero-os/',
+  '/es/projects/',
+  '/es/sponsor/',
+  '/es/v/',
 ] as const;
 
 test.describe('WCAG 1.4.10 reflow', () => {

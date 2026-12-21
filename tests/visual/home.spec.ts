@@ -38,6 +38,7 @@ test.describe('homepage visual coverage', () => {
     const dock = world.locator('.atlas-world__dock');
     await expect(world.locator('.atlas-world__platform')).toHaveAttribute('aria-hidden', 'true');
     await expect(dock.locator('img')).toHaveAttribute('src', '/assets/island-atlas-dock-220.png');
+    await dock.scrollIntoViewIfNeeded();
     await expect
       .poll(() => dock.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
@@ -127,24 +128,24 @@ test.describe('homepage visual coverage', () => {
 
     const focus = page.getByRole('region', { name: 'Current focus' });
     await expect(focus).toBeVisible();
-    const toolkit = focus.getByRole('link', {
-      name: /Agent Toolkit.*Agentic Developer Stack.*Desktop workspace and session history/,
+    const veasel = focus.getByRole('link', {
+      name: /Veasel Code.*Agentic Engineering/,
     });
     const hornero = focus.getByRole('link', {
-      name: /Hornero OS.*Hornero Linux Desktop.*Composition preview; no installable image yet/,
+      name: /HorneroOS.*Hornero Linux Desktop/,
     });
-    await expect(toolkit).toHaveAttribute('href', '/agent-toolkit');
-    await expect(hornero).toHaveAttribute('href', '/hornero-os');
-    await expect(toolkit.locator('time')).toHaveAttribute('datetime', '2026-10-09');
+    await expect(veasel).toHaveAttribute('href', 'https://www.veasel.dev');
+    await expect(hornero).toHaveAttribute('href', 'https://www.horneroos.com');
+    await expect(veasel.locator('time')).toHaveAttribute('datetime', '2026-12-21');
 
-    const toolkitArea = page.locator('.hero-portals__link[data-area="agentic"]');
-    const toolkitIcon = toolkitArea.locator('.hero-portals__icon');
-    const before = await toolkitIcon.evaluate((element) => getComputedStyle(element).borderColor);
-    await toolkit.focus();
-    await expect(toolkit).toBeFocused();
-    await expect.poll(() => toolkitIcon.evaluate((element) => getComputedStyle(element).borderColor)).not.toBe(before);
+    const agenticArea = page.locator('.hero-portals__link[data-area="agentic"]');
+    const agenticIcon = agenticArea.locator('.hero-portals__icon');
+    const before = await agenticIcon.evaluate((element) => getComputedStyle(element).borderColor);
+    await veasel.focus();
+    await expect(veasel).toBeFocused();
+    await expect.poll(() => agenticIcon.evaluate((element) => getComputedStyle(element).borderColor)).not.toBe(before);
     await expect
-      .poll(() => toolkit.locator('..').evaluate((element) => getComputedStyle(element).backgroundColor))
+      .poll(() => veasel.locator('..').evaluate((element) => getComputedStyle(element).backgroundColor))
       .not.toBe('rgba(0, 0, 0, 0)');
 
     await page.setViewportSize({ width: 320, height: 844 });
@@ -172,8 +173,8 @@ test.describe('homepage visual coverage', () => {
 
     const focus = page.getByRole('region', { name: 'Current focus' });
     await expect(focus).toBeVisible();
-    await expect(focus.getByRole('link', { name: /Agent Toolkit/ })).toHaveAttribute('href', '/agent-toolkit');
-    await expect(focus.getByRole('link', { name: /Hornero OS/ })).toHaveAttribute('href', '/hornero-os');
+    await expect(focus.getByRole('link', { name: /Veasel Code/ })).toHaveAttribute('href', 'https://www.veasel.dev');
+    await expect(focus.getByRole('link', { name: /HorneroOS/ })).toHaveAttribute('href', 'https://www.horneroos.com');
 
     await context.close();
   });
@@ -360,8 +361,8 @@ test.describe('homepage visual coverage', () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
-    await expect(page.getByRole('button', { name: 'Close navigation' }).first()).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Navigate the atlas' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Close navigation menu' }).first()).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Primary (compact)', exact: true })).toHaveCount(0);
 

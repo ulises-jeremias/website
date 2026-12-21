@@ -1,26 +1,100 @@
 ---
+import type { Locale } from '@/i18n/types.js';
+import { t } from '@/i18n/utils.js';
 import { verifiedFacts } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const opensInNewTab = t(locale).shell.opensInNewTab;
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Sistema de apariencia · Smart Colors',
+        title: 'Un fondo de pantalla, un escritorio sincronizado',
+        contract: 'Leer contrato del sistema',
+        trace: 'Trazar ruta del sistema',
+        liveBtn: 'Shell activo · Quickshell IPC',
+        fallbackBtn: 'Shell detenido · respaldo de paleta',
+        sourceLabel: '01 · FUENTE',
+        selected: 'Fondo seleccionado',
+        liveStep: '02A · SHELL EN EJECUCIÓN',
+        liveTitle: 'Quickshell IPC',
+        liveSuffix: 'actualiza el shell activo.',
+        fallbackStep: '02B · SHELL DETENIDO',
+        fallbackTitle: 'Aplicar paleta de respaldo',
+        fallbackSuffix: 'ejecuta pywal y genera colores Material 3.',
+        note: 'Ambos caminos leen el mismo estado de fondo de pantalla; los colores generados viven en el caché de Smart Colors.',
+        flowCopy: {
+          completePrefix: 'Ruta completa.',
+          completeSuffix: 'Ambas ramas leen el mismo estado del fondo de pantalla.',
+          live: {
+            source: 'Fondo seleccionado con horneroctl.',
+            route: 'Quickshell está en ejecución. appearance setWallpaper actualiza el shell activo.',
+            output: 'Recarga de Colours.qml.',
+          },
+          fallback: {
+            source: 'Fondo seleccionado con horneroctl.',
+            route: 'Quickshell está detenido. apply-appearance.sh ejecuta pywal y genera colores Material 3.',
+            output: 'scheme.json, estado del esquema y política GTK.',
+          },
+        },
+      }
+    : {
+        eyebrow: 'Appearance system · Smart Colors',
+        title: 'One wallpaper, a synchronized desktop',
+        contract: 'Read the system contract',
+        trace: 'Trace a system path',
+        liveBtn: 'Shell running · Quickshell IPC',
+        fallbackBtn: 'Shell stopped · palette fallback',
+        sourceLabel: '01 · SOURCE',
+        selected: 'Wallpaper selected',
+        liveStep: '02A · SHELL RUNNING',
+        liveTitle: 'Quickshell IPC',
+        liveSuffix: 'refreshes the active shell.',
+        fallbackStep: '02B · SHELL STOPPED',
+        fallbackTitle: 'Apply the palette fallback',
+        fallbackSuffix: 'runs pywal and generates Material 3 colors.',
+        note: 'Both paths read the same wallpaper state; generated shell, Kitty, screen-lock, and CSS colors live in the Smart Colors cache.',
+        flowCopy: {
+          completePrefix: 'Path complete.',
+          completeSuffix: 'Both branches read the same wallpaper state.',
+          live: {
+            source: 'Wallpaper selected with horneroctl.',
+            route: 'Quickshell is running. appearance setWallpaper refreshes the active shell.',
+            output: 'Colours.qml reload.',
+          },
+          fallback: {
+            source: 'Wallpaper selected with horneroctl.',
+            route: 'Quickshell is stopped. apply-appearance.sh runs pywal and generates Material 3 colors.',
+            output: 'scheme.json, scheme state, and GTK policy.',
+          },
+        },
+      };
+const flowCopyJson = JSON.stringify(copy.flowCopy);
 ---
 
-<figure class="df-color-flow" aria-labelledby="df-color-flow-title">
+<figure class="df-color-flow" aria-labelledby="df-color-flow-title" data-flow-copy={flowCopyJson}>
   <figcaption class="df-color-flow__caption">
     <div>
-      <p>Appearance system · Smart Colors</p>
-      <h2 id="df-color-flow-title">One wallpaper, a synchronized desktop</h2>
+      <p>{copy.eyebrow}</p>
+      <h2 id="df-color-flow-title">{copy.title}</h2>
     </div>
     <a href={verifiedFacts.smartColorsWikiUrl} target="_blank" rel="noopener noreferrer">
-      Read the system contract <span aria-hidden="true">↗</span>
-      <span class="visually-hidden"> (opens in new tab)</span>
+      {copy.contract} <span aria-hidden="true">↗</span>
+      <span class="visually-hidden"> {opensInNewTab}</span>
     </a>
   </figcaption>
 
   <div class="df-color-flow__controls" data-df-flow-controls hidden>
-    <span>Trace a system path</span>
+    <span>{copy.trace}</span>
     <button type="button" data-df-flow="live">
-      Shell running · Quickshell IPC
+      {copy.liveBtn}
     </button>
     <button type="button" data-df-flow="fallback">
-      Shell stopped · palette fallback
+      {copy.fallbackBtn}
     </button>
   </div>
 
@@ -29,7 +103,7 @@ import { verifiedFacts } from '../data/index.js';
   <p class="visually-hidden" role="status" aria-atomic="true" data-df-flow-status></p>
 
   <div class="df-color-flow__source" data-df-flow-source>
-    <span class="df-color-flow__step">01 · SOURCE</span>
+    <span class="df-color-flow__step">{copy.sourceLabel}</span>
     <span class="df-color-flow__wallpaper" aria-hidden="true">
       <span></span>
       <span></span>
@@ -37,7 +111,7 @@ import { verifiedFacts } from '../data/index.js';
       <span></span>
       <span></span>
     </span>
-    <strong>Wallpaper selected</strong>
+    <strong>{copy.selected}</strong>
     <code>horneroctl wallpaper set</code>
   </div>
 
@@ -52,10 +126,10 @@ import { verifiedFacts } from '../data/index.js';
       aria-labelledby="df-colors-live-title"
       data-df-flow-route="live"
     >
-      <p class="df-color-flow__step">02A · SHELL RUNNING</p>
-      <h3 id="df-colors-live-title">Quickshell IPC</h3>
+      <p class="df-color-flow__step">{copy.liveStep}</p>
+      <h3 id="df-colors-live-title">{copy.liveTitle}</h3>
       <p>
-        <code>appearance setWallpaper</code> refreshes the active shell.
+        <code>appearance setWallpaper</code> {copy.liveSuffix}
       </p>
       <span class="df-color-flow__output" data-df-flow-output>
         Colours.qml reload
@@ -66,10 +140,10 @@ import { verifiedFacts } from '../data/index.js';
       aria-labelledby="df-colors-fallback-title"
       data-df-flow-route="fallback"
     >
-      <p class="df-color-flow__step">02B · SHELL STOPPED</p>
-      <h3 id="df-colors-fallback-title">Apply the palette fallback</h3>
+      <p class="df-color-flow__step">{copy.fallbackStep}</p>
+      <h3 id="df-colors-fallback-title">{copy.fallbackTitle}</h3>
       <p>
-        <code>apply-appearance.sh</code> runs pywal and generates Material 3 colors.
+        <code>apply-appearance.sh</code> {copy.fallbackSuffix}
       </p>
       <span class="df-color-flow__output" data-df-flow-output>
         scheme.json · scheme state · GTK policy
@@ -77,14 +151,26 @@ import { verifiedFacts } from '../data/index.js';
     </section>
   </div>
 
-  <p class="df-color-flow__note">
-    Both paths read the same wallpaper state; generated shell, Kitty, screen-lock, and CSS colors live in the Smart
-    Colors cache.
-  </p>
+  <p class="df-color-flow__note">{copy.note}</p>
 </figure>
 
 <script>
-  const routeCopy = {
+  interface FlowBranch {
+    source: string;
+    route: string;
+    output: string;
+  }
+
+  interface FlowCopy {
+    completePrefix: string;
+    completeSuffix: string;
+    live: FlowBranch;
+    fallback: FlowBranch;
+  }
+
+  const defaultRouteCopy: FlowCopy = {
+    completePrefix: 'Path complete.',
+    completeSuffix: 'Both branches read the same wallpaper state.',
     live: {
       source: 'Wallpaper selected with horneroctl.',
       route: 'Quickshell is running. appearance setWallpaper refreshes the active shell.',
@@ -95,9 +181,18 @@ import { verifiedFacts } from '../data/index.js';
       route: 'Quickshell is stopped. apply-appearance.sh runs pywal and generates Material 3 colors.',
       output: 'scheme.json, scheme state, and GTK policy.',
     },
-  } as const;
+  };
 
   document.querySelectorAll<HTMLElement>('.df-color-flow').forEach((flow) => {
+    let routeCopy = defaultRouteCopy;
+    try {
+      if (flow.dataset.flowCopy) {
+        routeCopy = JSON.parse(flow.dataset.flowCopy) as FlowCopy;
+      }
+    } catch {
+      routeCopy = defaultRouteCopy;
+    }
+
     const controls = flow.querySelector<HTMLElement>('[data-df-flow-controls]');
     const source = flow.querySelector<HTMLElement>('[data-df-flow-source]');
     const signal = flow.querySelector<HTMLElement>('[data-df-flow-signal]');
@@ -108,7 +203,7 @@ import { verifiedFacts } from '../data/index.js';
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer: number | undefined;
-    let activePath: keyof typeof routeCopy | undefined;
+    let activePath: 'live' | 'fallback' | undefined;
     let signalAnimation: Animation | undefined;
 
     const reset = () => {
@@ -126,15 +221,15 @@ import { verifiedFacts } from '../data/index.js';
       });
     };
 
-    const complete = (route: HTMLElement, path: (typeof routeCopy)[keyof typeof routeCopy]) => {
+    const complete = (route: HTMLElement, path: FlowBranch) => {
       route.classList.add('is-complete');
       flow.dataset.traceState = 'complete';
-      status.textContent = `Path complete. ${path.route} ${path.output} Both branches read the same wallpaper state.`;
+      status.textContent = `${routeCopy.completePrefix} ${path.route} ${path.output} ${routeCopy.completeSuffix}`;
       timer = undefined;
     };
 
     const trace = (button: HTMLButtonElement) => {
-      const id = button.dataset.dfFlow as keyof typeof routeCopy;
+      const id = button.dataset.dfFlow as 'live' | 'fallback';
       const path = routeCopy[id];
       const route = routes.find((candidate) => candidate.dataset.dfFlowRoute === id);
       if (!path || !route) return;

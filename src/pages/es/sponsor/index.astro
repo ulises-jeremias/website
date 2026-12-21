@@ -1,0 +1,42 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { SponsorPage } from '@/features/sponsor';
+import { getCanonicalUrl, getLocalizedRouteMeta, localizePath } from '@/data/routes';
+import { SITE_NAME } from '@/data/site';
+import { getLocalizedProfile } from '@/data/profile';
+
+const locale = 'es';
+const currentPath = localizePath('/sponsor', locale);
+const meta = getLocalizedRouteMeta('/sponsor', locale)!;
+const currentProfile = getLocalizedProfile(locale);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  inLanguage: locale,
+  name: meta.title,
+  description: meta.description,
+  url: getCanonicalUrl(currentPath, undefined),
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: getCanonicalUrl('/es/', undefined) },
+  about: {
+    '@type': 'Person',
+    name: currentProfile.displayName,
+    url: getCanonicalUrl('/es/', undefined),
+    sameAs: [currentProfile.links.github, currentProfile.links.sponsors],
+  },
+};
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  world="Patrocinar"
+  title={meta.title}
+  description={meta.description}
+  theme="sponsor"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  jsonLd={jsonLd}
+>
+  <SponsorPage locale={locale} />
+</SectionLayout>

@@ -5,25 +5,31 @@
  * retype commercial wording. Deliberately small: portfolio first, support second.
  */
 import { getSponsorshipAreaById, type SponsorshipArea } from '@/data/sponsorship.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath } from '@/i18n/utils.js';
 
 export interface Props {
   area: SponsorshipArea['id'];
+  locale?: Locale;
 }
 
-const { area } = Astro.props as Props;
-const entry = getSponsorshipAreaById(area);
+const { area, locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const entry = getSponsorshipAreaById(area, resolvedLocale);
 if (!entry) throw new Error(`SupportNote: unknown sponsorship area "${area}"`);
-const anchor = `/sponsor#area-${entry.id}`;
+const anchor = localizePath(`/sponsor#area-${entry.id}`, resolvedLocale);
+const ariaLabel = resolvedLocale === 'es' ? `Apoyar ${entry.title}` : `Support ${entry.title}`;
+const ctaLabel = resolvedLocale === 'es' ? 'Patrocinar o colaborar' : 'Sponsor or partner';
 ---
 
-<aside class="support-note" aria-label={`Support ${entry.title}`} data-testid="support-note">
+<aside class="support-note" aria-label={ariaLabel} data-testid="support-note">
   <svg class="support-note__icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 20.4s-7.6-4.6-7.6-9.6a4.2 4.2 0 0 1 7.6-2.5A4.2 4.2 0 0 1 19.6 10.8c0 5-7.6 9.6-7.6 9.6Z"></path>
   </svg>
   <p>
     {entry.invitation}{' '}
     <a href={anchor}>
-      Sponsor or partner <span aria-hidden="true">→</span>
+      {ctaLabel} <span aria-hidden="true">→</span>
     </a>
   </p>
 </aside>

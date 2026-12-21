@@ -8,6 +8,8 @@
  * Also supports `variant` for styling: default | subtle | nav
  */
 
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, t } from '@/i18n/utils.js';
 import { cn } from '@/shared/lib/utils.js';
 
 export interface Props {
@@ -17,6 +19,7 @@ export interface Props {
   showExternalIcon?: boolean;
   ariaLabel?: string;
   ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | boolean;
+  locale?: Locale;
   class?: string;
   id?: string;
 }
@@ -28,9 +31,13 @@ const {
   showExternalIcon,
   ariaLabel,
   ariaCurrent,
+  locale,
   class: className,
   id,
 } = Astro.props as Props;
+
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const opensInNewTabLabel = t(resolvedLocale).shell.opensInNewTab;
 
 const isExternal = external ?? /^(https?:)?\/\//.test(href);
 const shouldShowIcon = showExternalIcon ?? isExternal;
@@ -67,7 +74,7 @@ const classes = cn(base, variants[variant], className);
       ↗
     </span>
   )}
-  {isExternal && <span class="sr-only"> (opens in new tab)</span>}
+  {isExternal && <span class="sr-only"> {opensInNewTabLabel}</span>}
 </a>
 
 <style>

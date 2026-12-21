@@ -1,0 +1,93 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { getCanonicalUrl, getCanonicalUrlForSlug, localizePath } from '@/data/routes';
+import { getLocalizedProfile } from '@/data/profile';
+import { BlogPostView } from '@/features/blog';
+import { t } from '@/i18n';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft && data.lang === 'es');
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+type Props = {
+  post: CollectionEntry<'blog'>;
+};
+
+const locale = 'es';
+const dict = t(locale);
+const currentProfile = getLocalizedProfile(locale);
+const { post } = Astro.props as Props;
+const hasPost = Boolean(post);
+
+let Content: Awaited<ReturnType<typeof render>>['Content'] | null = null;
+let pageTitle = `Nota no encontrada — ${dict.blog.title}`;
+let pageDescription =
+  'Esta nota todavía no fue publicada. El escritorio editorial está listo para próximas notas de campo.';
+let articleJsonLd: Record<string, unknown> | undefined;
+let ogType = 'website';
+const canonical = hasPost
+  ? getCanonicalUrlForSlug(post.id, undefined, locale)
+  : getCanonicalUrl(localizePath('/blog', locale), undefined);
+
+if (hasPost) {
+  const rendered = await render(post);
+  Content = rendered.Content;
+  pageTitle = `${post.data.title} — ${dict.blog.title}`;
+  pageDescription = post.data.description;
+  ogType = 'article';
+  articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate.toISOString(),
+    ...(post.data.updatedDate
+      ? { dateModified: post.data.updatedDate.toISOString() }
+      : { dateModified: post.data.pubDate.toISOString() }),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonical,
+    },
+    author: {
+      '@type': 'Person',
+      name: currentProfile.displayName,
+      url: getCanonicalUrl('/es/', undefined),
+    },
+    publisher: {
+      '@type': 'Person',
+      name: currentProfile.displayName,
+      url: getCanonicalUrl('/es/', undefined),
+    },
+    url: canonical,
+    isPartOf: {
+      '@type': 'Blog',
+      name: `${currentProfile.displayName} — ${dict.blog.title}`,
+      url: getCanonicalUrl('/es/blog', undefined),
+    },
+  };
+}
+---
+
+<SectionLayout
+  title={pageTitle}
+  description={pageDescription}
+  currentPath={localizePath('/blog', locale)}
+  locale={locale}
+  theme="blog"
+  headerAccent="var(--nest-blue)"
+  world="Blog"
+  canonical={canonical}
+  ogImage={hasPost ? post.data.ogImage : undefined}
+  ogImageAlt={hasPost ? post.data.ogImageAlt : undefined}
+  ogType={ogType}
+  jsonLd={articleJsonLd}
+>
+  <BlogPostView locale={locale} post={post} Content={Content} />
+</SectionLayout>

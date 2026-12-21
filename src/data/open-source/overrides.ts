@@ -6,6 +6,24 @@ import type { EditorialOverride } from './schema.js';
  */
 export const editorialOverrides: EditorialOverride[] = [
   {
+    id: 'veasel-owned',
+    featured: true,
+    role: 'owner',
+    summary: 'Creator and architect of Veasel Code (veasel.dev)',
+  },
+  {
+    id: 'vulpi-owned',
+    featured: true,
+    role: 'owner',
+    summary: 'Creator and maintainer of Vulpi (vulpi-apps.github.io)',
+  },
+  {
+    id: 'vlang-science-org',
+    featured: true,
+    role: 'org-maintainer',
+    summary: 'Scientific computing organization in V (14 public repositories)',
+  },
+  {
     id: 'setup-v-maintained',
     featured: true,
     role: 'maintainer',
@@ -15,13 +33,19 @@ export const editorialOverrides: EditorialOverride[] = [
     id: 'vtl-maintained',
     featured: true,
     role: 'maintainer',
-    summary: 'V Tensor Library maintainer',
+    summary: 'V Tensor Library maintainer (vlang-science/vtl)',
   },
   {
     id: 'vsl-maintained',
     featured: true,
     role: 'maintainer',
-    summary: 'V Scientific Library maintainer',
+    summary: 'V Scientific Library maintainer (vlang-science/vsl)',
+  },
+  {
+    id: 'gura-maintained',
+    featured: true,
+    role: 'maintainer',
+    summary: 'Co-author and maintainer of Gura (gura.netlify.app)',
   },
   {
     id: 'v-external-prs',
@@ -46,13 +70,15 @@ export const editorialOverrides: EditorialOverride[] = [
   },
   {
     id: 'agentic-workstation-owned',
-    featured: true,
+    featured: false,
     role: 'owner',
+    summary: 'Archived & absorbed into HorneroConfig (dotfiles) and Agent Toolkit',
   },
   {
     id: 'agentic-harness-owned',
-    featured: true,
+    featured: false,
     role: 'owner',
+    summary: 'Evolved into minimal per-repo .veasel/ starter for Veasel Code',
   },
 ];
 

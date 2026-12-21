@@ -1,20 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-test('V station summaries and inspector expose project contribution paths', async ({ page }) => {
+test('V portals and upstream cards expose verified contribution and repository paths', async ({ page }) => {
   await page.goto('/v');
 
-  const staticPaths = page.locator('.v-lab__station-summary .v-lab__contribution-links a');
-  await expect(staticPaths).toHaveCount(12);
-
-  await page.locator('[data-v-station="vsl"]').click();
-  await expect(page.locator('[data-v-inspector-contributing]')).toHaveAttribute(
-    'href',
-    'https://github.com/vlang/vsl/blob/main/CONTRIBUTING.md',
-  );
-  await expect(page.locator('[data-v-inspector-issues]')).toHaveAttribute(
-    'href',
-    'https://github.com/vlang/vsl/issues',
-  );
+  const lab = page.locator('[data-v-lab]');
+  await expect(lab.locator('#vlang-science a[href="https://vlang-science.github.io/"]').first()).toBeVisible();
+  await expect(lab.locator('#vlang-science a[href="https://github.com/vlang-science"]')).toBeVisible();
+  await expect(lab.locator('#vulpi a[href="https://github.com/vulpi-apps/vulpi"]')).toBeVisible();
+  await expect(lab.locator('#rxv a[href="https://github.com/ulises-jeremias/rxv"]')).toBeVisible();
+  await expect(lab.locator('#v-upstream a[href*="github.com/vlang/"]')).not.toHaveCount(0);
+  await expect(lab.locator('a[href*="github.com/vlang/vsl"]')).toHaveCount(0);
+  await expect(lab.locator('a[href*="github.com/vlang/vtl"]')).toHaveCount(0);
 });
 
 test('HorneroConfig publishes upstream review and safety practices', async ({ page }) => {
@@ -27,6 +23,6 @@ test('HorneroConfig publishes upstream review and safety practices', async ({ pa
     page.getByText(/Shared source avoids secrets, personal credentials, generated caches, and host-specific values/i),
   ).toBeVisible();
   await expect(page.getByText(/tests must not apply to a live account/i)).toBeVisible();
-  await expect(page.getByText(/Package installation does not run chezmoi apply automatically/)).toBeVisible();
+  await expect(page.getByText(/Package installation does not apply this source automatically/)).toBeVisible();
   await expect(page.getByText(/14 themes|Smart Colors pipeline|curl -fsSL/)).toHaveCount(0);
 });

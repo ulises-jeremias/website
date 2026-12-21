@@ -67,6 +67,7 @@ hookstate
 hornero
 horneroctl
 horneroos
+hotlinking
 hypr
 hyprlock
 idempotently
@@ -82,6 +83,7 @@ JTBD
 Kaiming
 klass
 Laboratorio
+langchainv
 LAPAC
 lapack
 lapacke
@@ -108,17 +110,17 @@ noindexed
 nombre
 noopener
 nord
-Nyquist
 noreferrer
 noscript
 Noto
+Nyquist
 octonan
 oneline
 opencode
-pageswap
 orbitron
 overclaim
 pacman
+pageswap
 Persistente
 pgvector
 picom
@@ -134,6 +136,7 @@ prebuilts
 Preferido
 proyectos
 ptext
+pthreads
 pxinj
 pydantic
 pypi
@@ -151,8 +154,11 @@ relu
 repros
 retrowave
 runserver
+scaffolder
 Scanline
 scanlines
+schrodingers
+sciml
 Selenoid
 serde
 sierpinski
@@ -207,4 +213,5 @@ wsgi
 xlink
 Xorg
 yazi
+yusuke
 zizmor

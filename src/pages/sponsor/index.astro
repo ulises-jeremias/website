@@ -1,30 +1,35 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
 import { SponsorPage } from '@/features/sponsor';
-import { getCanonicalUrl, getRouteMeta } from '@/data/routes';
+import { getCanonicalUrl, getLocalizedRouteMeta, localizePath } from '@/data/routes';
 import { SITE_NAME } from '@/data/site';
-import { profile } from '@/data/profile';
+import { getLocalizedProfile } from '@/data/profile';
 
-const meta = getRouteMeta('/sponsor')!;
+const locale = 'en';
+const currentPath = localizePath('/sponsor', locale);
+const meta = getLocalizedRouteMeta('/sponsor', locale)!;
+const currentProfile = getLocalizedProfile(locale);
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
+  inLanguage: locale,
   name: meta.title,
   description: meta.description,
-  url: getCanonicalUrl('/sponsor'),
-  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: getCanonicalUrl('/') },
+  url: getCanonicalUrl(currentPath, undefined),
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: getCanonicalUrl('/', undefined) },
   about: {
     '@type': 'Person',
-    name: profile.displayName,
-    url: getCanonicalUrl('/'),
-    sameAs: [profile.links.github, profile.links.sponsors],
+    name: currentProfile.displayName,
+    url: getCanonicalUrl('/', undefined),
+    sameAs: [currentProfile.links.github, currentProfile.links.sponsors],
   },
 };
 ---
 
 <SectionLayout
-  currentPath="/sponsor"
+  currentPath={currentPath}
+  locale={locale}
   world="Sponsor"
   title={meta.title}
   description={meta.description}
@@ -33,5 +38,5 @@ const jsonLd = {
   ogImageAlt={meta.ogImageAlt}
   jsonLd={jsonLd}
 >
-  <SponsorPage />
+  <SponsorPage locale={locale} />
 </SectionLayout>

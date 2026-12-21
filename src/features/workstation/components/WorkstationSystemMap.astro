@@ -1,591 +1,145 @@
 ---
 import FlagshipProvenance from '@/shared/components/FlagshipProvenance.astro';
-import { PlaybackControls, SceneInspector, StageScrubber, StatusMeter, WorldDock } from '@/shared/components/visual';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
+import { WorldDock } from '@/shared/components/visual';
 import '@/shared/components/visual/visual.css';
-import {
-  doctorChecks,
-  provisioningSteps,
-  thinWorkstationVerification,
-  workstationIdentity,
-  workstationLayers,
-  workstationProfiles,
-} from '../data/index.js';
-import { inventoryStrip } from '@/features/agent-toolkit/data/inventory.js';
-import { personalDxRelationships } from '@/data/personal-dx-relationships.js';
-import { stackByNarrative } from '@/data/personal-dx-stack.js';
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { getLocalizedWorkstationCopy, workstationLayers, workstationUrls } from '../data/index.js';
 
-const bootStages = [
-  {
-    id: 'fresh',
-    title: 'Fresh',
-    summary: 'Empty machine. Thin workstation will provision — no embedded skills.',
-    command: thinWorkstationVerification.installPath.split('&&')[0]?.trim() ?? 'chezmoi init',
-    illuminate: ['hornero'] as const,
-  },
-  {
-    id: 'profile',
-    title: 'Profile',
-    summary: 'Pick a chezmoi profile. Groups drive packages and swarm prerequisites.',
-    command: 'profile = technical | minimal | …',
-    illuminate: ['hornero', 'workstation'] as const,
-  },
-  {
-    id: 'provision',
-    title: 'Provision',
-    summary: provisioningSteps[0]!.description,
-    command: provisioningSteps[0]!.command,
-    illuminate: ['hornero', 'workstation'] as const,
-  },
-  {
-    id: 'doctor',
-    title: 'Doctor',
-    summary: doctorChecks[0]!.description,
-    command: doctorChecks[0]!.command,
-    illuminate: ['hornero', 'workstation'] as const,
-  },
-  {
-    id: 'toolkit',
-    title: 'Toolkit uplink',
-    summary: `Capabilities via agent-toolkit · ${inventoryStrip()}.`,
-    command: provisioningSteps[1]!.command,
-    illuminate: ['hornero', 'workstation', 'toolkit'] as const,
-  },
-  {
-    id: 'harness',
-    title: 'Harness',
-    summary: workstationLayers.find((l) => l.id === 'harness')!.description,
-    command: 'workspace-context · knowledge/ · personas/',
-    illuminate: ['hornero', 'workstation', 'toolkit', 'harness'] as const,
-  },
-];
-const bootStageCount = bootStages.length;
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const copy = getLocalizedWorkstationCopy(locale);
 
 const nodes = [
-  { id: 'hornero', x: 90, y: 210, layer: workstationLayers[0]! },
-  { id: 'workstation', x: 280, y: 120, layer: workstationLayers[1]! },
-  { id: 'toolkit', x: 480, y: 120, layer: workstationLayers[2]! },
-  { id: 'harness', x: 670, y: 210, layer: workstationLayers[3]! },
+  { id: 'hornero', x: 110, y: 170, layer: workstationLayers[0]! },
+  { id: 'workstation', x: 310, y: 100, layer: workstationLayers[1]! },
+  { id: 'toolkit', x: 510, y: 100, layer: workstationLayers[2]! },
+  { id: 'harness', x: 650, y: 170, layer: workstationLayers[3]! },
 ];
-
-// Draw the same source-backed relationships used by the Personal DX topology.
-// Coordinates belong to this stage; the canonical verbs remain in the shared registry.
-const relationshipRoutes: Record<string, { d: string; from: string; to: string }> = {
-  'agentic-workstation→agent-toolkit': {
-    d: 'M322 120 C 360 94, 398 94, 438 120',
-    from: 'workstation',
-    to: 'toolkit',
-  },
-  'agent-toolkit→agentic-harness': {
-    d: 'M522 140 C 570 154, 604 178, 628 195',
-    from: 'toolkit',
-    to: 'harness',
-  },
-  'hornero-config→agentic-workstation': {
-    d: 'M132 190 C 168 160, 202 140, 238 120',
-    from: 'hornero',
-    to: 'workstation',
-  },
-};
-const paths = personalDxRelationships.flatMap((relationship) => {
-  const route = relationshipRoutes[`${relationship.source}→${relationship.target}`];
-  return route ? [{ ...route, id: `${relationship.source}-${relationship.target}`, label: relationship.verb }] : [];
-});
-
-const mobileStations = stackByNarrative();
-const relationshipProjectIds: Record<(typeof mobileStations)[number]['id'], string> = {
-  dotfiles: 'hornero-config',
-  'agentic-workstation': 'agentic-workstation',
-  'agent-toolkit': 'agent-toolkit',
-  'agentic-harness': 'agentic-harness',
-};
-const mobileRelationships = mobileStations.slice(0, -1).map((project, index) => {
-  const nextProject = mobileStations[index + 1];
-  if (!nextProject) return undefined;
-  const source = relationshipProjectIds[project.id];
-  const target = relationshipProjectIds[nextProject.id];
-  return personalDxRelationships.find(
-    (relationship) => relationship.source === source && relationship.target === target,
-  );
-});
-
-const stagesJson = JSON.stringify(bootStages);
-const profilesJson = JSON.stringify(
-  workstationProfiles.map((p) => ({
-    id: p.id,
-    description: p.description,
-    groups: p.groups,
-  })),
-);
-const layersJson = JSON.stringify(
-  workstationLayers.map((l) => ({
-    id: l.id,
-    label: l.label,
-    title: l.title,
-    subtitle: l.subtitle,
-    description: l.description,
-    accent: l.accent,
-    repo: l.repo ?? '',
-    delivers: l.delivers.slice(0, 3),
-  })),
-);
-const doctorJson = JSON.stringify(doctorChecks.map((d) => ({ name: d.name, command: d.command, when: d.when })));
-
-const defaultProfile = workstationProfiles[0]!;
-const defaultLayer = workstationLayers[1]!;
 ---
 
-<section
-  class="ws-map"
-  aria-labelledby="ws-map-title"
-  data-ws-map
-  data-stages={stagesJson}
-  data-profiles={profilesJson}
-  data-layers={layersJson}
-  data-doctor={doctorJson}
->
+<section class="ws-map" aria-labelledby="ws-map-title" data-project-aesthetic="archived">
+  <aside class="ws-map__banner" role="note" aria-label={copy.bannerHeading}>
+    <div class="ws-map__banner-head">
+      <ProjectStatusBadge
+        status="absorbed"
+        isArchived={true}
+        successor={{ label: 'HorneroConfig & Agent Toolkit', url: workstationUrls.agentToolkitSite }}
+        locale={locale}
+      />
+      <h2>{copy.bannerHeading}</h2>
+    </div>
+    <p>{copy.bannerBody}</p>
+  </aside>
+
   <header class="ws-map__header">
     <div class="ws-map__intro">
-      <p class="ws-map__eyebrow">Workstation System Map</p>
-      <h1 id="ws-map-title">Agentic Workstation</h1>
-      <p class="ws-map__problem">
-        A fresh machine drifts — packages, shells, and AI-tool policies get assembled by hand and cannot be rebuilt.
-      </p>
-      <p class="ws-map__lede">
-        Agentic Workstation provisions the machine reproducibly — packages, shell, developer tooling, LLM policy — and
-        installs Agent Toolkit rather than duplicating it.
-      </p>
-      <p class="ws-map__lede">
-        Agent Toolkit owns workspace, loop, and swarm execution; Workstation's retained runner applies provider and LLM
-        policy to queued jobs.
-      </p>
-      <FlagshipProvenance
-        entryId="agentic-workstation"
-        note="Toolkit owns capabilities; Harness owns workspace state. Workstation provisions only the host."
-      />
+      <p class="ws-map__eyebrow">{copy.eyebrow}</p>
+      <h1 id="ws-map-title">{copy.title}</h1>
+      <p class="ws-map__problem">{copy.problem}</p>
+      <p class="ws-map__lede">{copy.lede}</p>
+      <FlagshipProvenance entryId="agentic-workstation" note={copy.provenanceNote} locale={locale} />
     </div>
-    <div class="ws-map__boot ws-map__hero-console" data-boot>
-      <div class="ws-map__boot-head">
-        <h2>
-          Boot sequence <small>(illustrative)</small>
-        </h2>
-        <StatusMeter
-          value={Math.round((1 / bootStageCount) * 100)}
-          label="Boot stage"
-          caption="boot sequence"
-          displayValue={`Step 1/${bootStageCount}`}
-          accent={workstationIdentity.cyan}
-        />
-      </div>
-      <StageScrubber stages={bootStages} label="Boot stage" />
-      <p class="ws-map__stage-copy" data-stage-copy>
-        {bootStages[0]!.summary}
-      </p>
-      <pre
-        class="ws-map__stage-cmd"
-        tabindex="0"
-        role="region"
-        aria-label="Current boot command"
-      ><code data-stage-cmd>{bootStages[0]!.command}</code></pre>
-      <PlaybackControls label="Boot playback" />
-    </div>
-    <div class="ws-map__header-rail">
-      <span>
-        <strong>Desktop</strong> optional personal surface
-      </span>
-      <span>
-        <strong>Machine</strong> provisioning + host policy
-      </span>
-      <span>
-        <strong>Platform</strong> capabilities + execution runtime
-      </span>
-      <span>
-        <strong>Workspace</strong> persistent context and state
-      </span>
-    </div>
-  </header>
 
-  <div class="vf-scene" data-ws-machine data-profile={defaultProfile.id}>
-    <div class="vf-stage ws-map__stage">
-      <svg class="ws-map__svg" viewBox="0 0 760 340" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id="ws-core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.35"></stop>
-            <stop offset="100%" stop-color="#020617" stop-opacity="0"></stop>
-          </radialGradient>
-          <linearGradient id="ws-chassis" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0b1224"></stop>
-            <stop offset="100%" stop-color="#1a1030"></stop>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="760" height="340" fill="url(#ws-core)"></rect>
-        <!-- Machine chassis -->
+    <div class="ws-map__diagram-card">
+      <svg class="ws-map__svg" viewBox="0 0 760 270" aria-hidden="true" focusable="false">
         <rect
           class="ws-map__chassis"
-          x="48"
-          y="36"
-          width="664"
-          height="268"
+          x="24"
+          y="24"
+          width="712"
+          height="222"
           rx="10"
-          fill="url(#ws-chassis)"
-          stroke="color-mix(in srgb, var(--nest-cyan) 35%, transparent)"
-          stroke-width="1.5"
-        ></rect>
-        <rect x="64" y="52" width="180" height="14" rx="2" fill="color-mix(in srgb, #22d3ee 25%, transparent)"></rect>
-        <text x="68" y="63" class="ws-map__chassis-label" fill="#67e8f9" font-size="9" font-family="var(--font-mono)">
-          MACHINE · BOOT
-        </text>
-        {paths.map((p) => (
-          <path
-            class:list={[
-              'vf-flow',
-              {
-                'vf-flow--optional': personalDxRelationships.find((r) => `${r.source}-${r.target}` === p.id)?.optional,
-              },
-            ]}
-            data-flow={p.id}
-            data-from={p.from}
-            data-to={p.to}
-            d={p.d}
-            aria-label={p.label}
-          />
-        ))}
+          fill="color-mix(in srgb, #0b1224 90%, transparent)"
+          stroke="color-mix(in srgb, var(--nest-text-faint) 45%, transparent)"
+          stroke-dasharray="6 5"
+        />
+        <path
+          d="M250 100 C 190 120, 155 135, 130 142"
+          fill="none"
+          stroke="var(--nest-cyan)"
+          stroke-width="2"
+          stroke-dasharray="5 4"
+        />
+        <path d="M360 100 L 460 100" fill="none" stroke="var(--nest-violet)" stroke-width="2" stroke-dasharray="5 4" />
         {nodes.map((n) => (
-          <g
-            class:list={['ws-map__node', { 'is-selected': n.id === defaultLayer.id }]}
-            data-node={n.id}
-            style={`--vf-node-accent:${n.layer.accent}`}
-          >
-            <rect x={n.x - 42} y={n.y - 28} width="84" height="56" rx="4" class="ws-map__module" />
+          <g class="ws-map__node" style={`--vf-node-accent:${n.layer.accent}`}>
+            <rect
+              x={n.x - 62}
+              y={n.y - 26}
+              width="124"
+              height="52"
+              rx="6"
+              fill="color-mix(in srgb, var(--vf-node-accent, #22d3ee) 14%, #080614)"
+              stroke={n.layer.accent}
+              stroke-dasharray={n.id === 'workstation' ? '4 4' : undefined}
+            />
             <text x={n.x} y={n.y - 2} text-anchor="middle" class="ws-map__node-label">
               {n.layer.title}
             </text>
             <text x={n.x} y={n.y + 14} text-anchor="middle" class="ws-map__node-sub">
-              {n.layer.label.split('·')[0]?.trim()}
+              {n.layer.subtitle}
             </text>
           </g>
         ))}
-        <text x="380" y="318" text-anchor="middle" class="ws-map__thin">
-          no embedded capabilities — Toolkit remains independently installable
-        </text>
       </svg>
-
-      <figure>
-        <figcaption>Optional connections.</figcaption>
-        {mobileStations.map((project, index) => {
-          const relationship = mobileRelationships[index];
-          return (
-            <Fragment>
-              <a href={project.path}>{project.title}</a>
-              {relationship ? <p>{relationship.verb}</p> : null}
-            </Fragment>
-          );
-        })}
-      </figure>
-
-      <fieldset class="ws-map__node-controls" data-ws-layer-controls disabled>
-        <legend>Choose a responsibility</legend>
-        <div class="ws-map__node-options">
-          {workstationLayers.map((layer, i) => (
-            <>
-              <input
-                class="ws-map__radio"
-                type="radio"
-                name="ws-layer"
-                id={`ws-layer-${layer.id}`}
-                value={layer.id}
-                checked={i === 1}
-                data-layer={layer.id}
-                data-layer-control={layer.id}
-                aria-controls="ws-layer-inspector"
-              />
-              <label class="vf-node" for={`ws-layer-${layer.id}`} style={`--vf-node-accent:${layer.accent}`}>
-                {layer.title}
-              </label>
-            </>
-          ))}
-        </div>
-      </fieldset>
-      <noscript>
-        <div class="ws-map__layer-fallback" data-ws-layer-fallback>
-          <p>Interactive selection is unavailable. Project responsibilities:</p>
-          <ul>
-            {workstationLayers.map((layer) => (
-              <li>
-                <strong>{layer.title}</strong> — {layer.description}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </noscript>
     </div>
+  </header>
 
-    <SceneInspector
-      eyebrow="Responsibility"
-      title={defaultLayer.title}
-      id="ws-layer-inspector"
-      live={false}
-      headingLevel={2}
-    >
-      <p data-layer-copy>{defaultLayer.description}</p>
-      <Fragment slot="meta">
-        <div data-layer-meta>
-          <span data-layer-label>{defaultLayer.label}</span>
-          {defaultLayer.repo ? (
-            <span>
-              <code data-layer-repo>{defaultLayer.repo}</code>
-            </span>
-          ) : (
-            <span>
-              <code data-layer-repo hidden />
-            </span>
-          )}
-        </div>
-      </Fragment>
-    </SceneInspector>
-  </div>
-  <p class="ws-map__layer-status" role="status" aria-atomic="true" data-ws-layer-status></p>
-
-  <div class="ws-map__profile">
-    <h2>Profile</h2>
-    <div class="ws-map__profile-grid" role="radiogroup" aria-label="Chezmoi profile">
-      {workstationProfiles.map((profile, i) => (
-        <>
-          <input
-            class="ws-map__radio"
-            type="radio"
-            name="ws-profile"
-            id={`ws-profile-${profile.id}`}
-            value={profile.id}
-            checked={i === 0}
-            data-profile={profile.id}
-          />
-          <label class="vf-node" for={`ws-profile-${profile.id}`}>
-            {profile.id}
-          </label>
-        </>
-      ))}
-    </div>
-    <SceneInspector eyebrow="Profile" title={defaultProfile.id} id="ws-profile-inspector">
-      <p data-profile-copy>{defaultProfile.description}</p>
-      <Fragment slot="meta">
-        <div data-profile-groups>
-          {defaultProfile.groups.length ? (
-            defaultProfile.groups.map((g) => (
-              <code class="ws-map__profile-token" data-group={g}>
-                {g}
-              </code>
-            ))
-          ) : (
-            <span class="ws-map__profile-empty" data-profile-empty>
-              custom — answer every group prompt
-            </span>
-          )}
-        </div>
-      </Fragment>
-    </SceneInspector>
-  </div>
-
-  <div class="ws-map__health">
-    <h2>Health console</h2>
+  <section class="ws-map__health" aria-labelledby="ws-lessons-title">
+    <h2 id="ws-lessons-title">{copy.whatHappenedHeading}</h2>
     <ul class="ws-map__health-list">
-      {doctorChecks.map((check) => (
+      {copy.lessons.map((lesson) => (
         <li>
-          <code>{check.command}</code>
-          <span>{check.name}</span>
+          <strong>{lesson.title}</strong>
+          <p>{lesson.detail}</p>
         </li>
       ))}
     </ul>
-    <section class="ws-map__verification">
-      <h3>Thin workstation verification</h3>
-      <p>{thinWorkstationVerification.statement}</p>
-      <p>
-        No embedded: {thinWorkstationVerification.noEmbedded.join(', ')}. Kept:{' '}
-        {thinWorkstationVerification.kept.join(', ')}.
-      </p>
-    </section>
-  </div>
+  </section>
 
-  <WorldDock label="Get started">
-    <a
-      class="vf-dock__primary"
-      href="https://github.com/ulises-jeremias/agentic-workstation"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      GitHub
+  <section class="ws-map__successors" aria-labelledby="ws-successors-title">
+    <h2 id="ws-successors-title">{copy.successorsHeading}</h2>
+    <div class="ws-map__successor-grid">
+      {copy.successors.map((item) => (
+        <article class="ws-map__successor-card">
+          <h3>{item.title}</h3>
+          <p>{item.role}</p>
+          {item.external ? (
+            <a href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.cta} ↗
+            </a>
+          ) : (
+            <a href={localizePath(item.href, locale)}>{item.cta} →</a>
+          )}
+        </article>
+      ))}
+    </div>
+    <p class="ws-map__demo-note">
+      {copy.demoNote}{' '}
+      <a href={workstationUrls.archivedDemoRepo} target="_blank" rel="noopener noreferrer">
+        agentic-workstation-demo ↗
+      </a>
+    </p>
+  </section>
+
+  <WorldDock label={copy.dockLabel}>
+    <a class="vf-dock__primary" href={workstationUrls.dotfilesRepo} target="_blank" rel="noopener noreferrer">
+      {copy.dockPrimary} ↗
     </a>
-    <a href="/agent-toolkit">Open Toolkit</a>
-    <a href="/dotfiles">HorneroConfig</a>
-    <a href="/community">Community</a>
-    <code class="vf-dock__code">chezmoi init --apply ulises-jeremias/agentic-workstation</code>
+    <a href={localizePath('/dotfiles', locale)}>HorneroConfig</a>
+    <a href={workstationUrls.agentToolkitSite} target="_blank" rel="noopener noreferrer">
+      {copy.dockToolkit} ↗
+    </a>
+    <a href={workstationUrls.archivedRepo} target="_blank" rel="noopener noreferrer">
+      {copy.dockArchived} ↗
+    </a>
   </WorldDock>
 </section>
-
-<script>
-  import { initStagePlayer } from '@/shared/lib/visual-stage-player';
-
-  type Stage = {
-    id: string;
-    title: string;
-    summary: string;
-    command: string;
-    illuminate: string[];
-  };
-  type Profile = { id: string; description: string; groups: string[] };
-  type Layer = {
-    id: string;
-    label: string;
-    title: string;
-    subtitle: string;
-    description: string;
-    accent: string;
-    repo: string;
-    delivers: string[];
-  };
-
-  function clearChildren(el: HTMLElement) {
-    while (el.firstChild) el.removeChild(el.firstChild);
-  }
-
-  function initMap(root: HTMLElement) {
-    const stages = JSON.parse(root.dataset.stages || '[]') as Stage[];
-    const profiles = JSON.parse(root.dataset.profiles || '[]') as Profile[];
-    const layers = JSON.parse(root.dataset.layers || '[]') as Layer[];
-
-    const stageCopy = root.querySelector<HTMLElement>('[data-stage-copy]');
-    const stageCmd = root.querySelector<HTMLElement>('[data-stage-cmd]');
-    const meter = root.querySelector<HTMLElement>('[data-vf-meter]');
-    const meterValue = root.querySelector<HTMLElement>('[data-vf-meter-value]');
-    const boot = root.querySelector<HTMLElement>('[data-boot]');
-    const machine = root.querySelector<HTMLElement>('[data-ws-machine]');
-    const layerControls = root.querySelector<HTMLFieldSetElement>('[data-ws-layer-controls]');
-    const layerRadios = Array.from(root.querySelectorAll<HTMLInputElement>('[data-layer-control]'));
-    const layerStatus = root.querySelector<HTMLElement>('[data-ws-layer-status]');
-
-    let selectedLayerId = 'workstation';
-    let bootIndex = 0;
-
-    const syncNodeVisuals = () => {
-      const stage = stages[bootIndex];
-      const illuminated = new Set(stage?.illuminate ?? []);
-      root.querySelectorAll<SVGGElement>('[data-node]').forEach((g) => {
-        const id = g.dataset.node || '';
-        g.classList.toggle('is-lit', illuminated.has(id));
-        g.classList.toggle('is-selected', id === selectedLayerId);
-        g.classList.toggle('is-active', id === selectedLayerId || illuminated.has(id));
-      });
-      root.querySelectorAll<SVGPathElement>('[data-flow]').forEach((path, i) => {
-        const from = path.dataset.from || '';
-        const to = path.dataset.to || '';
-        const bootLit = illuminated.has(from) && illuminated.has(to);
-        const layerLit = from === selectedLayerId || to === selectedLayerId;
-        path.classList.toggle('is-active', bootLit || layerLit);
-        path.classList.toggle('is-boot', bootLit && i <= Math.min(bootIndex, 3));
-      });
-    };
-
-    const applyStage = (index: number) => {
-      const stage = stages[index];
-      if (!stage) return;
-      bootIndex = index;
-      if (stageCopy) stageCopy.textContent = stage.summary;
-      if (stageCmd) stageCmd.textContent = stage.command;
-      const progress = Math.round(((index + 1) / stages.length) * 100);
-      if (meter) {
-        meter.style.setProperty('--vf-meter-value', String(progress));
-        meter.setAttribute('aria-valuenow', String(progress));
-        meter.setAttribute('aria-valuetext', `Step ${index + 1}/${stages.length}`);
-      }
-      if (meterValue) meterValue.textContent = `Step ${index + 1}/${stages.length}`;
-      root.dataset.bootStage = stage.id;
-      syncNodeVisuals();
-    };
-
-    if (boot) {
-      initStagePlayer({
-        root: boot,
-        stageCount: stages.length,
-        onStage: applyStage,
-        autoplayOnce: true,
-        intervalMs: 2400,
-      });
-    }
-
-    const layerTitle = root.querySelector('#ws-layer-inspector .vf-inspector__title');
-    const layerCopy = root.querySelector<HTMLElement>('[data-layer-copy]');
-    const layerLabel = root.querySelector<HTMLElement>('[data-layer-label]');
-    const layerRepo = root.querySelector<HTMLElement>('[data-layer-repo]');
-
-    const selectLayer = (id: string, announce = false) => {
-      const layer = layers.find((l) => l.id === id) || layers[1];
-      if (!layer) return;
-      selectedLayerId = layer.id;
-      if (layerTitle) layerTitle.textContent = layer.title;
-      if (layerCopy) layerCopy.textContent = layer.description;
-      if (layerLabel) layerLabel.textContent = layer.label;
-      if (layerRepo) {
-        layerRepo.textContent = layer.repo;
-        layerRepo.hidden = !layer.repo;
-      }
-      syncNodeVisuals();
-      if (announce && layerStatus) {
-        layerStatus.textContent = `Responsibility selected: ${layer.title} — ${layer.subtitle}.`;
-      }
-    };
-
-    layerRadios.forEach((input) => {
-      input.addEventListener('change', () => {
-        if (input.checked) selectLayer(input.value, true);
-      });
-    });
-    root.querySelectorAll<SVGGElement>('[data-node]').forEach((g) => {
-      g.style.cursor = 'pointer';
-      g.addEventListener('click', () => {
-        const id = g.dataset.node || '';
-        layerRadios.find((input) => input.value === id)?.click();
-      });
-    });
-
-    const profileTitle = root.querySelector('#ws-profile-inspector .vf-inspector__title');
-    const profileCopy = root.querySelector<HTMLElement>('[data-profile-copy]');
-    const profileGroups = root.querySelector<HTMLElement>('[data-profile-groups]');
-
-    const selectProfile = (id: string) => {
-      const profile = profiles.find((p) => p.id === id) || profiles[0];
-      if (!profile || !profileGroups) return;
-      if (profileTitle) profileTitle.textContent = profile.id;
-      if (profileCopy) profileCopy.textContent = profile.description;
-      if (machine) machine.dataset.profile = profile.id;
-      root.dataset.profile = profile.id;
-      clearChildren(profileGroups);
-      if (profile.groups.length) {
-        profile.groups.forEach((g) => {
-          const code = document.createElement('code');
-          code.className = 'ws-map__profile-token';
-          code.textContent = g;
-          profileGroups.appendChild(code);
-        });
-      } else {
-        const span = document.createElement('span');
-        span.className = 'ws-map__profile-empty';
-        span.textContent = 'custom — answer every group prompt';
-        profileGroups.appendChild(span);
-      }
-    };
-
-    root.querySelectorAll<HTMLInputElement>('[data-profile]').forEach((input) => {
-      input.addEventListener('change', () => {
-        if (input.checked) selectProfile(input.value);
-      });
-    });
-
-    selectLayer('workstation');
-    if (layerControls) layerControls.disabled = false;
-    applyStage(0);
-  }
-
-  document.querySelectorAll<HTMLElement>('[data-ws-map]').forEach(initMap);
-</script>
 
 <style>
   .ws-map {
@@ -593,98 +147,60 @@ const defaultLayer = workstationLayers[1]!;
     margin: 0 auto;
     padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 5vw, 3.5rem);
     padding-inline: clamp(0.75rem, 2vw, 1.5rem);
-    border-inline: 1px solid color-mix(in srgb, var(--nest-cyan) 18%, transparent);
-    background-color: color-mix(in srgb, var(--nest-midnight-950) 84%, transparent);
-    /* Operations-room surface: faint horizontal rules behind the provisioning content. */
-    background-image: repeating-linear-gradient(
-      180deg,
-      transparent 0,
-      transparent 3.5rem,
-      color-mix(in srgb, var(--nest-cyan) 4%, transparent) 3.5rem,
-      color-mix(in srgb, var(--nest-cyan) 4%, transparent) calc(3.5rem + 1px)
-    );
+    display: grid;
+    gap: 1.75rem;
+    border-inline: 1px solid color-mix(in srgb, var(--nest-text-faint) 24%, transparent);
+    background-color: color-mix(in srgb, var(--nest-midnight-950) 88%, transparent);
+  }
+
+  .ws-map__banner {
+    padding: 1rem 1.25rem;
+    border: 1px dashed color-mix(in srgb, var(--nest-sunset-orange) 55%, transparent);
+    border-inline-start: 3px solid var(--nest-sunset-orange);
+    background: color-mix(in srgb, var(--nest-sunset-orange) 7%, #080614);
+  }
+
+  .ws-map__banner-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .ws-map__banner h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--nest-paper);
+  }
+
+  .ws-map__banner p {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.55;
   }
 
   .ws-map__header {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    padding: clamp(1.5rem, 4vw, 3.25rem) clamp(0.75rem, 3vw, 2rem);
-    border-block: 1px solid color-mix(in srgb, var(--nest-cyan) 30%, transparent);
-    border-inline-start: 2px solid var(--nest-cyan);
-    background: linear-gradient(90deg, color-mix(in srgb, var(--nest-cyan) 8%, transparent), transparent 65%);
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border-block: 1px solid color-mix(in srgb, var(--nest-cyan) 28%, transparent);
+    border-inline-start: 2px solid var(--nest-text-faint);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--nest-text-faint) 8%, transparent), transparent 65%);
   }
 
-  .ws-map__intro {
-    min-inline-size: 0;
-  }
-
-  @media (min-width: 1024px) {
+  @media (min-width: 960px) {
     .ws-map__header {
-      grid-template-columns: minmax(0, 1.1fr) minmax(24rem, 0.9fr);
-      gap: 1.25rem 1.75rem;
-      align-items: start;
+      grid-template-columns: minmax(0, 1.05fr) minmax(20rem, 0.95fr);
+      align-items: center;
     }
-
-    .ws-map__header-rail {
-      grid-column: 1 / -1;
-      margin-top: 0;
-    }
-
-    .ws-map__hero-console {
-      grid-column: 2;
-      grid-row: 1;
-      margin-top: 0;
-    }
-  }
-
-  .ws-map__header-rail {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-top: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-faint);
-  }
-
-  .ws-map__svg .vf-flow--optional {
-    --vf-flow-accent: var(--nest-magenta);
-    stroke-dasharray: 2 6;
-  }
-
-  .ws-map__header-rail span {
-    padding-top: 0.45rem;
-    border-top: 1px solid color-mix(in srgb, var(--nest-cyan) 35%, transparent);
-  }
-
-  .ws-map__header-rail strong {
-    display: block;
-    margin-bottom: 0.2rem;
-    color: var(--nest-cyan);
-    font-size: 0.75rem;
-  }
-
-  .ws-map__health {
-    background: var(--world-surface-tint);
-  }
-
-  .ws-map :global(.vf-dock__primary) {
-    background: var(--world-accent);
-    color: var(--color-text-on-accent, var(--nest-midnight-900));
-  }
-
-  .ws-map h1,
-  .ws-map h2 {
-    color: var(--color-text);
   }
 
   .ws-map__eyebrow {
     margin: 0 0 0.35rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--world-accent-tertiary, var(--nest-sunset-orange));
@@ -692,460 +208,137 @@ const defaultLayer = workstationLayers[1]!;
 
   .ws-map h1 {
     margin: 0;
-    font-size: clamp(1.6rem, 3.5vw, 2.35rem);
+    font-size: clamp(1.65rem, 3.5vw, 2.4rem);
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    color: var(--color-text);
   }
 
   .ws-map__problem {
     margin: 0.65rem 0 0;
-    max-inline-size: 54ch;
+    max-inline-size: 56ch;
     font-size: 0.95rem;
     line-height: 1.55;
     color: var(--color-text-muted);
   }
 
   .ws-map__lede {
-    margin: 0.45rem 0 0;
+    margin: 0.5rem 0 0;
     color: var(--color-text-muted);
-    max-inline-size: 54ch;
-  }
-
-  .ws-map__stage {
-    padding: 0.75rem;
-    min-height: 25rem;
-    border-color: color-mix(in srgb, var(--nest-cyan) 58%, transparent);
-    background:
-      linear-gradient(90deg, color-mix(in srgb, var(--nest-cyan) 4%, transparent) 1px, transparent 1px),
-      linear-gradient(color-mix(in srgb, var(--nest-violet) 4%, transparent) 1px, transparent 1px),
-      radial-gradient(
-        ellipse 80% 70% at 50% 35%,
-        color-mix(in srgb, var(--nest-violet) 18%, transparent),
-        transparent 72%
-      ),
-      var(--nest-midnight-950);
-    background-size:
-      2rem 2rem,
-      2rem 2rem,
-      auto,
-      auto;
-  }
-
-  .ws-map > .vf-scene {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .ws-map > .vf-scene > .ws-map__stage {
-    border-block-end: 0;
-  }
-
-  .ws-map > .vf-scene > :global(.vf-inspector) {
-    min-height: 0;
-    border-block-start: 2px solid color-mix(in srgb, var(--nest-violet) 58%, transparent);
-    border-inline-start: 0;
-    clip-path: var(--clip-corner-sm);
+    max-inline-size: 56ch;
+    line-height: 1.55;
   }
 
   .ws-map__svg {
+    display: block;
     width: 100%;
     height: auto;
-    display: block;
-  }
-
-  figure {
-    display: none;
-  }
-
-  .ws-map__module {
-    fill: color-mix(in srgb, var(--vf-node-accent, #22d3ee) 14%, #020617);
-    stroke: color-mix(in srgb, var(--vf-node-accent, #22d3ee) 45%, transparent);
-    stroke-width: 1.25;
-    opacity: 0.45;
-  }
-
-  .ws-map__node.is-lit .ws-map__module {
-    opacity: 1;
-    fill: color-mix(in srgb, var(--vf-node-accent, #22d3ee) 28%, #020617);
-    stroke: var(--vf-node-accent, #22d3ee);
-  }
-
-  .ws-map__node.is-selected .ws-map__module {
-    stroke-width: 2.5;
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--vf-node-accent, #22d3ee) 55%, transparent));
-  }
-
-  [data-ws-machine][data-profile='minimal'] .ws-map__chassis {
-    stroke: color-mix(in srgb, #94a3b8 45%, transparent);
-  }
-
-  [data-ws-machine][data-profile='technical'] .ws-map__chassis {
-    stroke: color-mix(in srgb, var(--nest-cyan) 55%, transparent);
-  }
-
-  [data-ws-machine][data-profile='swarm'] .ws-map__chassis,
-  [data-ws-machine][data-profile='full'] .ws-map__chassis {
-    stroke: color-mix(in srgb, var(--nest-violet) 55%, transparent);
   }
 
   .ws-map__node-label {
-    fill: var(--nest-paper, #f8fafc);
+    fill: var(--nest-paper, #f7f5ff);
     font-size: 11px;
     font-family: var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 700;
   }
 
-  .ws-map__node-sub,
-  .ws-map__thin {
-    fill: var(--color-text-faint, #64748b);
-    font-size: 9px;
+  .ws-map__node-sub {
+    fill: var(--color-text-muted, #b9b2d8);
+    font-size: 9.5px;
     font-family: var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
-  .ws-map__node-controls {
-    min-inline-size: 0;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .ws-map__node-controls legend {
-    margin: 0 0 0.5rem;
-    padding: 0;
-    color: var(--color-text-faint);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .ws-map__node-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .ws-map__radio {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .ws-map__radio:checked + .vf-node,
-  .ws-map__radio:focus-visible + .vf-node {
-    border-color: var(--vf-node-accent, var(--nest-cyan));
-    color: var(--nest-paper);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--vf-node-accent, var(--nest-cyan)) 35%, transparent);
-  }
-
-  .ws-map__node-controls:disabled .vf-node {
-    cursor: default;
-    opacity: 0.72;
-  }
-
-  .ws-map__layer-fallback {
-    margin-top: 0.75rem;
-    color: var(--color-text-muted);
-    font-size: 0.82rem;
-    line-height: 1.5;
-  }
-
-  .ws-map__layer-fallback p,
-  .ws-map__layer-fallback ul {
-    margin-block: 0.45rem 0;
-  }
-
-  .ws-map__layer-status {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  @media (forced-colors: active) {
-    .ws-map__radio:checked + .vf-node {
-      border-color: Highlight;
-    }
-
-    .ws-map__radio:focus-visible + .vf-node {
-      outline: 2px solid Highlight;
-      outline-offset: 2px;
-    }
-  }
-
-  .ws-map__boot,
-  .ws-map__profile,
   .ws-map__health {
-    margin-top: 1.75rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--nest-cyan) 24%, transparent);
+    background: var(--world-surface-tint);
   }
 
-  .ws-map__boot {
-    margin-top: 2.5rem;
-    padding: 1.15rem 1.25rem 1.25rem;
-    border-block: 1px solid color-mix(in srgb, var(--nest-cyan) 30%, transparent);
-    border-inline-start: 2px solid var(--nest-cyan);
-    background: linear-gradient(90deg, color-mix(in srgb, var(--nest-cyan) 7%, transparent), transparent 72%);
-  }
-
-  .ws-map__hero-console {
-    min-inline-size: 0;
-    margin-top: 0;
-    padding: 0.9rem 1rem 1rem;
-    border-color: color-mix(in srgb, var(--nest-cyan) 42%, transparent);
-    background: color-mix(in srgb, var(--nest-midnight-950) 84%, transparent);
-  }
-
-  .ws-map__boot-head h2 small {
-    margin-inline-start: 0.25rem;
-    color: var(--nest-cyan);
-    font-family: var(--font-mono);
-    font-size: 0.65em;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-  }
-
-  .ws-map__boot .vf-scrubber {
-    padding-block-end: 0.8rem;
-    border-block-end: 1px dashed color-mix(in srgb, var(--nest-cyan) 26%, transparent);
-  }
-
-  .ws-map h2 {
-    margin: 0 0 0.65rem;
-    font-size: 1.05rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .ws-map__boot-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 0.65rem;
-  }
-
-  .ws-map__boot-head h2 {
-    margin: 0;
-  }
-
-  .ws-map__stage-copy {
-    margin: 0.65rem 0 0.35rem;
-    color: var(--color-text-muted);
-    max-inline-size: 62ch;
-    font-size: 0.9rem;
-  }
-
-  .ws-map__stage-cmd {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    margin: 0 0 0.65rem;
-    padding: 0.55rem 0.75rem;
-    overflow-x: auto;
-    border: 1px solid var(--color-border);
-    background: var(--color-code-bg, #0b0714);
-    font-size: 0.78rem;
-  }
-
-  .ws-map__profile-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .ws-map__profile {
-    display: grid;
-    grid-template-columns: minmax(10rem, 0.55fr) minmax(0, 1fr);
-    gap: 0.75rem 1.25rem;
-    align-items: start;
-    padding: 1.15rem 1.25rem;
-    border-block: 1px solid color-mix(in srgb, var(--nest-violet) 28%, transparent);
-  }
-
-  .ws-map__profile > h2,
-  .ws-map__profile > .ws-map__profile-grid {
-    grid-column: 1;
-  }
-
-  .ws-map__profile > :global(.vf-inspector) {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .ws-map__profile,
-  .ws-map__profile :global(.vf-inspector),
-  .ws-map__profile :global(.vf-inspector__meta) {
-    min-inline-size: 0;
-    max-inline-size: 100%;
+  .ws-map__health h2,
+  .ws-map__successors h2 {
+    margin: 0 0 0.85rem;
+    color: var(--color-text);
+    font-size: 1.25rem;
   }
 
   .ws-map__health-list {
-    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.4rem;
-  }
-
-  .ws-map__health {
-    padding: 1.15rem 1.25rem;
-    border-block: 1px solid color-mix(in srgb, var(--theme-lime, #84cc16) 24%, transparent);
-    background: linear-gradient(90deg, color-mix(in srgb, var(--theme-lime, #84cc16) 5%, transparent), transparent 72%);
+    list-style: none;
   }
 
   .ws-map__health-list li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    align-items: baseline;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
+    padding: 0.85rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--nest-text-faint) 28%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-950) 80%, transparent);
   }
 
-  .ws-map__health-list code {
+  .ws-map__health-list strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--nest-paper);
+  }
+
+  .ws-map__health-list p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .ws-map__successor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+  }
+
+  .ws-map__successor-card {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--nest-cyan) 34%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-900) 90%, transparent);
+  }
+
+  .ws-map__successor-card h3 {
+    margin: 0;
+    color: var(--nest-paper);
+    font-size: 1.02rem;
+  }
+
+  .ws-map__successor-card p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .ws-map__successor-card a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
     color: var(--nest-cyan);
-    font-size: 0.78rem;
-  }
-
-  .ws-map__verification {
-    margin-top: 0.75rem;
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-  }
-
-  .ws-map__verification h3 {
-    margin: 0 0 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.82rem;
+    font-weight: 700;
   }
 
-  :global(#ws-profile-inspector [data-profile-groups]) {
-    display: flex;
-    flex-wrap: wrap;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    gap: 0.35rem;
+  .ws-map__demo-note {
+    margin: 0.85rem 0 0;
+    color: var(--color-text-faint);
+    font-size: 0.84rem;
   }
 
-  :global(#ws-profile-inspector .ws-map__profile-token) {
-    flex: 0 1 auto;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    padding: 0.15rem 0.35rem;
-    border: 1px solid var(--color-border);
-    overflow-wrap: anywhere;
+  .ws-map__demo-note a {
+    color: var(--nest-cyan);
   }
 
-  :global(#ws-profile-inspector .ws-map__profile-empty) {
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  @media (width <= 680px) {
-    .ws-map__header-rail {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .ws-map__profile {
-      display: block;
-    }
-
-    .ws-map__profile :global(.vf-inspector) {
-      margin-top: 0.85rem;
-    }
-
-    .ws-map__svg {
-      display: none;
-    }
-
-    figure {
-      display: grid;
-      gap: 0.45rem;
-      margin: 0;
-      padding: 0.75rem 0.25rem 1rem;
-    }
-
-    figure figcaption {
-      margin: 0 0 0.55rem;
-      color: var(--color-text-muted);
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
-
-    figure > a {
-      display: block;
-      min-inline-size: 0;
-      padding: 0.8rem 0.9rem;
-      border: 1px solid color-mix(in srgb, var(--mobile-station-accent) 54%, transparent);
-      border-inline-start: 3px solid var(--mobile-station-accent);
-      background: color-mix(in srgb, var(--mobile-station-accent) 7%, var(--nest-midnight-950));
-      clip-path: var(--clip-corner-sm);
-      color: var(--color-text);
-      text-decoration: none;
-    }
-
-    figure > a:nth-of-type(1) {
-      --mobile-station-accent: var(--nest-magenta);
-    }
-
-    figure > a:nth-of-type(2) {
-      --mobile-station-accent: var(--nest-cyan);
-    }
-
-    figure > a:nth-of-type(3) {
-      --mobile-station-accent: var(--nest-violet);
-    }
-
-    figure > a:nth-of-type(4) {
-      --mobile-station-accent: var(--nest-lime, #a3e635);
-    }
-
-    figure > a {
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    figure > a:focus-visible {
-      outline: 2px solid var(--color-focus, var(--nest-cyan));
-      outline-offset: 3px;
-    }
-
-    figure > p {
-      display: flex;
-      margin-block: 0;
-      margin-inline-start: 1rem;
-      padding: 0.2rem 0.65rem 0.25rem;
-      border-inline-start: 1px dashed color-mix(in srgb, var(--nest-cyan) 62%, transparent);
-      color: var(--color-text-muted);
-      font-size: 0.78rem;
-      line-height: 1.4;
-    }
-
-    .ws-map__stage {
-      min-height: 0;
-    }
-
-    .ws-map__node-controls {
-      margin-top: 0;
-      padding-block: 0.75rem;
-    }
+  .ws-map :global(.vf-dock__primary) {
+    background: var(--world-accent);
+    color: var(--color-text-on-accent, var(--nest-midnight-900));
   }
 </style>

@@ -7,6 +7,7 @@ import {
   getCanonicalUrl,
   getCanonicalUrlForSlug,
   getFooterRouteGroups,
+  getLocalizedRouteMeta,
   getNavLabel,
   getNavRoutes,
   getRouteById,
@@ -25,7 +26,7 @@ type PrimaryNavigationItem = {
 
 const getPrimaryNavigation = (
   routeModule as unknown as {
-    getPrimaryNavigation?: (currentPath: string) => PrimaryNavigationItem[];
+    getPrimaryNavigation?: (currentPath: string, locale?: 'en' | 'es') => PrimaryNavigationItem[];
   }
 ).getPrimaryNavigation;
 const publicDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../../public');
@@ -65,8 +66,10 @@ describe('routes', () => {
     }
   });
 
-  it('getRouteByPath finds static and dynamic routes', () => {
+  it('getRouteByPath finds static, dynamic, and /es-prefixed routes', () => {
     expect(getRouteByPath('/')?.id).toBe('home');
+    expect(getRouteByPath('/es/')?.id).toBe('home');
+    expect(getRouteByPath('/es/projects')?.id).toBe('projects');
     expect(getRouteByPath('/blog')?.id).toBe('blog');
     expect(getRouteByPath('/blog/[slug]')?.id).toBe('blog-post');
     expect(getRouteByPath('/not-found')).toBeUndefined();
@@ -77,40 +80,46 @@ describe('routes', () => {
     expect(getRouteById('unknown')).toBeUndefined();
   });
 
-  it('getNavRoutes returns the compact canonical header navigation', () => {
-    const nav = getNavRoutes();
-    // Visitor-goal navigation (#397, ADR-003 order restored by ADR-004): the
-    // brand covers Home; Writing and Community are secondary while the Blog
-    // collection is empty (#396). Sponsor is the single header CTA (ADR-004).
-    expect(nav.map((route) => route.id)).toEqual(['projects', 'open-source', 'about', 'sponsor']);
-    expect(nav.map((route) => route.navLabel)).toEqual(['Work', 'Open Source', 'About', 'Sponsor']);
-    expect(nav.filter((route) => route.headerVariant === 'cta').map((route) => route.id)).toEqual(['sponsor']);
-    for (let i = 1; i < nav.length; i++) {
-      expect((nav[i].headerNavOrder as number) >= (nav[i - 1].headerNavOrder as number)).toBe(true);
-    }
+  it('getNavRoutes returns the compact canonical header navigation in EN and ES', () => {
+    const navEn = getNavRoutes('en');
+    expect(navEn.map((route) => route.id)).toEqual(['projects', 'open-source', 'about', 'sponsor']);
+    expect(navEn.map((route) => route.navLabel)).toEqual(['Work', 'Open Source', 'About', 'Sponsor']);
+    expect(navEn.filter((route) => route.headerVariant === 'cta').map((route) => route.id)).toEqual(['sponsor']);
+
+    const navEs = getNavRoutes('es');
+    expect(navEs.map((route) => route.navLabel)).toEqual(['Proyectos', 'Código abierto', 'Sobre mí', 'Apoyar']);
+    expect(navEs.map((route) => route.path)).toEqual(['/es/projects', '/es/open-source', '/es/about', '/es/sponsor']);
   });
 
-  it('projects known routes into exactly one active header item', () => {
+  it('projects known EN and ES routes into exactly one active header item', () => {
     expect(getPrimaryNavigation).toBeTypeOf('function');
     if (!getPrimaryNavigation) return;
 
     const expectations = new Map<string, string | null>([
       ['/', null],
+      ['/es/', null],
       ['/dotfiles', 'projects'],
+      ['/es/dotfiles', 'projects'],
       ['/agentic-workstation', 'projects'],
       ['/agent-toolkit/', 'projects'],
       ['/agentic-harness', 'projects'],
       ['/v', 'projects'],
+      ['/es/v', 'projects'],
       ['/create-awesome', 'projects'],
       ['/projects', 'projects'],
+      ['/es/projects', 'projects'],
       ['/blog', null],
       ['/blog/a-field-note', null],
       ['/open-source', 'open-source'],
+      ['/es/open-source', 'open-source'],
       ['/community', null],
       ['/hornero-os', 'projects'],
+      ['/es/hornero-os', 'projects'],
       ['/agentic', 'projects'],
       ['/sponsor', 'sponsor'],
+      ['/es/sponsor', 'sponsor'],
       ['/about', 'about'],
+      ['/es/about', 'about'],
     ]);
 
     for (const [path, expectedId] of expectations) {
@@ -131,6 +140,13 @@ describe('routes', () => {
     expect(getPrimaryNavigation('/not-found').filter((item) => item.isActive)).toEqual([]);
   });
 
+  it('getLocalizedRouteMeta localizes titles, descriptions, and paths for ES', () => {
+    const esHornero = getLocalizedRouteMeta('hornero-os', 'es')!;
+    expect(esHornero.path).toBe('/es/hornero-os');
+    expect(esHornero.title).toContain('HorneroOS v0.3.0');
+    expect(esHornero.description).toContain('horneroos.com');
+  });
+
   it('getNavLabel falls back to title', () => {
     const withLabel = routes.find((r) => r.navLabel)!;
     expect(getNavLabel(withLabel)).toBe(withLabel.navLabel);
@@ -147,13 +163,13 @@ describe('routes', () => {
     expect(new Set(routes.filter((route) => route.id !== 'blog-post').map((route) => route.ogImage)).size).toBe(15);
   });
 
-  it('groups the footer directory by visitor intent and lists every indexable route once (ADR-004)', () => {
-    const groups = getFooterRouteGroups();
-    expect(groups.map((group) => group.id)).toEqual(['portfolio', 'site', 'support']);
-    const listed = groups.flatMap((group) => group.routes.map((route) => route.path));
+  it('groups the footer directory by visitor intent in EN and ES (ADR-004)', () => {
+    const groupsEn = getFooterRouteGroups('en');
+    expect(groupsEn.map((group) => group.id)).toEqual(['portfolio', 'site', 'support']);
+    const listed = groupsEn.flatMap((group) => group.routes.map((route) => route.path));
     expect(new Set(listed).size).toBe(listed.length);
-    expect(groups.find((group) => group.id === 'support')!.routes.map((route) => route.path)).toEqual(['/sponsor']);
-    expect(groups.find((group) => group.id === 'portfolio')!.routes.map((route) => route.path)).toEqual([
+    expect(groupsEn.find((group) => group.id === 'support')!.routes.map((route) => route.path)).toEqual(['/sponsor']);
+    expect(groupsEn.find((group) => group.id === 'portfolio')!.routes.map((route) => route.path)).toEqual([
       '/agentic',
       '/agent-toolkit',
       '/agentic-workstation',
@@ -163,29 +179,37 @@ describe('routes', () => {
       '/v',
       '/create-awesome',
     ]);
+
+    const groupsEs = getFooterRouteGroups('es');
+    expect(groupsEs.map((group) => group.label)).toEqual(['Proyectos', 'Digital Nest', 'Apoyar el trabajo']);
+    expect(groupsEs.find((group) => group.id === 'support')!.routes.map((route) => route.path)).toEqual([
+      '/es/sponsor',
+    ]);
   });
 
-  it('exposes /sponsor and /hornero-os as indexable canonical routes (ADR-004)', () => {
+  it('exposes /sponsor and /hornero-os (v0.3.0) as indexable canonical routes (ADR-004)', () => {
     const sponsor = getRouteById('sponsor')!;
     expect(sponsor.path).toBe('/sponsor');
     expect(sponsor.noIndex ?? false).toBe(false);
     expect(sponsor.ogImage).toBe('/social/sponsor.jpg');
     const os = getRouteById('hornero-os')!;
     expect(os.headerParentId).toBe('projects');
-    expect(os.description.toLowerCase()).toContain('not yet installable');
+    expect(os.description).toContain('v0.3.0');
+    expect(os.description).toContain('horneroos.com');
+    expect(os.description.toLowerCase()).not.toContain('not yet installable');
   });
 
   it('getCanonicalUrl builds absolute URL', () => {
     expect(getCanonicalUrl('/blog', 'https://example.com')).toBe('https://example.com/blog');
     expect(getCanonicalUrl('blog', 'https://example.com/')).toBe('https://example.com/blog');
     expect(getCanonicalUrl('/', 'https://example.com')).toBe('https://example.com/');
-    // default site when no explicit url
     expect(getCanonicalUrl('/projects')).toContain('/projects');
   });
 
-  it('getCanonicalUrlForSlug handles slugs', () => {
+  it('getCanonicalUrlForSlug handles slugs and locales', () => {
     expect(getCanonicalUrlForSlug('my-post', 'https://example.com')).toBe('https://example.com/blog/my-post');
     expect(getCanonicalUrlForSlug('/my-post/', 'https://example.com')).toBe('https://example.com/blog/my-post');
+    expect(getCanonicalUrlForSlug('my-post', 'https://example.com', 'es')).toBe('https://example.com/es/blog/my-post');
   });
 
   it('isExternalHref detects external urls', () => {
@@ -203,10 +227,8 @@ describe('routes', () => {
     expect(about!.navLabel).toBe('About');
     expect(about!.structuredDataType).toBe('ProfilePage');
     expect(about!.ogImage).toBe('/social/about.jpg');
-    // About sits between Work and Open Source in the header.
     const nav = getNavRoutes();
     expect(nav.map((route) => route.id)).toContain('about');
-    // About page exists on disk as a thin route.
     const aboutPage = resolve(dirname(fileURLToPath(import.meta.url)), '../pages/about/index.astro');
     expect(existsSync(aboutPage)).toBe(true);
   });
@@ -216,15 +238,12 @@ describe('routes', () => {
     expect(agentic).toBeDefined();
     expect(agentic!.structuredDataType).toBe('ItemList');
     expect(agentic!.ogImage).toBe('/social/agentic.jpg');
-    // The overview is secondary — it must NOT occupy primary header nav.
     expect(agentic!.headerNavOrder).toBeUndefined();
-    // The three detail routes remain canonical and independently present.
     for (const detailPath of ['/agent-toolkit', '/agentic-workstation', '/agentic-harness']) {
       const detail = getRouteByPath(detailPath);
       expect(detail, `${detailPath} remains canonical`).toBeDefined();
       expect(detail!.path).toBe(detailPath);
     }
-    // The overview page exists on disk.
     const agenticPage = resolve(dirname(fileURLToPath(import.meta.url)), '../pages/agentic/index.astro');
     expect(existsSync(agenticPage)).toBe(true);
   });

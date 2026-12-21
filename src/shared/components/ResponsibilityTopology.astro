@@ -1,48 +1,82 @@
 ---
-import { personalDxRelationships } from '@/data/personal-dx-relationships.js';
+import { getLocalizedPersonalDxRelationships } from '@/data/personal-dx-relationships.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath } from '@/i18n/utils.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const relationships = getLocalizedPersonalDxRelationships(resolvedLocale);
 
 const nodes = [
   {
     id: 'hornero-config',
     title: 'HorneroConfig',
-    role: 'Personal desktop environment',
-    href: '/dotfiles',
+    role: resolvedLocale === 'es' ? 'Overlay personal sobre HorneroOS' : 'Personal desktop overlay',
+    href: localizePath('/dotfiles', resolvedLocale),
     className: 'hornero',
   },
   {
     id: 'agentic-workstation',
     title: 'Agentic Workstation',
-    role: 'Machine provisioning and host policy',
-    href: '/agentic-workstation',
+    role: resolvedLocale === 'es' ? 'Archivado · absorbido en dotfiles' : 'Archived · absorbed into dotfiles',
+    href: localizePath('/agentic-workstation', resolvedLocale),
     className: 'workstation',
   },
   {
     id: 'agent-toolkit',
     title: 'Agent Toolkit',
-    role: 'Capabilities plus execution runtime',
-    href: '/agent-toolkit',
+    role: resolvedLocale === 'es' ? 'Habilidades y agentes portables' : 'Portable skills & agents',
+    href: localizePath('/agent-toolkit', resolvedLocale),
     className: 'toolkit',
   },
   {
     id: 'agentic-harness',
     title: 'Agentic Harness',
-    role: 'Persistent workspace context and state',
-    href: '/agentic-harness',
+    role: resolvedLocale === 'es' ? 'Starter .veasel/ para Veasel' : '.veasel/ starter for Veasel Code',
+    href: localizePath('/agentic-harness', resolvedLocale),
     className: 'harness',
   },
 ] as const;
 
 const nodeById = new Map<string, (typeof nodes)[number]>(nodes.map((node) => [node.id, node]));
+
+const copy =
+  resolvedLocale === 'es'
+    ? {
+        eyebrow: 'Mapa de responsabilidades y linaje',
+        title: 'Cuatro proyectos, límites claros',
+        lead: 'Entrá directamente a cualquier proyecto. Las conexiones describen responsabilidades e historia de absorción, no un orden de instalación obligatorio.',
+        edgeCoexists: 'coexiste opcionalmente con',
+        edgeProvisions: 'aprovisionamiento absorbido en',
+        edgeProvides1: 'provee habilidades',
+        edgeProvides2: 'portables y comandos',
+        relationshipsHeading: 'Relaciones',
+        optionalLabel: 'Relación opcional',
+        note: 'Las aristas describen responsabilidad, no instalación obligatoria. Herdr y tmux son backends de interfaz de Agent Toolkit; Veasel Code ejecuta el runtime SQLite local-first.',
+      }
+    : {
+        eyebrow: 'Responsibility map',
+        title: 'Four projects, distinct responsibilities',
+        lead: 'Enter any project directly. The connections describe what a project does for another — and where archived or absorbed work moved — rather than a required installation order.',
+        edgeCoexists: 'optionally coexists with',
+        edgeProvisions: 'can provision host dependencies for',
+        edgeProvides1: 'provides capabilities',
+        edgeProvides2: 'and workspace commands',
+        relationshipsHeading: 'Relationships',
+        optionalLabel: 'Optional relationship',
+        note: 'Edges describe responsibility, not required installation. Herdr and tmux are Toolkit UI backends, while Veasel Code owns the local-first SQLite runtime.',
+      };
 ---
 
 <section class="dx-topology" data-reveal aria-labelledby="dx-topology-title">
   <header class="dx-topology__header">
-    <p class="dx-topology__eyebrow">Responsibility map</p>
-    <h2 id="dx-topology-title">Four projects, distinct responsibilities</h2>
-    <p>
-      Enter any project directly. The connections describe what a project does for another; they are not a required
-      installation order.
-    </p>
+    <p class="dx-topology__eyebrow">{copy.eyebrow}</p>
+    <h2 id="dx-topology-title">{copy.title}</h2>
+    <p>{copy.lead}</p>
   </header>
 
   <div class="dx-topology__visual" aria-hidden="true">
@@ -53,22 +87,22 @@ const nodeById = new Map<string, (typeof nodes)[number]>(nodes.map((node) => [no
       <g class="dx-topology__edge-label dx-topology__edge-label--optional">
         <rect x="235" y="54" width="270" height="38" rx="8"></rect>
         <text x="252" y="78">
-          optionally coexists with
+          {copy.edgeCoexists}
         </text>
       </g>
       <g class="dx-topology__edge-label">
         <rect x="285" y="388" width="330" height="34" rx="8"></rect>
         <text x="300" y="410">
-          can provision host dependencies for
+          {copy.edgeProvisions}
         </text>
       </g>
       <g class="dx-topology__edge-label">
         <rect x="676" y="192" width="212" height="54" rx="8"></rect>
         <text x="690" y="215">
-          provides capabilities
+          {copy.edgeProvides1}
         </text>
         <text x="690" y="234">
-          and workspace commands
+          {copy.edgeProvides2}
         </text>
       </g>
       {nodes.map((node) => (
@@ -108,21 +142,18 @@ const nodeById = new Map<string, (typeof nodes)[number]>(nodes.map((node) => [no
   </div>
 
   <div class="dx-topology__structured">
-    <h3>Relationships</h3>
+    <h3>{copy.relationshipsHeading}</h3>
     <ul>
-      {personalDxRelationships.map((relation) => (
+      {relationships.map((relation) => (
         <li>
           <a href={nodeById.get(relation.source)?.href}>{nodeById.get(relation.source)?.title}</a>
           <span>{relation.verb}</span>
           <a href={nodeById.get(relation.target)?.href}>{nodeById.get(relation.target)?.title}</a>
-          {relation.optional ? <small>Optional relationship</small> : null}
+          {relation.optional ? <small>{copy.optionalLabel}</small> : null}
         </li>
       ))}
     </ul>
-    <p class="dx-topology__note">
-      Edges describe responsibility, not required installation. Herdr and tmux are Toolkit UI backends, not additional
-      relationship nodes.
-    </p>
+    <p class="dx-topology__note">{copy.note}</p>
   </div>
 </section>
 

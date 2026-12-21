@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 const focuses = [
-  { id: 'agentic', label: 'Agentic Developer Stack' },
+  { id: 'agentic', label: 'Agentic Engineering' },
   { id: 'hornero', label: 'Hornero Linux Desktop' },
   { id: 'create-awesome', label: 'Create Awesome' },
-  { id: 'v-ecosystem', label: 'V Ecosystem' },
+  { id: 'v-ecosystem', label: 'V & Native Systems' },
 ] as const;
 
 test('support dock follows canonical area content and keeps the funding boundary clear', async ({ page }) => {
@@ -41,7 +41,7 @@ test('support dock follows canonical area content and keeps the funding boundary
       return Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize);
     });
     expect(listLineHeight).toBeCloseTo(1.5, 1);
-    await expect(dock.getByRole('link', { name: 'Discuss a partnership' })).toHaveAttribute(
+    await expect(dock.getByRole('link', { name: 'Start a conversation' })).toHaveAttribute(
       'href',
       new RegExp(`subject=Open-source%20partnership%3A%20${encodeURIComponent(title ?? focus.label)}`),
     );

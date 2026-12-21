@@ -2,69 +2,30 @@ import { z } from 'astro/zod';
 import sponsorMetricsSnapshot from './generated/sponsor-metrics.json';
 import { getPortfolioAreaById, portfolioAreaSchema } from './portfolio.js';
 import { profile } from './profile.js';
-
-// ---------------------------------------------------------------------------
-// Sponsorship & partnership model — ADR-004
-//
-// Single source of truth for everything the /sponsor route and the site-wide
-// support surfaces say about sponsorship. Pages compose this data; they never
-// retype commercial wording.
-//
-// Integrity rules encoded here (and asserted in sponsorship.test.ts):
-// - No sponsor, partner, logo, or testimonial exists unless it is a real,
-//   confirmed relationship. The `sponsors` list starts empty on purpose.
-// - Every sponsor entry must carry disclosure text and a relationship type.
-// - Compensated outbound sponsor links render with rel="sponsored".
-// - No public price tiers: individual support goes through GitHub Sponsors;
-//   project and commercial partnerships start as a conversation.
-// - Adoption metrics come only from the dated generated snapshot, each with a
-//   unit, period, source, and caveat. Downloads are never presented as users.
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Areas — what support can be attached to
-// ---------------------------------------------------------------------------
+import type { Locale } from '../i18n/types.js';
 
 export const sponsorshipAreaSchema = z.object({
-  /** Portfolio area this sponsorship area maps to (reuses the ADR-003/004 taxonomy). */
   id: portfolioAreaSchema,
   title: z.string().min(1),
-  /** Short, concrete description of the body of work. */
   summary: z.string().min(1),
-  /** Project names inside the area, as they appear on the site. */
   projects: z.array(z.string().min(1)).min(1),
-  /** Scoping note — maturity or ownership caveats a sponsor must read. */
   scope: z.string().min(1).optional(),
-  /** Two or three short labels for where support goes (hero routing table). */
-  focus: z.array(z.string().min(1).max(24)).min(2).max(3),
-  /** Concrete work that support would fund or enable. */
+  focus: z.array(z.string().min(1).max(28)).min(2).max(3),
   supportEnables: z.array(z.string().min(1)).min(3),
-  /** Category-level partner fit. Never company names. */
   partnerFit: z.array(z.string().min(1)).min(2),
-  /** Internal route that explains the work in depth. */
   href: z.string().startsWith('/'),
-  /** One-sentence contextual invitation shown quietly on the area's project pages. */
-  invitation: z.string().min(1).max(160),
+  invitation: z.string().min(1).max(180),
 });
 export type SponsorshipArea = z.infer<typeof sponsorshipAreaSchema>;
-
-// ---------------------------------------------------------------------------
-// Modes — ways to support (no prices)
-// ---------------------------------------------------------------------------
 
 export const sponsorshipModeSchema = z.object({
   id: z.enum(['supporter', 'project', 'integration', 'infrastructure', 'hardware', 'community']),
   title: z.string().min(1),
   description: z.string().min(1),
   examples: z.array(z.string().min(1)).min(2),
-  /** Which support path starts this relationship. */
   path: z.enum(['github-sponsors', 'conversation']),
 });
 export type SponsorshipMode = z.infer<typeof sponsorshipModeSchema>;
-
-// ---------------------------------------------------------------------------
-// Sponsors — confirmed relationships only
-// ---------------------------------------------------------------------------
 
 export const sponsorRelationshipSchema = z.enum([
   'supporter',
@@ -83,24 +44,19 @@ export const sponsorSchema = z
       .string()
       .url()
       .refine((url) => url.startsWith('https://'), 'sponsor URLs must use https'),
-    /** Root-relative optimized logo under /public (SVG or WebP, ≤ 24 KiB). */
     logo: z
       .string()
       .regex(/^\/assets\/sponsors\/[a-z0-9-]+\.(svg|webp)$/)
       .optional(),
-    /** Accessible alt text; required whenever a logo is shown. */
     logoAlt: z.string().min(1).optional(),
     relationship: sponsorRelationshipSchema,
-    /** Portfolio areas the relationship supports. */
     areas: z.array(portfolioAreaSchema).min(1),
     startDate: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
     endDate: z
       .string()
       .regex(/^\d{4}-\d{2}(-\d{2})?$/)
       .optional(),
-    /** Plain-language disclosure shown next to the sponsor. */
     disclosure: z.string().min(20),
-    /** Whether the relationship involves payment or material support (drives rel="sponsored"). */
     compensated: z.boolean(),
     active: z.boolean(),
   })
@@ -120,22 +76,16 @@ export const sponsorSchema = z
   });
 export type Sponsor = z.infer<typeof sponsorSchema>;
 
-// ---------------------------------------------------------------------------
-// Metrics — dated, sourced, caveated snapshot (never fetched at runtime)
-// ---------------------------------------------------------------------------
-
 const PEOPLE_PATTERN = /\busers?\b|\binstalls?\b|\bpeople\b/i;
 
 export const sponsorMetricSchema = z.object({
   id: z.string().min(1),
-  /** Project the metric belongs to (display name). */
   project: z.string().min(1),
   label: z
     .string()
     .min(1)
     .refine((label) => !PEOPLE_PATTERN.test(label), 'labels must not imply people or installs'),
   value: z.number().int().nonnegative(),
-  /** Unit wording — e.g. "package downloads". Never "users". */
   unit: z
     .string()
     .min(1)
@@ -144,7 +94,6 @@ export const sponsorMetricSchema = z.object({
     start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   }),
-  /** Day this metric was last fetched; last-known-good values keep their original date. */
   retrievedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   source: z.object({ name: z.string().min(1), url: z.string().url().startsWith('https://') }),
   caveat: z.string().min(20),
@@ -160,32 +109,21 @@ export type SponsorMetricsSnapshot = z.infer<typeof sponsorMetricsSnapshotSchema
 
 export const sponsorMetrics: SponsorMetricsSnapshot = sponsorMetricsSnapshotSchema.parse(sponsorMetricsSnapshot);
 
-/** Oldest per-metric retrieval date — what the page may honestly call "as of". */
 export function getMetricsAsOf(snapshot: SponsorMetricsSnapshot = sponsorMetrics): string | undefined {
   return snapshot.metrics.map((metric) => metric.retrievedAt).sort()[0];
 }
 
-// ---------------------------------------------------------------------------
-// Canonical data
-// ---------------------------------------------------------------------------
-
 export const GITHUB_SPONSORS_URL = profile.links.sponsors;
 
-/** Relationship-specific contact starter. Uses the canonical profile email. */
 export function getPartnershipMailto(subject = 'Open-source partnership'): string {
   return `mailto:${profile.contact.email}?subject=${encodeURIComponent(subject)}`;
 }
 
-/**
- * What support pays for. Concrete maintenance work, not a pitch. None of these
- * projects depend on sponsorship to exist — support decides how much time and
- * hardware they get.
- */
 export const supportUses: Array<{ id: string; title: string; detail: string }> = [
   {
     id: 'maintenance',
     title: 'Maintenance and releases',
-    detail: 'Triage, dependency updates, security fixes, and release work across the active repositories.',
+    detail: 'Triage, dependency updates, security fixes, and release work across active repositories.',
   },
   {
     id: 'compatibility',
@@ -195,17 +133,17 @@ export const supportUses: Array<{ id: string; title: string; detail: string }> =
   {
     id: 'hardware',
     title: 'Hardware and CI',
-    detail: 'Test devices for the Linux desktop work, plus CI minutes and release infrastructure.',
+    detail: 'Test devices for HorneroOS desktop and hardware support, plus CI minutes and release infrastructure.',
   },
   {
     id: 'packaging',
     title: 'Packaging and distribution',
-    detail: 'npm, PyPI, AUR, Homebrew, container, and binary channels that stay in sync with releases.',
+    detail: 'npm, PyPI, crates.io, AUR, Homebrew, ISO releases, and binary channels kept in sync.',
   },
   {
     id: 'docs',
     title: 'Documentation',
-    detail: 'Install guides, architecture notes, ADRs, and examples that let people adopt the tools without help.',
+    detail: 'Install guides, architecture notes, ADRs, and examples across project websites.',
   },
   {
     id: 'community',
@@ -214,6 +152,44 @@ export const supportUses: Array<{ id: string; title: string; detail: string }> =
   },
 ];
 
+const supportUsesEs: Array<{ id: string; title: string; detail: string }> = [
+  {
+    id: 'maintenance',
+    title: 'Mantenimiento y lanzamientos',
+    detail: 'Triaje, actualización de dependencias, correcciones de seguridad y releases en repositorios activos.',
+  },
+  {
+    id: 'compatibility',
+    title: 'Pruebas de compatibilidad',
+    detail:
+      'Mantener habilidades, plantillas y escritorios compatibles ante cambios en asistentes, runtimes y paquetes Linux.',
+  },
+  {
+    id: 'hardware',
+    title: 'Hardware y CI',
+    detail: 'Equipos de prueba para el soporte de hardware de HorneroOS, además de minutos de CI e infraestructura.',
+  },
+  {
+    id: 'packaging',
+    title: 'Empaquetado y distribución',
+    detail: 'Canales en npm, PyPI, crates.io, AUR, Homebrew, imágenes ISO y binarios sincronizados.',
+  },
+  {
+    id: 'docs',
+    title: 'Documentación',
+    detail: 'Guías de instalación, notas de arquitectura, ADRs y ejemplos en los sitios de cada proyecto.',
+  },
+  {
+    id: 'community',
+    title: 'Tiempo comunitario',
+    detail: 'Revisión de contribuciones, respuestas en Discord y acompañamiento a nuevos colaboradores.',
+  },
+];
+
+export function getLocalizedSupportUses(locale: Locale = 'en') {
+  return locale === 'es' ? supportUsesEs : supportUses;
+}
+
 export const sponsorshipPrincipleSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -221,10 +197,6 @@ export const sponsorshipPrincipleSchema = z.object({
 });
 export type SponsorshipPrinciple = z.infer<typeof sponsorshipPrincipleSchema>;
 
-/**
- * Disclosure and independence policy. Part of the site's editorial identity —
- * rendered verbatim on /sponsor#principles and linked from the footer.
- */
 export const sponsorshipPrinciples: SponsorshipPrinciple[] = [
   {
     id: 'no-endorsement',
@@ -258,20 +230,57 @@ export const sponsorshipPrinciples: SponsorshipPrinciple[] = [
   },
 ].map((principle) => sponsorshipPrincipleSchema.parse(principle));
 
+const sponsorshipPrinciplesEs: SponsorshipPrinciple[] = [
+  {
+    id: 'no-endorsement',
+    title: 'Apoyar no implica respaldo comercial',
+    body: 'Patrocinar un proyecto no significa que recomiende tu producto, ni el financiamiento altera las decisiones técnicas.',
+  },
+  {
+    id: 'independent-evaluation',
+    title: 'Las integraciones se ganan su lugar',
+    body: 'Una integración, plantilla o ejemplo solo se incorpora si supera la misma revisión técnica que cualquier otra contribución.',
+  },
+  {
+    id: 'disclosure',
+    title: 'Las relaciones pagas se informan',
+    body: 'Toda relación remunerada o material se publica en esta página con su alcance y fechas. Los enlaces patrocinados llevan rel="sponsored".',
+  },
+  {
+    id: 'no-hidden-influence',
+    title: 'Sin influencia oculta',
+    body: 'Los patrocinadores no revisan, editan ni vetan textos técnicos, benchmarks o recomendaciones.',
+  },
+  {
+    id: 'exclusivity',
+    title: 'Sin exclusividad por defecto',
+    body: 'Una relación solo es exclusiva cuando se negocia de forma explícita y se informa públicamente.',
+  },
+  {
+    id: 'trust-first',
+    title: 'Las personas usuarias primero',
+    body: 'Si un acuerdo compromete la confianza de quienes usan estas herramientas, no lo acepto.',
+  },
+];
+
+export function getLocalizedSponsorshipPrinciples(locale: Locale = 'en'): SponsorshipPrinciple[] {
+  return locale === 'es' ? sponsorshipPrinciplesEs : sponsorshipPrinciples;
+}
+
 const rawAreas: SponsorshipArea[] = [
   {
     id: 'agentic',
-    title: 'Agentic Developer Stack',
+    title: 'Agentic Engineering',
     summary:
-      'Portable skills, agents, loops, and MCP templates for many coding assistants, with a native CLI, local API, and desktop app — plus machine provisioning and a persistent workspace.',
-    projects: ['Agent Toolkit', 'Agentic Workstation', 'Agentic Harness'],
-    focus: ['assistant compatibility', 'desktop + local API', 'integrations'],
+      'Veasel Code local-first AI agent orchestration runtime (veasel.dev) and Agent Toolkit portable skills, agents, loops, and MCP templates (agent-toolkit.io).',
+    projects: ['Veasel Code', 'Agent Toolkit'],
+    focus: ['local-first runtime', 'assistant compatibility', 'integrations'],
     supportEnables: [
-      'Compatibility work as coding assistants change their plugin, skill, and MCP formats',
-      'Desktop app and local API development',
+      'Local-first SQLite orchestration, desktop ops board, and TUI polish in Veasel Code',
+      'Compatibility work as coding assistants update plugin, skill, and MCP formats',
       'Provider, observability, and evaluation integrations',
-      'Packaging across npm, PyPI, AUR, Homebrew, and plugin marketplaces',
-      'Regression testing of skills, loops, and swarm recipes',
+      'Packaging across GitHub Releases, npm, PyPI, AUR, Homebrew, and plugin marketplaces',
+      'Regression testing of skills, loops, and agent workflows',
     ],
     partnerFit: [
       'Coding-agent and AI IDE teams',
@@ -281,23 +290,23 @@ const rawAreas: SponsorshipArea[] = [
     ],
     href: '/agentic',
     invitation:
-      'Interested in supporting open-source agent tooling, or in building an integration that users can rely on?',
+      'Interested in supporting Veasel Code or Agent Toolkit, or building an integration developers can trust?',
   },
   {
     id: 'hornero',
     title: 'Hornero Linux Desktop',
     summary:
-      'HorneroConfig, a long-running Hyprland and Quickshell desktop configuration, and Hornero OS, an early-stage Arch-based desktop OS extracted from it.',
-    projects: ['HorneroConfig', 'Hornero OS'],
-    focus: ['hardware testing', 'installer work', 'packaging'],
+      'HorneroOS v0.3.0 — an Arch-based Wayland desktop OS (Hyprland + Niri, Desktop/Studio/Gaming editions, Calamares installer, live ISO) at horneroos.com — paired with HorneroConfig.',
+    projects: ['HorneroOS', 'HorneroConfig'],
+    focus: ['hardware testing', 'ISO & installer', 'packaging'],
     scope:
-      'Hornero OS is a development preview: there is no installer or ISO yet. Support goes to building it, not to a shipped distribution.',
+      'HorneroOS v0.3.0 ships Desktop, Studio, and Gaming editions with a Calamares installer and live ISO at horneroos.com; HorneroConfig remains my personal chezmoi overlay.',
     supportEnables: [
-      'Testing on real laptops and desktops, including ARM devices',
-      'A hardware compatibility record for Wayland, Hyprland, and Quickshell',
-      'Installer and image work for Hornero OS',
-      'Packaging and reproducible configuration',
-      'Accessibility and visual polish of the shell',
+      'Testing on real laptops and desktops, including AMD, Intel, NVIDIA, and ARM devices',
+      'Maintaining hardware compatibility across Hyprland, Niri, and Quickshell',
+      'Calamares installer, live ISO builds, and edition QA across 12 HorneroOS repositories',
+      'Packaging and reproducible configuration across Arch and AUR',
+      'Accessibility and Hornero Signal visual polish',
     ],
     partnerFit: [
       'Linux laptop and desktop vendors',
@@ -305,7 +314,8 @@ const rawAreas: SponsorshipArea[] = [
       'Linux infrastructure and mirror hosts',
     ],
     href: '/hornero-os',
-    invitation: 'Hardware loans and Linux compatibility partnerships help Hornero run on more machines.',
+    invitation:
+      'Hardware loans, mirror hosting, and Linux compatibility partnerships help HorneroOS run on more machines.',
   },
   {
     id: 'create-awesome',
@@ -336,18 +346,18 @@ const rawAreas: SponsorshipArea[] = [
   },
   {
     id: 'v-ecosystem',
-    title: 'V ecosystem work',
+    title: 'V & Native Systems',
     summary:
-      'VSL scientific computing, VTL tensors and autograd, setup-v for CI, and RxV reactive streams — plus contributions to the V compiler.',
-    projects: ['VSL', 'VTL', 'setup-v', 'RxV'],
-    focus: ['numerics + GPU', 'autograd', 'CI tooling'],
+      'Vlang Science (14 repositories including VSL, VTL, Studio, VDL, VQL, VPQC, VSciML, VSim), Vulpi native WebView desktop framework, RxV, and setup-v.',
+    projects: ['Vlang Science', 'Vulpi', 'VSL', 'VTL', 'RxV', 'setup-v'],
+    focus: ['numerics + GPU', 'native WebView', 'CI tooling'],
     scope:
-      'V, VSL, VTL, and setup-v belong to the vlang organization. Support here funds my maintenance and contribution time — it does not buy anything from the V project.',
+      'V and setup-v belong to the vlang organization; VSL and VTL live under vlang-science. Support funds my engineering and maintenance time — it does not buy ownership of the V language.',
     supportEnables: [
-      'Numerical correctness, benchmarks, and backend coverage in VSL',
-      'GPU backends (CUDA, OpenCL, Vulkan) and autograd work in VTL',
+      'Numerical correctness, benchmarks, and backend coverage in Vlang Science (VSL, VTL, VQL, VPQC)',
+      'Native WebView desktop tooling and cross-platform conformance in Vulpi',
       'CI tooling for V projects through setup-v',
-      'Examples and documentation for scientific users',
+      'Examples and documentation across vlang-science.github.io and vulpi-apps.github.io',
     ],
     partnerFit: [
       'Scientific-computing groups',
@@ -357,9 +367,106 @@ const rawAreas: SponsorshipArea[] = [
     ],
     href: '/v',
     invitation:
-      'Support my maintenance of VSL, VTL, and setup-v — scoped to my work, not to ownership of the V project.',
+      'Support my work on Vlang Science, Vulpi, RxV, and setup-v — scoped to my engineering time, not to ownership of V.',
   },
 ];
+
+const areasEsOverrides: Record<
+  SponsorshipArea['id'],
+  {
+    title: string;
+    summary: string;
+    scope?: string;
+    focus: string[];
+    supportEnables: string[];
+    partnerFit: string[];
+    invitation: string;
+  }
+> = {
+  agentic: {
+    title: 'Ingeniería Agéntica',
+    summary:
+      'Runtime local-first Veasel Code para orquestación de agentes (veasel.dev) y habilidades, agentes, bucles y plantillas MCP portables en Agent Toolkit (agent-toolkit.io).',
+    focus: ['runtime local-first', 'compatibilidad', 'integraciones'],
+    supportEnables: [
+      'Orquestación SQLite local-first, tablero desktop y pulido de TUI en Veasel Code',
+      'Compatibilidad continua ante cambios de plugins, skills y formatos MCP',
+      'Integraciones con proveedores de modelos, observabilidad y evaluación',
+      'Empaquetado en GitHub Releases, npm, PyPI, AUR, Homebrew y marketplaces',
+      'Pruebas de regresión para habilidades, bucles y flujos agénticos',
+    ],
+    partnerFit: [
+      'Equipos de agentes de código e IDEs con IA',
+      'Proveedores de modelos y APIs',
+      'Plataformas de evaluación y observabilidad',
+      'Plataformas de infraestructura y developer tools',
+    ],
+    invitation:
+      '¿Querés apoyar Veasel Code o Agent Toolkit, o construir una integración confiable para desarrolladores?',
+  },
+  hornero: {
+    title: 'Escritorio Linux Hornero',
+    summary:
+      'HorneroOS v0.3.0 — sistema de escritorio Wayland basado en Arch (Hyprland y Niri, ediciones Desktop/Studio/Gaming, instalador Calamares e ISO en vivo) en horneroos.com — junto a HorneroConfig.',
+    scope:
+      'HorneroOS v0.3.0 publica ediciones Desktop, Studio y Gaming con instalador Calamares e ISO en vivo en horneroos.com; HorneroConfig sigue siendo mi overlay personal con chezmoi.',
+    focus: ['pruebas de hardware', 'ISO e instalador', 'empaquetado'],
+    supportEnables: [
+      'Pruebas en notebooks y equipos reales con hardware AMD, Intel, NVIDIA y ARM',
+      'Matriz de compatibilidad para Wayland, Hyprland, Niri y Quickshell',
+      'Construcción de ISOs en vivo, instalador Calamares y QA en los 12 repositorios de HorneroOS',
+      'Empaquetado reproducible en Arch y AUR',
+      'Accesibilidad y refinamiento visual bajo el lenguaje Hornero Signal',
+    ],
+    partnerFit: [
+      'Fabricantes de notebooks y PCs Linux',
+      'Fabricantes de placas ARM y SBC',
+      'Proveedores de mirrors e infraestructura Linux',
+    ],
+    invitation:
+      'Préstamos de hardware, mirrors y alianzas de compatibilidad ayudan a que HorneroOS funcione en más equipos.',
+  },
+  'create-awesome': {
+    title: 'Create Awesome',
+    summary:
+      'CLIs de scaffolding para Node.js, Python, V y Rust que combinan plantillas y extensiones en proyectos listos para compilar, pasar linter y testear.',
+    focus: ['plantillas de plataforma', 'CI de plantillas', 'ejemplos'],
+    supportEnables: [
+      'Plantillas y extensiones de primer nivel para plataformas reales',
+      'Mantener cada plantilla pasando CI ante nuevas versiones de frameworks',
+      'Integraciones de despliegue, bases de datos, colas y observabilidad',
+      'Documentación y ejemplos ejecutables',
+    ],
+    partnerFit: [
+      'Plataformas de hosting y despliegue',
+      'Proveedores de bases de datos y colas',
+      'Servicios de observabilidad y correo',
+      'Empresas de nube e infraestructura dev',
+    ],
+    invitation: 'Los equipos de plataforma pueden colaborar para lanzar una plantilla o extensión oficial y testeada.',
+  },
+  'v-ecosystem': {
+    title: 'V y Sistemas Nativos',
+    summary:
+      'Vlang Science (14 repositorios con VSL, VTL, Studio, VDL, VQL, VPQC, VSciML, VSim), el framework nativo WebView Vulpi, RxV y setup-v.',
+    scope:
+      'V y setup-v pertenecen a la organización vlang; VSL y VTL viven bajo vlang-science. El apoyo financia mi tiempo de ingeniería y mantenimiento, no la propiedad del lenguaje V.',
+    focus: ['cómputo + GPU', 'WebView nativo', 'tooling CI'],
+    supportEnables: [
+      'Exactitud numérica, benchmarks y cobertura de backends en Vlang Science (VSL, VTL, VQL, VPQC)',
+      'Herramientas nativas WebView y conformidad multiplataforma en Vulpi',
+      'Herramientas de CI para proyectos V mediante setup-v',
+      'Ejemplos y documentación en vlang-science.github.io y vulpi-apps.github.io',
+    ],
+    partnerFit: [
+      'Grupos de cómputo científico',
+      'Proveedores de GPU e infraestructura de cómputo',
+      'Proveedores de CI',
+      'Fabricantes de aceleradores y toolchains',
+    ],
+    invitation: 'Apoyá mi trabajo en Vlang Science, Vulpi, RxV y setup-v — acotado a mi tiempo de mantenimiento.',
+  },
+};
 
 const rawModes: SponsorshipMode[] = [
   {
@@ -399,7 +506,7 @@ const rawModes: SponsorshipMode[] = [
     id: 'hardware',
     title: 'Hardware partner',
     description: 'Devices donated or loaned for Linux compatibility testing.',
-    examples: ['Laptops and desktops for Hornero testing', 'ARM boards', 'Peripherals with Linux driver gaps'],
+    examples: ['Laptops and desktops for HorneroOS testing', 'ARM boards', 'Peripherals with Linux driver gaps'],
     path: 'conversation',
   },
   {
@@ -411,27 +518,78 @@ const rawModes: SponsorshipMode[] = [
   },
 ];
 
+const modesEsOverrides: Record<SponsorshipMode['id'], { title: string; description: string; examples: string[] }> = {
+  supporter: {
+    title: 'Colaborador open source',
+    description: 'Apoyo recurrente o único sin integraciones ni promoción asociada.',
+    examples: ['Nivel mensual en GitHub Sponsors', 'Contribución única'],
+  },
+  project: {
+    title: 'Patrocinador de proyecto',
+    description: 'Apoyo vinculado a un área específica, informado donde se presenta el proyecto.',
+    examples: [
+      'Mención transparente en esta página',
+      'Reconocimiento en el README o sitio del proyecto cuando se acuerde',
+      'Financiamiento de un hito específico',
+    ],
+  },
+  integration: {
+    title: 'Socio de integración',
+    description:
+      'Para productos que mejoran la experiencia real de uso. El código solo entra si pasa la revisión técnica normal.',
+    examples: ['Integración o extensión testeada', 'Plantilla o proyecto de ejemplo', 'Documentación técnica conjunta'],
+  },
+  infrastructure: {
+    title: 'Socio de infraestructura',
+    description: 'Créditos o servicios usados directamente en el desarrollo open source.',
+    examples: ['Minutos y runners de CI', 'Créditos de modelos/API para pruebas', 'Hosting, mirrors u observabilidad'],
+  },
+  hardware: {
+    title: 'Socio de hardware',
+    description: 'Equipos donados o prestados para pruebas de compatibilidad Linux.',
+    examples: ['Notebooks y PCs para HorneroOS', 'Placas ARM', 'Periféricos con soporte Linux pendiente'],
+  },
+  community: {
+    title: 'Socio comunitario',
+    description: 'Apoyo a la comunidad abierta alrededor de estos proyectos.',
+    examples: ['Eventos y hackathons', 'Talleres sobre tooling para desarrolladores', 'Infraestructura comunitaria'],
+  },
+};
+
 export const sponsorshipAreas: SponsorshipArea[] = rawAreas.map((area) => sponsorshipAreaSchema.parse(area));
 export const sponsorshipModes: SponsorshipMode[] = rawModes.map((mode) => sponsorshipModeSchema.parse(mode));
 
-/** Confirmed sponsors and partners. Empty until a real relationship exists — never seeded. */
 const rawSponsors: Sponsor[] = [];
 export const sponsors: Sponsor[] = rawSponsors.map((sponsor) => sponsorSchema.parse(sponsor));
 
-export function getSponsorshipAreaById(id: SponsorshipArea['id']): SponsorshipArea | undefined {
-  return sponsorshipAreas.find((area) => area.id === id);
+export function getLocalizedSponsorshipAreas(locale: Locale = 'en'): SponsorshipArea[] {
+  if (locale === 'en') return sponsorshipAreas;
+  return sponsorshipAreas.map((area) => {
+    const tr = areasEsOverrides[area.id];
+    return tr ? { ...area, ...tr } : area;
+  });
+}
+
+export function getLocalizedSponsorshipModes(locale: Locale = 'en'): SponsorshipMode[] {
+  if (locale === 'en') return sponsorshipModes;
+  return sponsorshipModes.map((mode) => {
+    const tr = modesEsOverrides[mode.id];
+    return tr ? { ...mode, ...tr } : mode;
+  });
+}
+
+export function getSponsorshipAreaById(id: SponsorshipArea['id'], locale: Locale = 'en'): SponsorshipArea | undefined {
+  return getLocalizedSponsorshipAreas(locale).find((area) => area.id === id);
 }
 
 export function getActiveSponsors(): Sponsor[] {
   return sponsors.filter((sponsor) => sponsor.active);
 }
 
-/** Ended relationships stay listed for disclosure (ADR-004). */
 export function getPastSponsors(): Sponsor[] {
   return sponsors.filter((sponsor) => !sponsor.active);
 }
 
-/** rel value for an outbound sponsor link — compensated relationships are marked sponsored. */
 export function getSponsorLinkRel(sponsor: Pick<Sponsor, 'compensated'>): string {
   return sponsor.compensated ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
 }

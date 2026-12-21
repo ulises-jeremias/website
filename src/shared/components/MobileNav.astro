@@ -1,13 +1,22 @@
 ---
 import type { PrimaryNavigationItem } from '@/data/routes.js';
+import type { Locale } from '@/i18n/types.js';
+import { getAlternatePath, t } from '@/i18n/utils.js';
 
 export interface Props {
   items: PrimaryNavigationItem[];
   githubHref: string;
   emailHref: string;
+  locale?: Locale;
+  alternateHref?: string;
 }
 
-const { items, githubHref, emailHref } = Astro.props as Props;
+const { items, githubHref, emailHref, locale = 'en', alternateHref } = Astro.props as Props;
+const dict = t(locale);
+const alternate = alternateHref
+  ? { locale: (locale === 'en' ? 'es' : 'en') as Locale, href: alternateHref }
+  : getAlternatePath(Astro.url.pathname);
+const menuButtonLabel = locale === 'es' ? 'Menú' : 'Menu';
 ---
 
 <div class="mobile-nav" data-mobile-nav>
@@ -21,7 +30,7 @@ const { items, githubHref, emailHref } = Astro.props as Props;
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M4 7h16M4 12h16M4 17h16"></path>
     </svg>
-    <span>Menu</span>
+    <span>{menuButtonLabel}</span>
   </button>
 
   <div class="mobile-nav__backdrop" data-mobile-backdrop hidden aria-hidden="true"></div>
@@ -37,17 +46,17 @@ const { items, githubHref, emailHref } = Astro.props as Props;
   >
     <div class="mobile-nav__drawer-head">
       <div>
-        <p class="mobile-nav__eyebrow">Digital Nest</p>
-        <h2 id="site-navigation-title">Navigate the atlas</h2>
+        <p class="mobile-nav__eyebrow">{dict.shell.brandName}</p>
+        <h2 id="site-navigation-title">{dict.shell.mobileMenuTitle}</h2>
       </div>
-      <button type="button" class="mobile-nav__close" aria-label="Close navigation" data-mobile-close>
+      <button type="button" class="mobile-nav__close" aria-label={dict.shell.mobileMenuClose} data-mobile-close>
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m6 6 12 12M18 6 6 18"></path>
         </svg>
       </button>
     </div>
 
-    <nav aria-label="Primary">
+    <nav aria-label={dict.shell.primaryNavAria}>
       <ol class="mobile-nav__list">
         {items.map((item, index) => (
           <li>
@@ -70,10 +79,13 @@ const { items, githubHref, emailHref } = Astro.props as Props;
     </nav>
 
     <div class="mobile-nav__footer">
-      <a href={githubHref} target="_blank" rel="noopener noreferrer">
-        GitHub <span class="sr-only">(opens in new tab)</span>
+      <a href={alternate.href} hreflang={alternate.locale} lang={alternate.locale}>
+        {dict.shell.langSwitchLabel} ({dict.shell.langSwitchShort})
       </a>
-      <a href={emailHref}>Start a conversation</a>
+      <a href={githubHref} target="_blank" rel="noopener noreferrer">
+        GitHub <span class="sr-only">{dict.shell.opensInNewTab}</span>
+      </a>
+      <a href={emailHref}>{dict.sponsor.conversationCta}</a>
     </div>
   </div>
 </div>

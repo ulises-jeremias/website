@@ -3,6 +3,7 @@ import { githubEvidenceCache } from '@/data/open-source/index.js';
 import { toolkitOverview } from '@/features/agent-toolkit/data/index.js';
 import { workstationLayers } from '@/features/workstation/data/index.js';
 import {
+  getLocalizedPersonalDxRelationships,
   personalDxRelationships,
   personalDxRelationshipSchema,
   validatePersonalDxRelationships,
@@ -45,5 +46,11 @@ describe('personal DX factual relationship registry', () => {
     expect(() =>
       personalDxRelationshipSchema.parse({ ...personalDxRelationships[0], verifiedAt: '2026-02-31' }),
     ).toThrow();
+  });
+
+  it('localizes relationship verbs to Spanish', () => {
+    const esRelationships = getLocalizedPersonalDxRelationships('es');
+    expect(esRelationships).toHaveLength(3);
+    expect(esRelationships[0]!.verb).not.toBe(personalDxRelationships[0]!.verb);
   });
 });

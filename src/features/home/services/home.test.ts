@@ -26,7 +26,7 @@ const contactLinks = (
 ).contactLinks;
 
 describe('homepage canonical data', () => {
-  it('projects all ten canonical worlds into a numbered atlas', () => {
+  it('projects all ten canonical worlds into a numbered atlas in EN and ES', () => {
     expect(atlasWorlds).toBeTypeOf('object');
     if (!atlasWorlds) return;
 
@@ -45,6 +45,10 @@ describe('homepage canonical data', () => {
       '10',
     ]);
     expect(new Set(atlasWorlds.map((world) => world.path)).size).toBe(10);
+
+    const esWorlds = homeData.getAtlasWorlds('es');
+    expect(esWorlds).toHaveLength(10);
+    expect(esWorlds.every((world) => world.path.startsWith('/es/'))).toBe(true);
   });
 
   it('uses qualitative or derived status instead of generated telemetry', () => {

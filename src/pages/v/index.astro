@@ -1,20 +1,25 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
-import { getRouteMeta } from '@/data/routes';
-import VComputationalLab from '@/features/v/components/VComputationalLab.astro';
+import { getRouteMeta, localizePath } from '@/data/routes';
+import { VComputationalLab } from '@/features/v';
 import SupportNote from '@/shared/components/SupportNote.astro';
 
-const meta = getRouteMeta('/v')!;
+const locale = 'en';
+const currentPath = localizePath('/v', locale);
+const meta = getRouteMeta('/v', locale)!;
 ---
 
 <SectionLayout
-  currentPath="/v"
+  currentPath={currentPath}
+  locale={locale}
   world="V Ecosystem"
   title={meta.title}
   description={meta.description}
   theme="v"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
   immersive
 >
-  <VComputationalLab />
-  <SupportNote area="v-ecosystem" />
+  <VComputationalLab locale={locale} />
+  <SupportNote area="v-ecosystem" locale={locale} />
 </SectionLayout>

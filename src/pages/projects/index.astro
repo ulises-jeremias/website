@@ -1,19 +1,5 @@
 ---
-import SectionLayout from '@/layouts/SectionLayout.astro';
-import { Catalog } from '@/features/projects';
-import { getRouteMeta } from '@/data/routes';
-const meta = getRouteMeta('/projects')!;
+import { ProjectsPageView } from '@/features/projects';
 ---
 
-<SectionLayout
-  currentPath="/projects"
-  world="Projects"
-  title={meta.title}
-  description={meta.description}
-  theme="projects"
-  headerAccent="var(--nest-cyan)"
-  ogImage={meta.ogImage}
-  immersive
->
-  <Catalog />
-</SectionLayout>
+<ProjectsPageView locale="en" />

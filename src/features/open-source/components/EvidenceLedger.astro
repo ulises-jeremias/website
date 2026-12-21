@@ -1,29 +1,53 @@
 ---
 import {
-  evidenceItems,
   getEvidenceKindLabel,
   getEvidenceNotes,
   getEvidenceProvenanceLabel,
+  getLocalizedEvidenceItems,
 } from '@/data/open-source/index.js';
+import { getLocaleFromPath, t, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const isEs = resolvedLocale === 'es';
+const localizedItems = getLocalizedEvidenceItems(resolvedLocale);
 
 const notes = getEvidenceNotes().filter((n) => !n.startsWith('[refresh'));
+const localizedNotes = isEs
+  ? [
+      'Todas las URLs de origen apuntan a cuentas, organizaciones o búsquedas en GitHub accesibles públicamente.',
+      'Los forks de trabajo personal sin autoría upstream no se listan como proyectos mantenidos ni propios.',
+    ]
+  : notes;
+
 const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map((kind) => ({
   kind,
-  label: getEvidenceKindLabel(kind),
-  records: evidenceItems.filter((item) => item.kind === kind),
+  label: getEvidenceKindLabel(kind, resolvedLocale),
+  records: localizedItems.filter((item) => item.kind === kind),
 }));
+const recordWord = (count: number) =>
+  isEs ? (count === 1 ? 'registro' : 'registros') : count === 1 ? 'record' : 'records';
 ---
 
 <section class="oss-ledger" data-reveal aria-labelledby="oss-ledger-title" data-testid="oss-ledger">
   <header class="oss-ledger__header">
     <div>
-      <p class="oss-ledger__kicker">Primary record</p>
-      <h2 id="oss-ledger-title">Evidence ledger</h2>
+      <p class="oss-ledger__kicker">{isEs ? 'Registro primario' : 'Primary record'}</p>
+      <h2 id="oss-ledger-title">{dict.openSource.ledgerTitle}</h2>
       <p class="oss-ledger__lede">
-        Roles and merged work from the evidence cache, with a provenance link on every row.
+        {isEs
+          ? 'Roles y trabajo fusionado desde el caché de evidencia, con enlace de procedencia en cada fila.'
+          : 'Roles and merged work from the evidence cache, with a provenance link on every row.'}
       </p>
     </div>
-    <p class="oss-ledger__reading-key">Kind → subject → evidence → source</p>
+    <p class="oss-ledger__reading-key">
+      {isEs ? 'Tipo → sujeto → evidencia → fuente' : 'Kind → subject → evidence → source'}
+    </p>
   </header>
 
   <div class="oss-ledger__groups">
@@ -37,21 +61,24 @@ const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map
         <header class="oss-ledger__group-head">
           <h3 id={`evidence-${group.kind}-title`}>{group.label}</h3>
           <span>
-            {group.records.length} {group.records.length === 1 ? 'record' : 'records'}
+            {group.records.length} {recordWord(group.records.length)}
           </span>
         </header>
-        <ul class="oss-ledger__table" aria-label={`${group.label} contribution evidence`}>
+        <ul
+          class="oss-ledger__table"
+          aria-label={isEs ? `Evidencia de contribuciones: ${group.label}` : `${group.label} contribution evidence`}
+        >
           <li class="oss-ledger__row oss-ledger__row--head" aria-hidden="true">
-            <span>Subject</span>
-            <span>Evidence</span>
-            <span>Source</span>
+            <span>{isEs ? 'Sujeto' : 'Subject'}</span>
+            <span>{isEs ? 'Evidencia' : 'Evidence'}</span>
+            <span>{isEs ? 'Fuente' : 'Source'}</span>
           </li>
           {group.records.map((row) => (
             <li class="oss-ledger__row" data-evidence-trace-row>
               <span class="oss-ledger__subject">{row.subject}</span>
               <span class="oss-ledger__evidence">{row.summary ?? row.evidence}</span>
               <a href={row.href} target="_blank" rel="noopener noreferrer" data-testid="oss-row">
-                {getEvidenceProvenanceLabel(row.provenance)} ↗
+                {getEvidenceProvenanceLabel(row.provenance, resolvedLocale)} ↗
               </a>
             </li>
           ))}
@@ -60,11 +87,11 @@ const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map
     ))}
   </div>
 
-  {notes.length > 0 && (
+  {localizedNotes.length > 0 && (
     <div class="oss-ledger__notes">
-      <h3 class="oss-ledger__notes-label">Notes</h3>
+      <h3 class="oss-ledger__notes-label">{isEs ? 'Notas' : 'Notes'}</h3>
       <ul>
-        {notes.map((note) => (
+        {localizedNotes.map((note) => (
           <li>{note}</li>
         ))}
       </ul>
@@ -75,6 +102,7 @@ const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map
 <style>
   .oss-ledger {
     width: min(100% - 2 * var(--section-padding-x), 78rem);
+    max-width: 100%;
     margin: 0 auto;
     padding-block: 1rem 2.75rem;
     padding-inline: clamp(0.75rem, 2vw, 1.5rem);
@@ -83,9 +111,16 @@ const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map
 
   .oss-ledger__header {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-items: end;
     margin-bottom: 1rem;
+  }
+
+  .oss-ledger__header > *,
+  .oss-ledger__groups > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   @media (min-width: 820px) {
@@ -204,12 +239,13 @@ const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map
     }
 
     .oss-ledger__row {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   .oss-ledger__groups {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
@@ -255,6 +291,7 @@ const evidenceGroups = (['owned', 'maintained', 'org', 'external'] as const).map
 
   .oss-ledger__group-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
     gap: 1rem;

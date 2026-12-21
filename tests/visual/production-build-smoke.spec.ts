@@ -19,6 +19,21 @@ const STATIC_PAGE_ROUTES = [
   '/community/',
   '/blog/',
   '/sponsor/',
+  '/es/',
+  '/es/agentic/',
+  '/es/dotfiles/',
+  '/es/agentic-workstation/',
+  '/es/agent-toolkit/',
+  '/es/agentic-harness/',
+  '/es/hornero-os/',
+  '/es/v/',
+  '/es/create-awesome/',
+  '/es/projects/',
+  '/es/open-source/',
+  '/es/about/',
+  '/es/community/',
+  '/es/blog/',
+  '/es/sponsor/',
 ] as const;
 
 const REPRESENTATIVE_ASSETS = [

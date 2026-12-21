@@ -2,15 +2,13 @@
 import SectionLayout from '@/layouts/SectionLayout.astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import { getCanonicalUrl, getCanonicalUrlForSlug } from '@/data/routes';
-import { profile } from '@/data/profile';
-import { BlogReadingTools } from '@/features/blog';
-import { formatBlogDate } from '@/features/blog/lib/format-date';
-import '@/styles/blog.css';
-import '@/styles/blog-reading.css';
+import { getCanonicalUrl, getCanonicalUrlForSlug, localizePath } from '@/data/routes';
+import { getLocalizedProfile } from '@/data/profile';
+import { BlogPostView } from '@/features/blog';
+import { t } from '@/i18n';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const posts = await getCollection('blog', ({ data }) => !data.draft && (data.lang ?? 'en') === 'en');
 
   return posts.map((post) => ({
     params: { slug: post.id },
@@ -22,21 +20,25 @@ type Props = {
   post: CollectionEntry<'blog'>;
 };
 
+const locale = 'en';
+const dict = t(locale);
+const currentProfile = getLocalizedProfile(locale);
 const { post } = Astro.props as Props;
-
 const hasPost = Boolean(post);
 
 let Content: Awaited<ReturnType<typeof render>>['Content'] | null = null;
-let pageTitle = 'Note not found — Writing';
+let pageTitle = `Note not found — ${dict.blog.title}`;
 let pageDescription = 'This note has not been published yet. The writing desk is ready for future field notes.';
 let articleJsonLd: Record<string, unknown> | undefined;
 let ogType = 'website';
-const canonical = hasPost ? getCanonicalUrlForSlug(post.id) : getCanonicalUrl('/blog');
+const canonical = hasPost
+  ? getCanonicalUrlForSlug(post.id, undefined, locale)
+  : getCanonicalUrl(localizePath('/blog', locale), undefined);
 
 if (hasPost) {
   const rendered = await render(post);
   Content = rendered.Content;
-  pageTitle = post.data.title + ' — Writing';
+  pageTitle = `${post.data.title} — ${dict.blog.title}`;
   pageDescription = post.data.description;
   ogType = 'article';
   articleJsonLd = {
@@ -54,19 +56,19 @@ if (hasPost) {
     },
     author: {
       '@type': 'Person',
-      name: profile.displayName,
-      url: getCanonicalUrl('/'),
+      name: currentProfile.displayName,
+      url: getCanonicalUrl('/', undefined),
     },
     publisher: {
       '@type': 'Person',
-      name: profile.displayName,
-      url: getCanonicalUrl('/'),
+      name: currentProfile.displayName,
+      url: getCanonicalUrl('/', undefined),
     },
     url: canonical,
     isPartOf: {
       '@type': 'Blog',
-      name: 'Ulises Jeremias — Writing',
-      url: getCanonicalUrl('/blog'),
+      name: `${currentProfile.displayName} — ${dict.blog.title}`,
+      url: getCanonicalUrl('/blog', undefined),
     },
   };
 }
@@ -75,7 +77,8 @@ if (hasPost) {
 <SectionLayout
   title={pageTitle}
   description={pageDescription}
-  currentPath="/blog"
+  currentPath={localizePath('/blog', locale)}
+  locale={locale}
   theme="blog"
   headerAccent="var(--nest-blue)"
   world="Blog"
@@ -85,43 +88,5 @@ if (hasPost) {
   ogType={ogType}
   jsonLd={articleJsonLd}
 >
-  <div class="blog-page">
-    <div class="blog-page__inner">
-      <nav class="blog-page__nav" aria-label="Writing">
-        <a href="/blog">← Writing</a>
-        <span class="blog-page__nav-sep" aria-hidden="true">
-          ·
-        </span>
-        <a href="/rss.xml">RSS</a>
-      </nav>
-
-      {hasPost && Content ? (
-        <article itemscope itemtype="https://schema.org/BlogPosting">
-          <h1 class="blog-page__title" itemprop="headline">
-            {post.data.title}
-          </h1>
-          <p class="blog-post__meta">
-            <time datetime={post.data.pubDate.toISOString()} itemprop="datePublished">
-              {formatBlogDate(post.data.pubDate)}
-            </time>
-          </p>
-          <meta itemprop="description" content={post.data.description} />
-          <div class="blog-post__content blog-prose" itemprop="articleBody">
-            <Content />
-          </div>
-          <BlogReadingTools />
-        </article>
-      ) : (
-        <article>
-          <h1 class="blog-page__title">Note not found</h1>
-          <p>This note has not been published yet. The writing desk is ready for future field notes.</p>
-          <p>
-            <a class="blog-page__recovery" href="/blog">
-              Back to the blog index
-            </a>
-          </p>
-        </article>
-      )}
-    </div>
-  </div>
+  <BlogPostView locale={locale} post={post} Content={Content} />
 </SectionLayout>

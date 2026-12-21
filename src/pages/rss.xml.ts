@@ -9,16 +9,18 @@ export async function GET() {
     const blog = await getCollection('blog');
     items = blog
       .filter((p) => !p.data.draft)
-      .map(
-        (post) => `
+      .map((post) => {
+        const prefix = post.data.lang === 'es' ? '/es/blog' : '/blog';
+        const link = `${site}${prefix}/${post.id}/`;
+        return `
     <item>
       <title><![CDATA[${post.data.title}]]></title>
       <description><![CDATA[${post.data.description}]]></description>
-      <link>${site}/blog/${post.id}/</link>
-      <guid isPermaLink="true">${site}/blog/${post.id}/</guid>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
       <pubDate>${post.data.pubDate.toUTCString()}</pubDate>
-    </item>`,
-      )
+    </item>`;
+      })
       .join('');
   } catch {
     // Empty blog collection is valid — emit a well-formed channel with zero items.

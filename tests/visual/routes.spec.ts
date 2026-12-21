@@ -16,6 +16,21 @@ const routes = [
   '/agentic-harness',
   '/hornero-os',
   '/sponsor',
+  '/es/',
+  '/es/about',
+  '/es/agentic',
+  '/es/agent-toolkit',
+  '/es/dotfiles',
+  '/es/agentic-workstation',
+  '/es/v',
+  '/es/create-awesome',
+  '/es/community',
+  '/es/blog',
+  '/es/projects',
+  '/es/open-source',
+  '/es/agentic-harness',
+  '/es/hornero-os',
+  '/es/sponsor',
 ] as const;
 
 test.describe('route smoke', () => {

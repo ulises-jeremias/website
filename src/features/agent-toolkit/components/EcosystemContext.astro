@@ -1,23 +1,62 @@
 ---
-/**
- * Compact ecosystem-context strip. The canonical responsibility topology
- * lives on the Agentic Workstation route; this strip states the toolkit's
- * two verified edges and links there instead of repeating the diagram.
- */
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { toolkitMeta } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const copy =
+  locale === 'es'
+    ? {
+        title: 'Contexto del ecosistema agéntico',
+        bodyPrefix: 'Agent Toolkit se centra hoy en capacidades portables desde ',
+        bodyMid: ' y se combina con ',
+        bodyVeasel: 'Veasel Code (veasel.dev)',
+        bodyEnd: ' para estado local-first y ejecución en SQLite. El antiguo ',
+        harnessLabel: 'Agentic Harness',
+        bodyTail: ' evolucionó a un starter mínimo .veasel/, mientras ',
+        wsLabel: 'Agentic Workstation',
+        bodyEnd2: ' fue archivado y absorbido por HorneroConfig.',
+        linkLabel: 'Ver mapa actualizado de ingeniería agéntica',
+      }
+    : {
+        title: 'Agentic ecosystem context',
+        bodyPrefix: 'Agent Toolkit focuses on portable capabilities at ',
+        bodyMid: ' and pairs cleanly with ',
+        bodyVeasel: 'Veasel Code (veasel.dev)',
+        bodyEnd: ' for local-first SQLite execution state. The earlier ',
+        harnessLabel: 'Agentic Harness',
+        bodyTail: ' evolved into a minimal .veasel/ starter, while ',
+        wsLabel: 'Agentic Workstation',
+        bodyEnd2: ' is archived and absorbed into HorneroConfig.',
+        linkLabel: 'View the updated agentic engineering map',
+      };
 ---
 
 <aside class="atk-context" aria-labelledby="atk-context-title">
   <h2 id="atk-context-title" class="atk-context__title">
-    Ecosystem context
+    {copy.title}
   </h2>
   <p class="atk-context__body">
-    Agent Toolkit is one of three projects in the <a href="/agentic">Agentic Developer Stack</a>.{' '}
-    <a href="/agentic-workstation">Agentic Workstation</a> can provision its host dependencies, and the toolkit provides
-    capabilities and workspace commands to <a href="/agentic-harness">Agentic Harness</a>, which holds the persistent
-    workspace state.
+    {copy.bodyPrefix}
+    <a href={toolkitMeta.websiteUrl} target="_blank" rel="noopener noreferrer">
+      agent-toolkit.io ↗
+    </a>
+    {copy.bodyMid}
+    <a href={toolkitMeta.veaselUrl} target="_blank" rel="noopener noreferrer">
+      {copy.bodyVeasel} ↗
+    </a>
+    {copy.bodyEnd}
+    <a href={localizePath('/agentic-harness', locale)}>{copy.harnessLabel}</a>
+    {copy.bodyTail}
+    <a href={localizePath('/agentic-workstation', locale)}>{copy.wsLabel}</a>
+    {copy.bodyEnd2}
   </p>
   <p class="atk-context__link">
-    <a href="/agentic-workstation#dx-topology-title">View the full responsibility topology →</a>
+    <a href={localizePath('/agentic', locale)}>{copy.linkLabel} →</a>
   </p>
 </aside>
 
@@ -26,8 +65,8 @@
     max-width: min(100% - 3rem, 74rem);
     margin: 2rem auto;
     padding: 1rem 1.25rem;
-    border-inline-start: 2px solid var(--theme-accent-secondary, #38bdf8);
-    background: color-mix(in srgb, var(--theme-accent, #6b4a9c) 8%, transparent);
+    border-inline-start: 2px solid #38bdf8;
+    background: color-mix(in srgb, #38bdf8 7%, #0b0d12);
   }
 
   .atk-context__title {
@@ -42,13 +81,18 @@
 
   .atk-context__body {
     margin: 0.5rem 0 0;
-    max-inline-size: 62ch;
+    max-inline-size: 66ch;
     color: var(--color-text-muted);
-    line-height: 1.55;
+    line-height: 1.6;
+  }
+
+  .atk-context__body a,
+  .atk-context__link a {
+    color: #38bdf8;
   }
 
   .atk-context__link {
-    margin: 0.5rem 0 0;
+    margin: 0.65rem 0 0;
     font-size: 0.9rem;
   }
 </style>

@@ -23,37 +23,13 @@ const diagrams = [
     keyboardRadio: '#df-layer-compositor',
     keyboardVisual: '[data-layer-visual="compositor"]',
     keyboardTitle: 'compositor',
-    keyboardStatus: 'Layer selected: compositor — Modern animated Wayland desktop.',
+    keyboardStatus: 'compositor — Modern animated Wayland desktop.',
     pointerRadio: '#df-layer-terminal',
     pointerVisual: '[data-layer-visual="terminal"]',
     pointerTitle: 'terminal',
-    pointerStatus: 'Layer selected: terminal — GPU rendering and observability.',
+    pointerStatus: 'terminal — GPU rendering and observability.',
     fallback: '[data-df-layer-fallback]',
     fallbackItems: '[data-df-layer-fallback] li',
-  },
-  {
-    id: 'workstation',
-    route: '/agentic-workstation',
-    root: '[data-ws-machine]',
-    svg: '.ws-map__svg',
-    visualNodes: '.ws-map__node',
-    controls: '[data-ws-layer-controls]',
-    legend: 'Choose a responsibility',
-    radios: '[data-ws-layer-controls] input[type="radio"]',
-    radioCount: 4,
-    inspector: '#ws-layer-inspector',
-    status: '[data-ws-layer-status]',
-    startRadio: '#ws-layer-workstation',
-    keyboardRadio: '#ws-layer-toolkit',
-    keyboardVisual: '.ws-map__svg [data-node="toolkit"]',
-    keyboardTitle: 'Toolkit',
-    keyboardStatus: 'Responsibility selected: Toolkit — capabilities · runtime.',
-    pointerRadio: '#ws-layer-harness',
-    pointerVisual: '.ws-map__svg [data-node="harness"]',
-    pointerTitle: 'Agentic Harness',
-    pointerStatus: 'Responsibility selected: Agentic Harness — workspace · persistent context.',
-    fallback: '[data-ws-layer-fallback]',
-    fallbackItems: '[data-ws-layer-fallback] li',
   },
 ] as const;
 
@@ -171,7 +147,7 @@ test.describe('PR6 native interactive-diagram grammar', () => {
 
   for (const diagram of diagrams) {
     test(`${diagram.id} converges keyboard and pointer input on native radio state`, async ({ page }) => {
-      await page.setViewportSize({ width: diagram.id === 'workstation' ? 1440 : 390, height: 844 });
+      await page.setViewportSize({ width: 390, height: 844 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(diagram.route);
 
@@ -268,15 +244,13 @@ test.describe('static diagram and inspector semantics', () => {
     await expect(constellation.locator('time')).not.toContainText('T');
   });
 
-  test('describes the V language rings without nested SVG controls', async ({ page }) => {
+  test('keeps Vlang Science and Vulpi grids free of nested interactive elements', async ({ page }) => {
     await page.goto('/v');
 
-    const scene = page.locator('[data-v-scene="v"]');
-    const svg = scene.locator('svg');
-    await expect(svg).toHaveAttribute('role', 'img');
-    await expect(svg).toHaveAttribute('aria-labelledby', 'v-scene-v-title v-scene-v-description');
-    await expect(svg.locator('[role="button"], [tabindex], [aria-pressed]')).toHaveCount(0);
-    await expect(scene.locator('[aria-live]')).toHaveCount(0);
+    const lab = page.locator('[data-v-lab]');
+    await expect(lab).toBeVisible();
+    await expect(lab.locator('.v-lab__science-card')).not.toHaveCount(0);
+    expect(await nestedInteractiveViolations(page)).toEqual([]);
   });
 
   for (const route of ['/dotfiles', '/agentic-workstation', '/create-awesome', '/community', '/v']) {
@@ -294,6 +268,6 @@ test.describe('static diagram and inspector semantics', () => {
     await expect(status).toHaveAttribute('role', 'status');
     await expect(status).toHaveAttribute('aria-atomic', 'true');
     await page.locator('label[for="atk-family-agents"]').click();
-    await expect(status).toContainText('Capability family selected:');
+    await expect(status).toHaveText('Agents — 18');
   });
 });

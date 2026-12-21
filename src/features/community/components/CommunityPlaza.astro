@@ -3,38 +3,61 @@ import { SceneInspector, VisualNode, WorldDock } from '@/shared/components/visua
 import '@/shared/components/visual/visual.css';
 import ContributionExplorer from './ContributionExplorer.astro';
 import CommunityWorkshopMap from './CommunityWorkshopMap.astro';
-import {
-  activeWorkshopProjects,
-  communityMeta,
-  ecosystemLabels,
-  incubatingProjects,
-  moderationItems,
-  supportChannels,
-} from '../data/index.js';
+import { getLocalizedCommunityData } from '../data/index.js';
+import { getLocaleFromPath, localizePath, t, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const isEs = resolvedLocale === 'es';
+const dict = t(resolvedLocale);
+const data = getLocalizedCommunityData(resolvedLocale);
 
 const nodes = [
   {
     id: 'discord',
     name: 'Discord',
-    summary: 'Live questions and coordination across Digital Nest projects.',
-    areas: ['talk', 'coordinate', 'optional'],
-    ecosystem: 'workshop',
-    href: communityMeta.discordInviteUrl,
+    summary: isEs
+      ? 'Preguntas en vivo y coordinación entre proyectos de Digital Nest.'
+      : 'Live questions and coordination across Digital Nest projects.',
+    areas: isEs ? ['conversación', 'coordinación', 'opcional'] : ['talk', 'coordinate', 'optional'],
+    ecosystem: isEs ? 'taller' : 'workshop',
+    cluster: 'community',
+    href: data.meta.discordInviteUrl,
     kind: 'discord' as const,
   },
-  ...activeWorkshopProjects.map((p) => ({
+  ...data.projects.map((p) => ({
     id: p.id,
     name: p.name,
     summary: p.summary,
     areas: p.contributionAreas.slice(0, 4),
-    ecosystem: ecosystemLabels[p.ecosystem],
-    href: p.worldPath ?? (p.repo ? `https://github.com/${p.repo}` : (p.website ?? '#')),
+    ecosystem: data.ecosystemLabels[p.ecosystem],
+    cluster:
+      p.ecosystem === 'v-ecosystem'
+        ? 'v'
+        : p.ecosystem === 'create-awesome'
+          ? 'create'
+          : p.ecosystem === 'personal-dx'
+            ? 'dx'
+            : p.ecosystem === 'lab'
+              ? 'incubating'
+              : 'agents',
+    href: p.worldPath
+      ? localizePath(p.worldPath, resolvedLocale)
+      : p.repo
+        ? `https://github.com/${p.repo}`
+        : (p.website ?? '#'),
     kind: 'project' as const,
   })),
 ];
 
-const defaultNode = nodes.find((n) => n.id === 'agent-toolkit') ?? nodes[1] ?? nodes[0]!;
+const defaultNode =
+  nodes.find((n) => n.id === 'veasel-code') ?? nodes.find((n) => n.id === 'agent-toolkit') ?? nodes[0]!;
 const nodesJson = JSON.stringify(nodes);
+const newTabLabel = isEs ? ' (abre en pestaña nueva)' : ' (opens in a new tab)';
 ---
 
 <section
@@ -42,55 +65,58 @@ const nodesJson = JSON.stringify(nodes);
   aria-labelledby="cm-plaza-title"
   data-cm-plaza
   data-nodes={nodesJson}
+  data-open-label={isEs ? 'Abrir' : 'Open'}
+  data-discord-label={dict.community.discordCta}
+  data-status-template={isEs ? 'Estación seleccionada: {name}.' : 'Station selected: {name}.'}
   data-testid="community-plaza"
 >
   <header class="cm-plaza__header">
     <div class="cm-plaza__header-copy">
-      <p class="cm-plaza__eyebrow">Digital Nest · shared workshop</p>
+      <p class="cm-plaza__eyebrow">{dict.community.eyebrow}</p>
       <h1 id="cm-plaza-title" class="cm-plaza__title">
-        Digital Nest Community
+        {dict.community.title}
       </h1>
-      <p class="cm-plaza__lede">
-        One Discord server hosts every project in this atlas — it is a workshop, not a support desk for one tool. The
-        plaza below maps its five neighborhoods — Linux desktops, agentic tooling, Create Awesome, the V ecosystem, and
-        incubating work — pick one to see what people build there and where to jump in.
-      </p>
+      <p class="cm-plaza__lede">{dict.community.lead}</p>
     </div>
-    <aside class="cm-plaza__header-note" aria-label="How to read the community plaza">
-      <p class="cm-plaza__kicker">Map legend</p>
+    <aside
+      class="cm-plaza__header-note"
+      aria-label={isEs ? 'Cómo leer la plaza comunitaria' : 'How to read the community plaza'}
+    >
+      <p class="cm-plaza__kicker">{isEs ? 'Leyenda del mapa' : 'Map legend'}</p>
       <p>
-        The plaza is a route map, not a member counter. Choose a station to inspect its work, then use GitHub for the
-        durable trail.
+        {isEs
+          ? 'La plaza es un mapa de rutas, no un contador de miembros. Elige una estación para inspeccionar el trabajo y usa GitHub para el registro durable.'
+          : 'The plaza is a route map, not a member counter. Choose a station to inspect its work, then use GitHub for the durable trail.'}
       </p>
-      <a href="#find-something">Find a contribution path ↘</a>
+      <a href="#find-something">{isEs ? 'Buscar un camino de contribución ↘' : 'Find a contribution path ↘'}</a>
     </aside>
   </header>
 
-  <ul class="cm-plaza__principles" aria-label="Workshop principles">
-    <li>One Discord · many projects</li>
-    <li>Cross-pollination</li>
-    <li>Talk in Discord · trail on GitHub</li>
+  <ul class="cm-plaza__principles" aria-label={isEs ? 'Principios del taller' : 'Workshop principles'}>
+    <li>{isEs ? 'Un Discord · muchos proyectos' : 'One Discord · many projects'}</li>
+    <li>{isEs ? 'Cruce entre ecosistemas' : 'Cross-pollination'}</li>
+    <li>{isEs ? 'Discord para conversar · GitHub para el registro' : 'Talk in Discord · trail on GitHub'}</li>
   </ul>
 
   <div class="cm-plaza__discord" data-cm-discord>
-    <p class="cm-plaza__kicker">Start here · shared Discord</p>
+    <p class="cm-plaza__kicker">{isEs ? 'Empieza aquí · Discord compartido' : 'Start here · shared Discord'}</p>
     <a
       class="cm-plaza__discord-cta"
-      href={communityMeta.discordInviteUrl}
+      href={data.meta.discordInviteUrl}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Join the Discord (opens in a new tab)"
+      aria-label={`${dict.community.discordCta}${newTabLabel}`}
     >
-      Join the Discord
+      {dict.community.discordCta}
     </a>
-    <span>{communityMeta.communityDistinctNote}</span>
+    <span>{data.meta.communityDistinctNote}</span>
   </div>
 
   <div class="vf-scene cm-plaza__scene">
     <div class="vf-stage cm-plaza__stage">
-      <CommunityWorkshopMap />
+      <CommunityWorkshopMap locale={resolvedLocale} />
 
-      <div class="cm-plaza__nodes" role="list" aria-label="Plaza stations">
+      <div class="cm-plaza__nodes" role="list" aria-label={isEs ? 'Estaciones de la plaza' : 'Plaza stations'}>
         {nodes.map((node) => (
           <div role="listitem">
             <VisualNode
@@ -98,16 +124,16 @@ const nodesJson = JSON.stringify(nodes);
               label={node.name}
               pressed={node.id === defaultNode.id}
               disabled
-              accent={node.kind === 'discord' ? communityMeta.discordBlurple : undefined}
+              accent={node.kind === 'discord' ? data.meta.discordBlurple : undefined}
             />
           </div>
         ))}
       </div>
 
       <div class="cm-plaza__incubating">
-        <p class="cm-plaza__kicker">Incubating blueprints</p>
+        <p class="cm-plaza__kicker">{isEs ? 'Planos en incubación' : 'Incubating blueprints'}</p>
         <ul>
-          {incubatingProjects.map((p) => (
+          {data.incubating.map((p) => (
             <li>
               <strong>{p.workingTitle}</strong>
               <span> · {p.themes.slice(0, 2).join(' · ')}</span>
@@ -118,9 +144,9 @@ const nodesJson = JSON.stringify(nodes);
 
       <aside class="cm-plaza__static-index" data-cm-static-index aria-labelledby="cm-static-index-title">
         <p id="cm-static-index-title" class="cm-plaza__kicker">
-          Static station index
+          {isEs ? 'Índice estático de estaciones' : 'Static station index'}
         </p>
-        <ul aria-label="Community stations">
+        <ul aria-label={isEs ? 'Estaciones comunitarias' : 'Community stations'}>
           {nodes.map((node) => (
             <li>
               <strong>{node.name}</strong>
@@ -133,7 +159,7 @@ const nodesJson = JSON.stringify(nodes);
                 target={node.href.startsWith('http') ? '_blank' : undefined}
                 rel={node.href.startsWith('http') ? 'noopener noreferrer' : undefined}
               >
-                {node.kind === 'discord' ? 'Join the Discord' : 'Open station'}
+                {node.kind === 'discord' ? dict.community.discordCta : isEs ? 'Abrir estación' : 'Open station'}
               </a>
             </li>
           ))}
@@ -141,7 +167,12 @@ const nodesJson = JSON.stringify(nodes);
       </aside>
     </div>
 
-    <SceneInspector eyebrow="Station" title={defaultNode.name} id="cm-plaza-inspector" headingLevel={2}>
+    <SceneInspector
+      eyebrow={isEs ? 'Estación' : 'Station'}
+      title={defaultNode.name}
+      id="cm-plaza-inspector"
+      headingLevel={2}
+    >
       <p data-cm-copy>{defaultNode.summary}</p>
       <Fragment slot="meta">
         <div class="cm-plaza__meta" data-cm-meta>
@@ -153,7 +184,7 @@ const nodesJson = JSON.stringify(nodes);
             target={defaultNode.href.startsWith('http') ? '_blank' : undefined}
             rel={defaultNode.href.startsWith('http') ? 'noopener noreferrer' : undefined}
           >
-            {defaultNode.kind === 'discord' ? 'Join the Discord' : 'Open'}
+            {defaultNode.kind === 'discord' ? dict.community.discordCta : isEs ? 'Abrir' : 'Open'}
           </a>
         </div>
       </Fragment>
@@ -162,15 +193,19 @@ const nodesJson = JSON.stringify(nodes);
 
   <p class="visually-hidden" role="status" aria-atomic="true" data-cm-status></p>
 
-  <ContributionExplorer />
+  <ContributionExplorer locale={resolvedLocale} />
 
   <section class="cm-plaza__details">
-    <h2 class="cm-plaza__label">Community basics</h2>
-    <p>{communityMeta.metricsPolicy}</p>
-    <p>Invite verified · discord.gg/bR5VyATgka · voluntary participation.</p>
-    <h3 class="cm-plaza__basics-h">Support</h3>
+    <h2 class="cm-plaza__label">{isEs ? 'Bases de la comunidad' : 'Community basics'}</h2>
+    <p>{data.meta.metricsPolicy}</p>
+    <p>
+      {isEs
+        ? 'Invitación verificada · discord.gg/bR5VyATgka · participación voluntaria.'
+        : 'Invite verified · discord.gg/bR5VyATgka · voluntary participation.'}
+    </p>
+    <h3 class="cm-plaza__basics-h">{isEs ? 'Canales de apoyo' : 'Support'}</h3>
     <ul>
-      {supportChannels.map((channel) => (
+      {data.supportChannels.map((channel) => (
         <li>
           <a
             href={channel.href}
@@ -183,17 +218,17 @@ const nodesJson = JSON.stringify(nodes);
         </li>
       ))}
     </ul>
-    <h3 class="cm-plaza__basics-h">Moderation &amp; privacy</h3>
+    <h3 class="cm-plaza__basics-h">{dict.community.moderationTitle}</h3>
     <ul>
-      {moderationItems.map((item) => (
+      {data.moderationItems.map((item) => (
         <li>
           <strong>{item.title}</strong> — {item.description}
         </li>
       ))}
     </ul>
     <p>
-      CoC example:
-      <a href={communityMeta.exampleCodeOfConductUrl} target="_blank" rel="noopener noreferrer">
+      {isEs ? 'Ejemplo de Código de Conducta:' : 'CoC example:'}
+      <a href={data.meta.exampleCodeOfConductUrl} target="_blank" rel="noopener noreferrer">
         {' '}
         CODE_OF_CONDUCT ↗{' '}
       </a>
@@ -201,9 +236,9 @@ const nodesJson = JSON.stringify(nodes);
   </section>
 
   <WorldDock label="Dock">
-    <a href="#find-something">Find issues</a>
-    <a href="/projects">Projects</a>
-    <a href="/open-source">Open Source</a>
+    <a href="#find-something">{isEs ? 'Buscar issues' : 'Find issues'}</a>
+    <a href={localizePath('/projects', resolvedLocale)}>{dict.nav.projects}</a>
+    <a href={localizePath('/open-source', resolvedLocale)}>{dict.nav.openSource}</a>
   </WorldDock>
 </section>
 
@@ -550,6 +585,7 @@ const nodesJson = JSON.stringify(nodes);
     summary: string;
     areas: string[];
     ecosystem: string;
+    cluster?: string;
     href: string;
     kind: 'discord' | 'project';
   };
@@ -576,8 +612,10 @@ const nodesJson = JSON.stringify(nodes);
       if (ecoEl) ecoEl.textContent = node.ecosystem;
       if (areasEl) areasEl.textContent = node.areas.join(' · ');
       if (linkEl) {
+        const openLabel = root.dataset.openLabel || 'Open';
+        const discordLabel = root.dataset.discordLabel || 'Join the Discord';
         linkEl.href = node.href;
-        linkEl.textContent = node.kind === 'discord' ? 'Join the Discord' : 'Open';
+        linkEl.textContent = node.kind === 'discord' ? discordLabel : openLabel;
         linkEl.dataset.kind = node.kind;
         if (node.kind === 'discord' || node.href.startsWith('http')) {
           linkEl.target = '_blank';
@@ -587,20 +625,11 @@ const nodesJson = JSON.stringify(nodes);
           linkEl.removeAttribute('rel');
         }
       }
-      if (announce && statusEl) statusEl.textContent = `Station selected: ${node.name}.`;
-      const eco = (node.ecosystem || '').toLowerCase();
-      const cluster =
-        node.kind === 'discord'
-          ? 'community'
-          : eco.includes('v')
-            ? 'v'
-            : eco.includes('create')
-              ? 'create'
-              : eco.includes('dx') || eco.includes('dot') || eco.includes('workstation')
-                ? 'dx'
-                : eco.includes('incubating')
-                  ? 'incubating'
-                  : 'agents';
+      if (announce && statusEl) {
+        const statusTpl = root.dataset.statusTemplate || 'Station selected: {name}.';
+        statusEl.textContent = statusTpl.replace('{name}', node.name);
+      }
+      const cluster = node.cluster || 'agents';
       root.querySelectorAll<SVGGElement>('[data-cm-cluster]').forEach((g) => {
         g.classList.toggle('is-lit', g.dataset.cmCluster === cluster);
       });

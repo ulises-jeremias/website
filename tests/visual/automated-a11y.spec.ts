@@ -39,6 +39,21 @@ const PRIMARY_ROUTES = [
   '/hornero-os',
   '/sponsor',
   '/404.html',
+  '/es/',
+  '/es/about',
+  '/es/agentic',
+  '/es/dotfiles',
+  '/es/agentic-workstation',
+  '/es/agent-toolkit',
+  '/es/v',
+  '/es/create-awesome',
+  '/es/community',
+  '/es/blog',
+  '/es/projects',
+  '/es/open-source',
+  '/es/agentic-harness',
+  '/es/hornero-os',
+  '/es/sponsor',
 ] as const;
 
 // Rules already verified by dedicated specs — skip to avoid duplicate noise.

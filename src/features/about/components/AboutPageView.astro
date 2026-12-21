@@ -1,0 +1,535 @@
+---
+import AboutSystemsOrbit from './AboutSystemsOrbit.astro';
+import '../../../pages/about/about.css';
+import { getLocalizedProfile } from '@/data/profile';
+import { getLocalizedHomepagePortfolioAreas } from '@/data/portfolio';
+import { localizePath, t, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
+const isEs = locale === 'es';
+const dict = t(locale);
+const currentProfile = getLocalizedProfile(locale);
+const focusAreas = getLocalizedHomepagePortfolioAreas(locale);
+const newTabSuffix = isEs ? ' (abre en pestaña nueva)' : ' (opens in new tab)';
+
+type TrajectoryStage = {
+  id: string;
+  tone: string;
+  period: string;
+  mapLabel: string;
+  mapShort: string;
+  heading: string;
+  body: string;
+  links: { href: string; label: string; external?: boolean }[];
+};
+
+const trajectory: TrajectoryStage[] = isEs
+  ? [
+      {
+        id: 'foundations',
+        tone: 'cyan',
+        period: 'Bases',
+        mapLabel: 'Herramientas DX',
+        mapShort: 'HERR. DX',
+        heading: 'Las herramientas nacen en la mesa de trabajo',
+        body: 'Empecé construyendo utilidades CLI, automatización y un escritorio Linux que reconstruía a mano hasta hacerlo declarativo. Ese camino también incluye la coautoría y mantenimiento de Gura, un formato de configuración legible para humanos.',
+        links: [{ href: 'https://gura.netlify.app', label: 'Gura', external: true }],
+      },
+      {
+        id: 'v-science',
+        tone: 'blue',
+        period: 'Desde 2019',
+        mapLabel: 'Vlang Science y Vulpi',
+        mapShort: 'V + CIENCIA',
+        heading: 'Construir un ecosistema científico y visual en V',
+        body: 'Fundé Vlang Science en 2019 y hoy coordino 14 repositorios activos: VSL para cálculo científico, VTL para tensores y autograd, y herramientas como Studio, VDL, VQL y VPQC, junto a Vulpi para apps de escritorio en V, RxV y setup-v (absorbiendo el legado de cmathl dentro de VSL).',
+        links: [
+          { href: localizePath('/v', locale), label: 'Explorar V y Vlang Science' },
+          { href: 'https://vulpi-apps.github.io', label: 'Vulpi', external: true },
+        ],
+      },
+      {
+        id: 'composition',
+        tone: 'orange',
+        period: 'Desde 2020',
+        mapLabel: 'Composición de apps',
+        mapShort: 'COMPOSICIÓN',
+        heading: 'Componer aplicaciones por piezas',
+        body: 'Create Awesome Node App nació en 2020 para combinar una plantilla base con extensiones en lugar de copiar starters. Sus hermanos en Python, V y Rust comparten ese modelo, y sigo manteniendo Recoil DevTools.',
+        links: [{ href: localizePath('/create-awesome', locale), label: 'Explorar Create Awesome' }],
+      },
+      {
+        id: 'linux',
+        tone: 'pink',
+        period: 'HorneroConfig → HorneroOS v0.3.0',
+        mapLabel: 'Sistemas Linux',
+        mapShort: 'HORNERO OS',
+        heading: 'Un sistema Linux propio y reproducible',
+        body: 'HorneroConfig sigue siendo mi overlay declarativo con chezmoi sobre Hyprland, Wayland y Quickshell, y evolucionó hacia HorneroOS v0.3.0: una distribución basada en Arch Linux con variantes Desktop, Studio y Gaming, instalador Calamares e ISO en vivo (absorbiendo el prototipo anterior de Royal-Linux y el setup Linux de Workstation).',
+        links: [
+          { href: 'https://www.horneroos.com', label: 'horneroos.com', external: true },
+          { href: localizePath('/hornero-os', locale), label: 'HorneroOS' },
+          { href: localizePath('/dotfiles', locale), label: 'HorneroConfig' },
+        ],
+      },
+      {
+        id: 'agentic',
+        tone: 'magenta',
+        period: 'Actualidad',
+        mapLabel: 'Veasel Code y agentes',
+        mapShort: 'VEASEL CODE',
+        heading: 'Llevar la ingeniería de sistemas al coding agéntico',
+        body: 'Mi foco principal hoy es Veasel Code (veasel.dev), un entorno y harness de código asistido por agentes que continúa el modelo de contexto persistente iniciado en Agentic Harness, junto a Agent Toolkit (agent-toolkit.io) para distribuir skills, agentes y loops entre asistentes.',
+        links: [
+          { href: 'https://veasel.dev', label: 'veasel.dev', external: true },
+          { href: 'https://agent-toolkit.io', label: 'agent-toolkit.io', external: true },
+          { href: localizePath('/agentic', locale), label: 'Stack agéntico' },
+        ],
+      },
+    ]
+  : [
+      {
+        id: 'foundations',
+        tone: 'cyan',
+        period: 'Foundations',
+        mapLabel: 'Developer tooling',
+        mapShort: 'DEV TOOLING',
+        heading: 'Developer tools begin at the workbench',
+        body: 'I started with command-line tools, automation, and a Linux desktop I kept rebuilding by hand until it became declarative. That foundation also includes co-authoring and maintaining Gura, a human-readable configuration format.',
+        links: [{ href: 'https://gura.netlify.app', label: 'Gura', external: true }],
+      },
+      {
+        id: 'v-science',
+        tone: 'blue',
+        period: 'Since 2019',
+        mapLabel: 'Vlang Science & Vulpi',
+        mapShort: 'V + SCIENCE',
+        heading: 'Give V a scientific and desktop ecosystem',
+        body: 'I founded Vlang Science in 2019 and steward its 14 active repositories: VSL for scientific computing, VTL for tensors and autograd, and packages like Studio, VDL, VQL, and VPQC — alongside Vulpi for V desktop apps, RxV reactive streams, and setup-v (with early cmathl work absorbed into VSL).',
+        links: [
+          { href: localizePath('/v', locale), label: 'Explore V & Vlang Science' },
+          { href: 'https://vulpi-apps.github.io', label: 'Vulpi', external: true },
+        ],
+      },
+      {
+        id: 'composition',
+        tone: 'orange',
+        period: 'Since 2020',
+        mapLabel: 'App composition',
+        mapShort: 'APP COMPOSE',
+        heading: 'Compose applications from parts',
+        body: 'Create Awesome Node App began in 2020 as a way to combine a base template with extensions instead of copying static starters. Python, V, and Rust siblings share that model, alongside ongoing maintenance of Recoil DevTools.',
+        links: [{ href: localizePath('/create-awesome', locale), label: 'Explore Create Awesome' }],
+      },
+      {
+        id: 'linux',
+        tone: 'pink',
+        period: 'HorneroConfig → HorneroOS v0.3.0',
+        mapLabel: 'Linux systems',
+        mapShort: 'HORNERO OS',
+        heading: 'Ship a reproducible Arch + Wayland Linux system',
+        body: 'HorneroConfig remains my personal chezmoi overlay for Hyprland and Quickshell, and grew into HorneroOS v0.3.0 — a full Arch-based Linux OS with Desktop, Studio, and Gaming variants, Calamares installer, and live ISOs (absorbing earlier Royal-Linux and Workstation OS setup work).',
+        links: [
+          { href: 'https://www.horneroos.com', label: 'horneroos.com', external: true },
+          { href: localizePath('/hornero-os', locale), label: 'HorneroOS' },
+          { href: localizePath('/dotfiles', locale), label: 'HorneroConfig' },
+        ],
+      },
+      {
+        id: 'agentic',
+        tone: 'magenta',
+        period: 'Now',
+        mapLabel: 'Veasel Code & agents',
+        mapShort: 'VEASEL CODE',
+        heading: 'Carry systems thinking into agentic engineering',
+        body: 'My flagship active project is Veasel Code (veasel.dev), an agentic coding harness that advances the persistent workspace-context discipline pioneered in Agentic Harness, paired with Agent Toolkit (agent-toolkit.io) for portable skills, agents, and loops.',
+        links: [
+          { href: 'https://veasel.dev', label: 'veasel.dev', external: true },
+          { href: 'https://agent-toolkit.io', label: 'agent-toolkit.io', external: true },
+          { href: localizePath('/agentic', locale), label: 'Agentic Stack' },
+        ],
+      },
+    ];
+
+const values = isEs
+  ? [
+      {
+        title: 'Menos fricción',
+        body: 'Una herramienta se gana su lugar cuando elimina un paso repetitivo, no cuando agrega complejidad.',
+      },
+      {
+        title: 'Control para quien desarrolla',
+        body: 'La automatización debe servir a la persona que la opera: procedencia, configuración y salidas claras.',
+      },
+      {
+        title: 'Piezas componibles',
+        body: 'Módulos pequeños con límites claros sobreviven al próximo asistente, framework o máquina.',
+      },
+      {
+        title: 'Reproducible por defecto',
+        body: 'Los entornos se declaran, versionan y reconstruyen — nunca se ensamblan dos veces a mano.',
+      },
+      {
+        title: 'Trabajo en público',
+        body: 'Las decisiones, ADRs y el historial viven en los repositorios para que cualquiera pueda verificarlos.',
+      },
+    ]
+  : [
+      {
+        title: 'Less friction',
+        body: 'A tool earns its place when it removes a step people repeat, not when it adds a feature.',
+      },
+      {
+        title: 'Developer control',
+        body: 'Automation should serve the person using it. Provenance, configuration, and exits stay visible.',
+      },
+      {
+        title: 'Composable pieces',
+        body: 'Small parts with clear boundaries outlive the next assistant, framework, or machine.',
+      },
+      {
+        title: 'Reproducible by default',
+        body: 'Environments are declared, versioned, and rebuilt — never assembled by hand twice.',
+      },
+      {
+        title: 'Work in public',
+        body: 'Decisions, ADRs, and history live in the repositories, where anyone can check them.',
+      },
+    ];
+
+const roleGroups = isEs
+  ? [
+      {
+        kind: 'employment',
+        title: 'Trabajo profesional',
+        note: 'El trabajo privado para clientes se mantiene confidencial y no se publica en este sitio.',
+      },
+      {
+        kind: 'open-source',
+        title: 'Código abierto',
+        note: 'Cada rol enlaza con sus organizaciones y repositorios públicos verificables.',
+      },
+      {
+        kind: 'community',
+        title: 'Comunidad',
+        note: 'Las comunidades abiertas son independientes de mi empleador y abiertas a todo el mundo.',
+      },
+    ]
+  : [
+      { kind: 'employment', title: 'Work', note: 'Client work stays private and is not shown on this site.' },
+      {
+        kind: 'open-source',
+        title: 'Open source',
+        note: 'Roles are linked to their public organizations and repositories.',
+      },
+      {
+        kind: 'community',
+        title: 'Community',
+        note: 'Community work is open to anyone and separate from my employer.',
+      },
+    ];
+---
+
+<div class="about-page">
+  <div class="about-page__inner">
+    <header class="about-hero" data-testid="about-hero">
+      <div class="about-hero__identity">
+        <p class="about-page__kicker">
+          Digital Nest <span aria-hidden="true">/</span> {dict.about.eyebrow}
+        </p>
+        <h1 class="about-hero__title">{currentProfile.displayName}</h1>
+        <p class="about-hero__role">
+          {currentProfile.title}
+          <span aria-hidden="true"> · </span>
+          {isEs ? 'creador open-source' : 'open-source builder'}
+        </p>
+        <p class="about-hero__lead">{currentProfile.summary}</p>
+        <p class="about-hero__location">
+          <span class="about-hero__location-mark" aria-hidden="true"></span>
+          {currentProfile.location}
+        </p>
+        <nav
+          class="about-hero__actions"
+          aria-label={isEs ? 'Explorar mi trabajo y contactarme' : 'Explore my work and contact me'}
+        >
+          <a class="about-hero__primary-link" href={localizePath('/projects', locale)}>
+            {isEs ? 'Explorar proyectos' : 'Explore the work'}
+          </a>
+          <a href={localizePath('/open-source', locale)}>
+            {isEs ? 'Rastrear evidencia open-source' : 'Trace the open-source work'}
+          </a>
+        </nav>
+      </div>
+      <AboutSystemsOrbit stages={trajectory} locale={locale} />
+    </header>
+
+    <section class="about-trajectory" aria-labelledby="about-trajectory-title">
+      <nav
+        class="about-path"
+        aria-label={isEs ? 'Trayectoria de sistemas' : 'Build trajectory'}
+        data-testid="about-build-path"
+      >
+        <p class="about-path__label">{isEs ? 'Un hilo común en todo el trabajo' : 'One thread through the work'}</p>
+        <p class="about-path__thesis">
+          {isEs ? 'Hacer cada capa más fácil de trabajar.' : 'Make every layer easier to work with.'}
+        </p>
+        <ol class="about-path__stops">
+          {trajectory.map((stage) => (
+            <li class="about-path__stop" data-tone={stage.tone}>
+              <a href={`#trajectory-${stage.id}`}>
+                <span class="about-path__node" aria-hidden="true" />
+                <span>{stage.mapLabel}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <header class="about-section-heading">
+        <p class="about-page__kicker">
+          {isEs ? 'Desde la estación de trabajo hacia afuera' : 'From the workstation outward'}
+        </p>
+        <h2 id="about-trajectory-title">{dict.about.trajectoryTitle}</h2>
+        <p>
+          {isEs
+            ? 'Los proyectos atraviesan sistemas operativos, lenguajes, aplicaciones y flujos agénticos. El hilo común es lograr que todas esas capas trabajen juntas sin quitar el control a quien las usa.'
+            : 'The projects move across environments, languages, applications, and agentic workflows. The common thread is to make these layers work together and leave the person in control.'}
+        </p>
+      </header>
+      <ol class="about-stations" data-testid="about-trajectory">
+        {trajectory.map((stage) => (
+          <li class="about-station" id={`trajectory-${stage.id}`} data-tone={stage.tone}>
+            <article aria-labelledby={`trajectory-title-${stage.id}`}>
+              <p class="about-station__period">{stage.period}</p>
+              <h3 id={`trajectory-title-${stage.id}`}>{stage.heading}</h3>
+              <p class="about-station__body">{stage.body}</p>
+              {stage.links.length > 0 && (
+                <ul
+                  class="about-station__links"
+                  aria-label={isEs ? `Enlaces de ${stage.mapLabel}` : `${stage.mapLabel} links`}
+                >
+                  {stage.links.map((link) => (
+                    <li>
+                      <a
+                        href={link.href}
+                        target={link.external ? '_blank' : undefined}
+                        rel={link.external ? 'noopener noreferrer' : undefined}
+                      >
+                        {link.label}
+                        <span aria-hidden="true"> ↗</span>
+                        {link.external && <span class="sr-only">{newTabSuffix}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="about-roles" aria-labelledby="about-roles-title">
+      <header class="about-section-heading about-section-heading--compact">
+        <p class="about-page__kicker">{isEs ? 'Cómo contribuyo' : 'How I contribute'}</p>
+        <h2 id="about-roles-title">{dict.about.rolesTitle}</h2>
+        <p>
+          {isEs
+            ? 'El empleo, el mantenimiento open-source y la comunidad se presentan como responsabilidades separadas.'
+            : 'Employment, open-source maintenance, and community work are shown as separate responsibilities.'}
+        </p>
+      </header>
+      <div class="about-role-groups">
+        {roleGroups.map((group) => (
+          <section class="about-role-group" aria-labelledby={`role-group-${group.kind}`}>
+            <h3 id={`role-group-${group.kind}`}>{group.title}</h3>
+            <ul>
+              {currentProfile.roles
+                .filter((role) => role.kind === group.kind)
+                .map((role) => (
+                  <li>
+                    <strong>{role.label}</strong>
+                    {role.organization && (
+                      <span>
+                        {role.href ? (
+                          <a href={role.href} target="_blank" rel="noopener noreferrer">
+                            {role.organization}
+                            <span class="sr-only">{newTabSuffix}</span>
+                          </a>
+                        ) : (
+                          role.organization
+                        )}
+                      </span>
+                    )}
+                  </li>
+                ))}
+            </ul>
+            <p>{group.note}</p>
+          </section>
+        ))}
+      </div>
+      <p class="about-roles__provenance">
+        {isEs
+          ? 'La autoría y el rol son explícitos en todo el sitio: trabajo propio, mantenimiento dentro de organizaciones como vlang o gura-conf y contribuciones externas llevan etiquetas distintas. '
+          : 'Project ownership is explicit throughout the site: work I own, work I maintain within organizations such as vlang or gura-conf, and upstream contributions are labelled differently. '}
+        <a href={localizePath('/open-source', locale)}>{dict.nav.openSource}</a>
+        {isEs ? ' enlaza directamente con la evidencia.' : ' links to the evidence.'}
+      </p>
+    </section>
+
+    <section class="about-focus" aria-labelledby="about-focus-title">
+      <header class="about-section-heading about-section-heading--compact">
+        <p class="about-page__kicker">{isEs ? 'Qué está activo hoy' : 'What is active across the portfolio'}</p>
+        <h2 id="about-focus-title">{dict.about.focusTitle}</h2>
+      </header>
+      <ul class="about-focus__areas">
+        {focusAreas.map((area) => (
+          <li>
+            <a href={localizePath(area.path, locale)}>
+              <strong>{area.title}</strong>
+              <span>{area.memberLinks.map((member) => member.title).join(' · ')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about-values" aria-labelledby="about-values-title">
+      <header class="about-section-heading about-section-heading--compact">
+        <p class="about-page__kicker">
+          {isEs ? 'Reglas de diseño detrás del código' : 'The design rules behind the work'}
+        </p>
+        <h2 id="about-values-title">{isEs ? 'Lo que priorizo' : 'What I care about'}</h2>
+      </header>
+      <ul class="about-values__list">
+        {values.map((value) => (
+          <li>
+            <h3>{value.title}</h3>
+            <p>{value.body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="about-contact-band" aria-label={isEs ? 'Soporte y contacto' : 'Support and contact'}>
+      <div class="about-support" aria-labelledby="about-support-title">
+        <p class="about-page__kicker">{isEs ? 'Soporte open-source' : 'Open-source support'}</p>
+        <h2 id="about-support-title">{isEs ? 'Ayudar a sostener el trabajo' : 'Help the work continue'}</h2>
+        <p>
+          {isEs
+            ? 'Los proyectos son libres y de código abierto. El patrocinio ayuda a financiar infraestructura, integraciones y hardware Linux de prueba. Todo apoyo se informa con transparencia y nunca compra una recomendación técnica.'
+            : 'The projects are free and open source. Support can fund integrations, infrastructure credits, or Linux hardware for testing. Sponsorship is disclosed and never buys a technical recommendation.'}
+        </p>
+        <p class="about-support__links">
+          <a class="about-hero__primary-link" href={localizePath('/sponsor', locale)}>
+            {dict.nav.sponsor}
+          </a>
+          <a href={currentProfile.links.sponsors} target="_blank" rel="noopener noreferrer">
+            GitHub Sponsors<span aria-hidden="true"> ↗</span>
+            <span class="sr-only">{newTabSuffix}</span>
+          </a>
+        </p>
+      </div>
+      <div class="about-contact" aria-labelledby="about-contact-title">
+        <p class="about-page__kicker">{isEs ? 'Iniciar una conversación' : 'Start a conversation'}</p>
+        <h2 id="about-contact-title">{dict.about.contactCta}</h2>
+        <p>{isEs ? 'El correo electrónico es el canal más directo:' : 'Email is the best way to reach me:'}</p>
+        <a class="about-contact__email" href={`mailto:${currentProfile.contact.email}`}>
+          {currentProfile.contact.email}
+        </a>
+        <ul class="about-contact__social">
+          {currentProfile.socials.map((social) => (
+            <li>
+              <a href={social.href} target="_blank" rel="noopener noreferrer">
+                {social.label}
+                <span class="sr-only">{newTabSuffix}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const path = document.querySelector<HTMLElement>('.about-path');
+  const stations = Array.from(document.querySelectorAll<HTMLElement>('.about-station[id^="trajectory-"]'));
+
+  if (path && stations.length > 0) {
+    const stops = new Map(
+      Array.from(path.querySelectorAll<HTMLElement>('.about-path__stop')).map((stop) => {
+        const link = stop.querySelector<HTMLAnchorElement>('a[href^="#trajectory-"]');
+        return [link?.hash.slice(1), stop] as const;
+      }),
+    );
+    const hasMatchingStops = stations.every((station) => stops.has(station.id));
+
+    if (hasMatchingStops) {
+      let currentStage: string | undefined;
+      let scheduledFrame: number | undefined;
+      const pathStops = path.querySelector<HTMLOListElement>('.about-path__stops');
+
+      const updateCurrentStage = () => {
+        scheduledFrame = undefined;
+        const readingLine = window.innerHeight * 0.55;
+        let nextStage: string | undefined;
+
+        for (const station of stations) {
+          const bounds = station.getBoundingClientRect();
+          if (bounds.top > readingLine) break;
+          nextStage = station.id;
+        }
+
+        const activeNode = nextStage
+          ? stops.get(nextStage)?.querySelector<HTMLElement>('.about-path__node')
+          : undefined;
+        let progress = '0px';
+        if (pathStops && activeNode) {
+          const nodeBounds = activeNode.getBoundingClientRect();
+          const listBounds = pathStops.getBoundingClientRect();
+          progress = `${Math.max(0, nodeBounds.top + nodeBounds.height / 2 - listBounds.top)}px`;
+        }
+
+        const stageChanged = nextStage !== currentStage;
+        currentStage = nextStage;
+
+        if (stageChanged) {
+          for (const station of stations) {
+            if (station.id === currentStage) {
+              station.dataset.current = 'true';
+            } else {
+              delete station.dataset.current;
+            }
+          }
+
+          for (const [stage, stop] of stops) {
+            const link = stop.querySelector('a');
+            if (stage === currentStage) {
+              stop.dataset.current = 'true';
+              link?.setAttribute('aria-current', 'step');
+            } else {
+              delete stop.dataset.current;
+              link?.removeAttribute('aria-current');
+            }
+          }
+        }
+
+        pathStops?.style.setProperty('--path-progress', progress);
+      };
+
+      const scheduleUpdate = () => {
+        if (scheduledFrame === undefined) {
+          scheduledFrame = window.requestAnimationFrame(updateCurrentStage);
+        }
+      };
+
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+      scheduleUpdate();
+    }
+  }
+</script>

@@ -147,3 +147,53 @@ thumbnail and social card are regenerated with `pnpm assets:featured` and
 `pnpm assets:social`. The repository currently classifies the first-party
 source and outputs under its MIT license. This engineering record is not legal
 approval; the broader owner review noted in this audit remains pending.
+
+## Amendment — 2026-12-21 (Verified Project Media Mirroring)
+
+To bring portfolio project pages and cards into alignment with each project's live website without runtime external image hotlinking or CC BY-NC mascot redistribution, verified MIT-licensed project marks and showcase visuals were mirrored under `public/media/projects/<slug>/` on 2026-12-21. Raster captures were resized to at most 1200 px wide and converted to WebP (`<= 100 KB` each) with aspect ratios preserved; crisp vector marks remain SVG.
+
+### Mirrored Assets (`public/media/projects/**`)
+
+| Local path                                                       | Source repository / URL                                                                              | License basis                                                  | Format & dimensions | Verified bytes |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------- | -------------: |
+| `public/media/projects/veasel/mark.svg`                          | `veasel-labs/website` (`public/mark.svg`)                                                            | MIT (`veasel-labs/website` `LICENSE`)                          | SVG `64x64`         |            224 |
+| `public/media/projects/veasel/desktop-focus-session.webp`        | `veasel-labs/website` (`public/screenshots/desktop-focus-session.png`)                               | MIT (`veasel-labs/website` `LICENSE`)                          | WebP `1200x750`     |         53,238 |
+| `public/media/projects/veasel/desktop-ops-board.webp`            | `veasel-labs/website` (`public/screenshots/desktop-ops-board.png`)                                   | MIT (`veasel-labs/website` `LICENSE`)                          | WebP `1200x750`     |         37,600 |
+| `public/media/projects/veasel/tui-obsidian.webp`                 | `veasel-labs/website` (`public/screenshots/tui-obsidian.png`)                                        | MIT (`veasel-labs/website` `LICENSE`)                          | WebP `1200x680`     |         52,372 |
+| `public/media/projects/agent-toolkit/og-portable.webp`           | `https://www.agent-toolkit.io/site/og-portable.png` (`ulises-jeremias/agent-toolkit`)                | MIT (`ulises-jeremias/agent-toolkit` `LICENSE`)                | WebP `1200x630`     |         28,566 |
+| `public/media/projects/hornero-os/cap-signal-01.webp`            | `HorneroOS/website` (`public/captures/cap-signal-01.png`)                                            | MIT (`HorneroOS/website` `LICENSE`)                            | WebP `1200x675`     |         92,136 |
+| `public/media/projects/hornero-os/cap-studio-02.webp`            | `HorneroOS/website` (`public/captures/cap-studio-02.png`)                                            | MIT (`HorneroOS/website` `LICENSE`)                            | WebP `1200x675`     |         58,350 |
+| `public/media/projects/hornero-os/cap-cc-04.webp`                | `HorneroOS/website` (`src/assets/captures/cap-cc-04.png`)                                            | MIT (`HorneroOS/website` `LICENSE`)                            | WebP `1200x750`     |         98,644 |
+| `public/media/projects/hornero-os/vm-welcome-arrival-1080p.webp` | `HorneroOS/website` (`public/captures/showcase/vm-welcome-arrival-1080p.webp`)                       | MIT (`HorneroOS/website` `LICENSE`)                            | WebP `1200x675`     |         40,848 |
+| `public/media/projects/hornero-os/buenos-aires-cyberpunk.webp`   | `HorneroOS/website` (`assets/brand/buenos-aires-cyberpunk.webp`)                                     | MIT (`HorneroOS/website` `LICENSE`)                            | WebP `1200x675`     |         94,340 |
+| `public/media/projects/dotfiles/header.webp`                     | `ulises-jeremias/dotfiles` (`static/header.png`)                                                     | MIT (`ulises-jeremias/dotfiles` `LICENSE`)                     | WebP `1200x400`     |         90,140 |
+| `public/media/projects/vlang-science/vsl-logo.svg`               | `vlang-science/vlang-science.github.io` (`public/assets/brand/vsl-logo.svg`)                         | MIT (`vlang-science/vsl` & org-owned portal)                   | SVG `512x512`       |          9,377 |
+| `public/media/projects/vlang-science/vtl-logo.svg`               | `vlang-science/vlang-science.github.io` (`public/assets/brand/vtl-logo.svg`)                         | MIT (`vlang-science/vtl` & org-owned portal)                   | SVG `512x512`       |          6,278 |
+| `public/media/projects/vlang-science/studio-logo.svg`            | `vlang-science/vlang-science.github.io` (`public/assets/brand/studio-logo.svg`)                      | MIT (`vlang-science/studio` & org-owned portal)                | SVG `512x512`       |          7,118 |
+| `public/media/projects/vlang-science/vdl-logo.svg`               | `vlang-science/vlang-science.github.io` (`public/assets/brand/vdl-logo.svg`)                         | MIT (`vlang-science/vdl` & org-owned portal)                   | SVG `512x512`       |          7,012 |
+| `public/media/projects/vlang-science/vql-logo.svg`               | `vlang-science/vlang-science.github.io` (`public/assets/brand/vql-logo.svg`)                         | MIT (`vlang-science/vql` & org-owned portal)                   | SVG `512x512`       |          6,191 |
+| `public/media/projects/vlang-science/vpqc-logo.svg`              | `vlang-science/vlang-science.github.io` (`public/assets/brand/vpqc-logo.svg`)                        | MIT (`vlang-science/vpqc` & org-owned portal)                  | SVG `512x512`       |          6,369 |
+| `public/media/projects/vlang-science/vsciml-logo.svg`            | `vlang-science/vlang-science.github.io` (`public/assets/brand/vsciml-logo.svg`)                      | MIT (`vlang-science/vsciml` & org-owned portal)                | SVG `512x512`       |          6,253 |
+| `public/media/projects/vlang-science/vsim-logo.svg`              | `vlang-science/vlang-science.github.io` (`public/assets/brand/vsim-logo.svg`)                        | MIT (`vlang-science/vsim` & org-owned portal)                  | SVG `512x512`       |          6,612 |
+| `public/media/projects/vulpi/vulpi-3d-hero.webp`                 | `vulpi-apps/website` (`public/brand/vulpi-3d-hero.jpg`)                                              | MIT (`vulpi-apps/website` `LICENSE`)                           | WebP `1200x675`     |         45,550 |
+| `public/media/projects/vulpi/vulpi-3d-architecture.webp`         | `vulpi-apps/website` (`public/brand/vulpi-3d-architecture.jpg`)                                      | MIT (`vulpi-apps/website` `LICENSE`)                           | WebP `1200x675`     |         63,068 |
+| `public/media/projects/create-awesome/cna-og.webp`               | `Create-Node-App/website` (`public/og-default.png`)                                                  | MIT (`Create-Node-App/create-node-app` & org-owned portal)     | WebP `1200x630`     |         35,636 |
+| `public/media/projects/create-awesome/cpa-og.webp`               | `Create-Python-App/website` (`public/og-default.png`)                                                | MIT (`Create-Python-App/create-python-app` & org-owned portal) | WebP `1200x630`     |         18,388 |
+| `public/media/projects/create-awesome/cva-og.webp`               | `Create-Vlang-App/website` (`public/og-default.png`)                                                 | MIT (`Create-Vlang-App/website` `LICENSE`)                     | WebP `1200x630`     |         26,200 |
+| `public/media/projects/create-awesome/cva-logo.svg`              | `Create-Vlang-App/website` (`public/brand/cva-logo.svg`)                                             | MIT (`Create-Vlang-App/website` `LICENSE`)                     | SVG `512x512`       |          6,439 |
+| `public/media/projects/gura/gura-thumbnail.png`                  | `https://gura.netlify.app/img/gura-thumbnail.png` (`gura-conf/gura` `static/img/gura-thumbnail.png`) | MIT (`gura-conf/gura` `LICENSE`)                               | PNG `64x64`         |          8,112 |
+| `public/media/projects/gura/gura-logo.webp`                      | `https://gura.netlify.app/img/logos/gura-500.png` (`gura-conf/gura` `static/img/logos/gura-500.png`) | MIT (`gura-conf/gura` `LICENSE`)                               | WebP `256x256`      |          3,286 |
+
+### Excluded CC BY-NC Mascot Derivatives
+
+During source inspection on 2026-12-21, the following upstream files were verified and intentionally **excluded** to preserve the strict exclusion of `vlang/v-mascot` (CC BY-NC 4.0) artwork established on 2026-10-05:
+
+- `veasel-labs/website`: `public/v-logo.png` (and `veasel-companion-v8.png` omitted; only `mark.svg` and UI screenshots mirrored).
+- `vlang-science/vlang-science.github.io`: `schrodingers-veasel.*`, `vulpi-mascot.svg`, and `vlang-science-logo.svg` (its SVG source embeds `vlang/v-mascot/veasel.svg` vector paths). All eight clean MIT subproject SVG logos (`vsl-logo.svg`, `vtl-logo.svg`, `studio-logo.svg`, `vdl-logo.svg`, `vql-logo.svg`, `vpqc-logo.svg`, `vsciml-logo.svg`, `vsim-logo.svg`) contain no mascot paths and are mirrored above.
+- `vulpi-apps/website`: `vulpi-logo.svg`, `vulpi-icon.svg`, `vulpi-mascot.*`, `vulpi-banner.svg`, and `vulpi-og-card.png` (these embed `vlang/v-mascot/veasel.svg` vector paths or derivatives). The clean MIT 3D renders (`vulpi-3d-hero.webp` and `vulpi-3d-architecture.webp`) are mirrored above.
+
+### Verification (2026-12-21)
+
+- [x] Every mirrored file under `public/media/projects/**` verified with `file`, Pillow (`Image.open`), and SVG `viewBox` inspection.
+- [x] Every mirrored raster asset is `<= 100 KB` (`98,644` bytes maximum) with aspect ratio preserved.
+- [x] Zero `vlang/v-mascot/veasel.svg` vector paths or raster copies present in `public/media/projects/**`.

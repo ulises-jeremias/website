@@ -1,62 +1,143 @@
 ---
 import FlagshipProvenance from '@/shared/components/FlagshipProvenance.astro';
-import CompileChamber from './CompileChamber.astro';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
+import type { Locale } from '@/i18n/types.js';
 import {
-  capabilityNodes,
   distributionTargets,
+  getLocalizedCapabilityNodes,
+  getLocalizedPersonaVisuals,
   inventory,
-  personaVisuals,
   skillDomains,
+  toolkitAssets,
   toolkitDocs,
+  toolkitMeta,
 } from '../data/index.js';
 
-const maxDomain = Math.max(...skillDomains.map((d) => d.count), 1);
-const familyAngles = capabilityNodes.map((_, i) => -90 + (i * 360) / capabilityNodes.length);
-const targetAngles = distributionTargets.map((_, i) => -90 + (i * 360) / distributionTargets.length);
+export interface Props {
+  locale?: Locale;
+}
 
-const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).slice(0, 8);
+const { locale = 'en' } = Astro.props as Props;
+const nodes = getLocalizedCapabilityNodes(locale);
+const personas = getLocalizedPersonaVisuals(locale);
+const maxDomain = Math.max(...skillDomains.map((d) => d.count), 1);
+const familyAngles = nodes.map((_, i) => -90 + (i * 360) / nodes.length);
+const targetAngles = distributionTargets.map((_, i) => -90 + (i * 360) / distributionTargets.length);
+const agentVisualIds = inventory.agentIds.filter((id) => id in personas).slice(0, 8);
+
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Capacidades Agénticas Portables · Caso de Estudio',
+        problem:
+          'Reescribir habilidades, personas de agentes y plantillas MCP cada vez que cambiás de editor o asistente desperdicia trabajo reutilizable.',
+        lede: 'Agent Toolkit desacopla SKILL.md, agentes, bucles y MCP de cualquier IDE: se compilan desde una única fuente hacia Claude Code, Cursor, OpenCode, Codex, Copilot y Gemini CLI, y se combinan con Veasel Code.',
+        rail: ['CAPACIDADES PORTABLES', 'DESACOPLADO DEL IDE', '9 PERFILES NATIVOS'],
+        railAria: 'Modelo de distribución de Agent Toolkit',
+        siteCta: 'Visitar agent-toolkit.io',
+        repoCta: 'Ver en GitHub',
+        veaselCta: 'Combinar con Veasel Code',
+        ogAlt: 'Tarjeta editorial de Agent Toolkit mostrando capacidades portables para asistentes de código',
+        ogCaption: 'Estética editorial de agent-toolkit.io · portátil entre asistentes (MIT)',
+        familyLegend: 'Familia de capacidades',
+        staticKicker: 'Índice estático de distribución',
+        staticTargets: 'Perfiles nativos',
+        browsePrefix: 'Explorar',
+        distNote: `Compilá una vez → desplegá en ${distributionTargets.length} perfiles nativos.`,
+        docsLabel: 'Documentación',
+        nexusAria: 'Nexo de capacidades',
+        examplesAria: (title: string) => `Ejemplos de ${title}`,
+        personasAria: 'Personas de agentes',
+      }
+    : {
+        eyebrow: 'Portable Agent Capabilities · Case Study',
+        problem:
+          'Rebuilding skills, agent personas, and MCP setups every time you switch coding assistants wastes reusable engineering knowledge.',
+        lede: 'Agent Toolkit decouples SKILL.md units, agents, loops, and MCP templates from any single IDE: write once, compile to Claude Code, Cursor, OpenCode, Codex, Copilot, and Gemini CLI, and pair cleanly with Veasel Code.',
+        rail: ['PORTABLE CAPABILITIES', 'DECOUPLED FROM ANY IDE', '9 NATIVE PROFILES'],
+        railAria: 'Agent Toolkit distribution model',
+        siteCta: 'Visit agent-toolkit.io',
+        repoCta: 'View on GitHub',
+        veaselCta: 'Pair with Veasel Code',
+        ogAlt: 'Agent Toolkit portable skills, agents, and MCP capabilities editorial graphic',
+        ogCaption: 'agent-toolkit.io editorial visual · portable across assistants (MIT)',
+        familyLegend: 'Capability family',
+        staticKicker: 'Static distribution index',
+        staticTargets: 'Native profiles',
+        browsePrefix: 'Browse',
+        distNote: `Compile once → land in ${distributionTargets.length} native profiles.`,
+        docsLabel: 'Docs',
+        nexusAria: 'Capability Nexus',
+        examplesAria: (title: string) => `${title} examples`,
+        personasAria: 'Agent personas',
+      };
 ---
 
-<section class="atk-nexus" aria-labelledby="atk-nexus-title" data-atk-nexus>
+<section class="atk-nexus" aria-labelledby="atk-nexus-title" data-atk-nexus data-project-aesthetic="agent-toolkit">
   <header class="atk-nexus__hero">
     <div class="atk-nexus__hero-copy">
-      <p class="atk-nexus__eyebrow">Agent Operations Room</p>
-      <h1 id="atk-nexus-title">Agent Toolkit</h1>
-      <p class="atk-nexus__problem">
-        Rebuilding skills, agents, and context for every coding assistant wastes the work each time you switch tools.
-      </p>
-      <p class="atk-nexus__lede">
-        Agent Toolkit compiles that workflow once — skills, agents, loops, and MCP templates — and installs it into the
-        coding assistants you already use: Claude Code, Cursor, Codex, Copilot, Gemini CLI, OpenCode, and more.
-      </p>
-      <FlagshipProvenance entryId="agent-toolkit" />
-      <div class="atk-nexus__hero-rail" aria-label="Toolkit distribution model">
-        <span>CAPABILITY PLANE</span>
+      <p class="atk-nexus__eyebrow">{copy.eyebrow}</p>
+      <div class="atk-nexus__title-row">
+        <h1 id="atk-nexus-title">Agent Toolkit</h1>
+        <ProjectStatusBadge status="own-website" locale={locale} />
+      </div>
+      <p class="atk-nexus__problem">{copy.problem}</p>
+      <p class="atk-nexus__lede">{copy.lede}</p>
+      <FlagshipProvenance entryId="agent-toolkit" locale={locale} />
+      <div class="atk-nexus__actions">
+        <a
+          class="atk-nexus__btn atk-nexus__btn--primary"
+          href={toolkitMeta.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.siteCta} ↗
+        </a>
+        <a class="atk-nexus__btn" href={toolkitMeta.repoUrl} target="_blank" rel="noopener noreferrer">
+          {copy.repoCta} ↗
+        </a>
+        <a
+          class="atk-nexus__btn atk-nexus__btn--veasel"
+          href={toolkitMeta.veaselUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.veaselCta} ↗
+        </a>
+      </div>
+      <div class="atk-nexus__hero-rail" aria-label={copy.railAria}>
+        <span>{copy.rail[0]}</span>
         <span aria-hidden="true">→</span>
-        <span>RUNTIME PLANE</span>
+        <span>{copy.rail[1]}</span>
         <span aria-hidden="true">→</span>
-        <span>EVERY MAJOR ASSISTANT</span>
+        <span>{copy.rail[2]}</span>
       </div>
     </div>
-    <CompileChamber />
+
+    <figure class="atk-nexus__og-card">
+      <img
+        src={toolkitAssets.ogPortable.src}
+        width={toolkitAssets.ogPortable.width}
+        height={toolkitAssets.ogPortable.height}
+        alt={copy.ogAlt}
+        decoding="async"
+        fetchpriority="high"
+      />
+      <figcaption>
+        {copy.ogCaption} · <code>{toolkitAssets.ogPortable.credit}</code>
+      </figcaption>
+    </figure>
   </header>
 
   <div class="atk-nexus__stage">
-    <div class="atk-nexus__visual" role="group" aria-label="Capability Nexus">
+    <div class="atk-nexus__visual" role="group" aria-label={copy.nexusAria}>
       <svg class="atk-nexus__svg" viewBox="0 0 640 640" aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id="atk-core-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ff84f1" stop-opacity="0.55"></stop>
-            <stop offset="55%" stop-color="#7358ff" stop-opacity="0.22"></stop>
-            <stop offset="100%" stop-color="#0b0618" stop-opacity="0"></stop>
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"></stop>
+            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.2"></stop>
+            <stop offset="100%" stop-color="#0b0d12" stop-opacity="0"></stop>
           </radialGradient>
-          <filter id="atk-soft">
-            <feGaussianBlur stdDeviation="2.2" result="b"></feGaussianBlur>
-            <feMerge>
-              <feMergeNode in="b"></feMergeNode>
-              <feMergeNode in="SourceGraphic"></feMergeNode>
-            </feMerge>
-          </filter>
         </defs>
 
         <circle class="atk-nexus__orbit atk-nexus__orbit--outer" cx="320" cy="320" r="268"></circle>
@@ -78,7 +159,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
           );
         })}
 
-        {capabilityNodes.map((node, index) => {
+        {nodes.map((node, index) => {
           const angle = (familyAngles[index]! * Math.PI) / 180;
           const x = 320 + Math.cos(angle) * 188;
           const y = 320 + Math.sin(angle) * 188;
@@ -92,7 +173,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
           );
         })}
 
-        <g class="atk-nexus__core" filter="url(#atk-soft)">
+        <g class="atk-nexus__core">
           <circle cx="320" cy="320" r="54" class="atk-nexus__core-disk"></circle>
           <text x="320" y="312" text-anchor="middle" class="atk-nexus__core-title">
             AGENT
@@ -101,17 +182,11 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
             TOOLKIT
           </text>
         </g>
-
-        <g class="atk-nexus__packets" data-packets>
-          <circle class="atk-nexus__packet" r="4" cx="320" cy="320"></circle>
-          <circle class="atk-nexus__packet" r="4" cx="320" cy="320"></circle>
-          <circle class="atk-nexus__packet" r="4" cx="320" cy="320"></circle>
-        </g>
       </svg>
 
       <fieldset class="atk-nexus__family-controls" disabled>
-        <legend>Capability family</legend>
-        {capabilityNodes.map((node, index) => (
+        <legend>{copy.familyLegend}</legend>
+        {nodes.map((node, index) => (
           <>
             <input
               class="atk-nexus__radio"
@@ -121,7 +196,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
               value={node.id}
               checked={index === 0}
               data-family={node.id}
-              data-family-status={`${node.title} — ${node.count} catalog items`}
+              data-family-status={`${node.title} — ${node.count}`}
               aria-controls="atk-family-inspector"
             />
             <label class="atk-nexus__chip" for={`atk-family-${node.id}`} style={`--node-color: ${node.color}`}>
@@ -134,10 +209,10 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
 
       <aside class="atk-nexus__static-index" data-atk-static-index aria-labelledby="atk-static-index-title">
         <p id="atk-static-index-title" class="atk-nexus__static-index-kicker">
-          Static distribution index
+          {copy.staticKicker}
         </p>
-        <ul class="atk-nexus__static-families" aria-label="Capability families">
-          {capabilityNodes.map((node) => (
+        <ul class="atk-nexus__static-families" aria-label={copy.familyLegend}>
+          {nodes.map((node) => (
             <li>
               <strong>{node.title}</strong>
               <span>{node.count}</span>
@@ -145,8 +220,8 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
             </li>
           ))}
         </ul>
-        <p class="atk-nexus__static-targets-title">Native profiles</p>
-        <ul class="atk-nexus__static-targets" aria-label="Native assistant profiles">
+        <p class="atk-nexus__static-targets-title">{copy.staticTargets}</p>
+        <ul class="atk-nexus__static-targets" aria-label={copy.staticTargets}>
           {distributionTargets.map((target) => (
             <li>
               <strong>{target.label}</strong>
@@ -158,7 +233,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     </div>
 
     <aside class="atk-nexus__inspector" id="atk-family-inspector">
-      {capabilityNodes.map((node, index) => (
+      {nodes.map((node, index) => (
         <div
           class:list={['atk-nexus__panel', { 'is-active': index === 0 }]}
           data-family-panel={node.id}
@@ -167,7 +242,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
           <p class="atk-nexus__panel-kicker">{node.title}</p>
           <p class="atk-nexus__panel-count">{node.count}</p>
           <p class="atk-nexus__panel-summary">{node.summary}</p>
-          <ul class="atk-nexus__examples" aria-label={`${node.title} examples`}>
+          <ul class="atk-nexus__examples" aria-label={copy.examplesAria(node.title)}>
             {node.examples.slice(0, 3).map((example) => (
               <li>
                 <code>{example.name}</code>
@@ -188,9 +263,9 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
             </div>
           ) : null}
           {node.id === 'agents' ? (
-            <ul class="atk-nexus__personas" aria-label="Agent personas">
+            <ul class="atk-nexus__personas" aria-label={copy.personasAria}>
               {agentVisualIds.map((id) => {
-                const visual = personaVisuals[id]!;
+                const visual = personas[id]!;
                 return (
                   <li data-glyph={visual.glyph}>
                     <span class="atk-nexus__persona-glyph" aria-hidden="true" />
@@ -204,52 +279,48 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
             </ul>
           ) : null}
           <a class="atk-nexus__browse" href={node.href} target="_blank" rel="noopener noreferrer">
-            Browse {node.title.toLowerCase()} ↗
+            {copy.browsePrefix} {node.title.toLowerCase()} ↗
           </a>
         </div>
       ))}
       <p class="atk-nexus__dist-note">
-        Compile once → land in {distributionTargets.length} native profiles.
+        {copy.distNote}{' '}
         <a href={toolkitDocs.repo} target="_blank" rel="noopener noreferrer">
-          Docs ↗
+          {copy.docsLabel} ↗
         </a>
       </p>
     </aside>
   </div>
 
   <p class="visually-hidden" role="status" aria-atomic="true" data-atk-family-status></p>
-
-  <noscript>
-    <p class="atk-nexus__noscript">
-      Without script, all capability families and assistant targets remain listed above with catalog counts from the
-      inventory snapshot.
-    </p>
-  </noscript>
 </section>
 
 <style>
   .atk-nexus {
+    --echo-accent: #38bdf8;
+    --echo-secondary: #f59e0b;
+    --echo-surface: color-mix(in srgb, #38bdf8 6%, #0b0d12);
+
     width: min(100% - 2 * var(--section-padding-x, 1.5rem), 78rem);
     margin: 0 auto;
     padding-block: clamp(1.25rem, 3vw, 2rem) clamp(2rem, 5vw, 3.5rem);
     padding-inline: clamp(0.75rem, 2vw, 1.5rem);
-    border-inline: 1px solid color-mix(in srgb, var(--nest-violet) 18%, transparent);
+    border-inline: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 22%, transparent);
     background:
-      linear-gradient(90deg, color-mix(in srgb, var(--nest-violet) 5%, transparent), transparent 26%),
+      linear-gradient(90deg, color-mix(in srgb, var(--echo-accent, #38bdf8) 5%, transparent), transparent 28%),
       color-mix(in srgb, var(--nest-midnight-950) 88%, transparent);
   }
 
   .atk-nexus__hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(20rem, 1fr);
-    gap: clamp(1rem, 2.5vw, 2rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(18rem, 0.95fr);
+    gap: clamp(1.25rem, 3vw, 2.25rem);
     align-items: center;
-    max-inline-size: none;
     margin-bottom: 1.5rem;
-    padding: clamp(1rem, 2.4vw, 2rem) clamp(0.75rem, 2vw, 1.5rem);
-    border-block: 1px solid color-mix(in srgb, var(--nest-violet) 32%, transparent);
-    border-inline-start: 2px solid var(--nest-violet);
-    background: linear-gradient(90deg, color-mix(in srgb, var(--nest-violet) 8%, transparent), transparent 68%);
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border-block: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 32%, transparent);
+    border-inline-start: 3px solid var(--echo-accent, #38bdf8);
+    background: var(--echo-surface, #0b0d12);
   }
 
   .atk-nexus__hero-copy {
@@ -258,20 +329,27 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     min-inline-size: 0;
   }
 
+  .atk-nexus__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+  }
+
   .atk-nexus__eyebrow {
     margin: 0 0 0.45rem;
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.18em;
+    font-size: var(--text-xs, 0.75rem);
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--world-accent-tertiary, var(--nest-sunset-orange));
+    color: var(--echo-secondary, #f59e0b);
   }
 
   .atk-nexus h1 {
     margin: 0;
     font-family: var(--font-display, Orbitron, ui-sans-serif);
-    font-size: clamp(2rem, 5vw, 3.1rem);
-    letter-spacing: 0.06em;
+    font-size: clamp(2rem, 4.6vw, 3rem);
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--nest-paper);
   }
@@ -279,15 +357,48 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
   .atk-nexus__problem {
     margin: 0.65rem 0 0;
     max-inline-size: 58ch;
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     line-height: 1.55;
-    color: var(--color-text-muted, var(--nest-text-muted));
+    color: var(--nest-paper);
   }
 
   .atk-nexus__lede {
     margin: 0.55rem 0 0;
-    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
-    color: var(--nest-magenta);
+    max-inline-size: 60ch;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .atk-nexus__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+  }
+
+  .atk-nexus__btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.55rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 50%, transparent);
+    color: var(--nest-paper);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .atk-nexus__btn--primary {
+    background: var(--echo-accent, #38bdf8);
+    border-color: var(--echo-accent, #38bdf8);
+    color: #0b0d12;
+  }
+
+  .atk-nexus__btn--veasel {
+    border-color: color-mix(in srgb, var(--echo-secondary, #f59e0b) 55%, transparent);
+    color: var(--echo-secondary, #f59e0b);
   }
 
   .atk-nexus__hero-rail {
@@ -295,82 +406,87 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     flex-wrap: wrap;
     gap: 0.35rem 0.6rem;
     align-items: center;
-    margin-top: 1.15rem;
+    margin-top: 1.1rem;
     color: var(--color-text-faint);
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     letter-spacing: 0.1em;
   }
 
   .atk-nexus__hero-rail span:not([aria-hidden='true']) {
-    padding: 0.35rem 0.5rem;
-    border-block: 1px solid color-mix(in srgb, var(--nest-cyan) 38%, transparent);
-    color: var(--nest-cyan);
+    padding: 0.3rem 0.45rem;
+    border-block: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 38%, transparent);
+    color: var(--echo-accent, #38bdf8);
+  }
+
+  .atk-nexus__og-card {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 40%, transparent);
+    background: #0b0d12;
+  }
+
+  .atk-nexus__og-card img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .atk-nexus__og-card figcaption {
+    padding: 0.55rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-faint);
+    line-height: 1.45;
   }
 
   .atk-nexus__stage {
     display: grid;
     gap: 1.25rem;
-    grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 0.72fr);
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 0.8fr);
     align-items: start;
   }
 
   .atk-nexus__visual {
     position: relative;
-    border: 1px solid color-mix(in srgb, var(--nest-violet) 40%, transparent);
-    clip-path: var(--clip-corner-md);
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 36%, transparent);
+    clip-path: var(--clip-corner-md, polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%));
     padding: clamp(0.75rem, 2vw, 1.25rem);
-    min-block-size: 34rem;
     display: grid;
     align-content: center;
     background:
-      linear-gradient(90deg, color-mix(in srgb, var(--nest-violet) 5%, transparent) 1px, transparent 1px),
-      linear-gradient(color-mix(in srgb, var(--nest-cyan) 4%, transparent) 1px, transparent 1px),
-      radial-gradient(
-        ellipse 60% 50% at 50% 45%,
-        color-mix(in srgb, var(--nest-violet) 22%, transparent),
-        transparent 70%
-      ),
-      color-mix(in srgb, var(--nest-midnight-900) 92%, transparent);
-    background-size:
-      2rem 2rem,
-      2rem 2rem,
-      auto,
-      auto;
+      linear-gradient(90deg, color-mix(in srgb, var(--echo-accent, #38bdf8) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--echo-accent, #38bdf8) 4%, transparent) 1px, transparent 1px),
+      color-mix(in srgb, #0b0d12 94%, transparent);
+    background-size: 2rem 2rem;
   }
 
   .atk-nexus__svg {
     display: block;
     width: 100%;
     height: auto;
-    max-height: min(68vh, 34rem);
+    max-height: min(62vh, 32rem);
   }
 
   .atk-nexus__orbit {
     fill: none;
-    stroke: color-mix(in srgb, var(--nest-cyan) 28%, transparent);
+    stroke: color-mix(in srgb, var(--echo-accent, #38bdf8) 28%, transparent);
     stroke-dasharray: 3 7;
   }
 
   .atk-nexus__orbit--mid {
-    stroke: color-mix(in srgb, var(--nest-magenta) 35%, transparent);
+    stroke: color-mix(in srgb, var(--echo-secondary, #f59e0b) 35%, transparent);
   }
 
   .atk-nexus__beam {
-    stroke: color-mix(in srgb, var(--nest-cyan) 35%, transparent);
+    stroke: color-mix(in srgb, var(--echo-accent, #38bdf8) 35%, transparent);
     stroke-width: 1.2;
     stroke-dasharray: 4 8;
     opacity: 0.55;
   }
 
-  .atk-nexus__visual.is-beaming .atk-nexus__beam {
-    animation: atk-beam 1.6s linear 1;
-    animation-delay: calc(var(--beam-i) * 0.12s);
-  }
-
   .atk-nexus__target-node {
-    fill: color-mix(in srgb, var(--nest-midnight-900) 70%, #1cefff);
-    stroke: var(--nest-cyan);
+    fill: color-mix(in srgb, var(--nest-midnight-900) 70%, #38bdf8);
+    stroke: var(--echo-accent, #38bdf8);
     stroke-width: 1.5;
   }
 
@@ -382,7 +498,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
 
   .atk-nexus__family-ring {
     fill: color-mix(in srgb, var(--nest-midnight-950) 70%, transparent);
-    stroke: var(--node-color, var(--nest-violet));
+    stroke: var(--node-color, var(--echo-accent, #38bdf8));
     stroke-width: 2;
   }
 
@@ -393,8 +509,8 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
   }
 
   .atk-nexus__core-disk {
-    fill: color-mix(in srgb, var(--nest-midnight-950) 80%, #7358ff);
-    stroke: var(--nest-magenta);
+    fill: color-mix(in srgb, #0b0d12 85%, #38bdf8);
+    stroke: var(--echo-secondary, #f59e0b);
     stroke-width: 2;
   }
 
@@ -406,29 +522,22 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     font-family: var(--font-display, Orbitron, ui-sans-serif);
   }
 
-  .atk-nexus__packet {
-    fill: var(--nest-cyan);
-    opacity: 0.85;
-  }
-
   .atk-nexus__family-controls {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    justify-content: flex-start;
     margin-top: 1rem;
     margin-inline: 0;
     padding-top: 0.85rem;
-    min-inline-size: 0;
     padding-inline: 0;
     border: 0;
-    border-top: 1px dashed color-mix(in srgb, var(--nest-cyan) 28%, transparent);
+    border-top: 1px dashed color-mix(in srgb, var(--echo-accent, #38bdf8) 28%, transparent);
   }
 
   .atk-nexus__family-controls legend {
     margin: 0 0 0.55rem;
     padding: 0;
-    color: var(--nest-cyan);
+    color: var(--echo-accent, #38bdf8);
     font-family: var(--font-mono);
     font-size: 0.65rem;
     letter-spacing: 0.12em;
@@ -447,41 +556,39 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     gap: 0.35rem;
     min-height: 44px;
     padding: 0.35rem 0.7rem;
-    border: 1px solid color-mix(in srgb, var(--node-color, var(--nest-violet)) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--node-color, var(--echo-accent, #38bdf8)) 55%, transparent);
     color: var(--color-text-muted);
     font-family: var(--font-mono);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
-    clip-path: var(--clip-corner-sm);
+    clip-path: var(--clip-corner-sm, polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%));
   }
 
   .atk-nexus__chip-count {
-    color: color-mix(in srgb, var(--node-color, var(--nest-magenta)) 72%, #fff 28%);
+    color: var(--echo-secondary, #f59e0b);
     font-weight: 700;
   }
 
   .atk-nexus__radio:checked + .atk-nexus__chip,
   .atk-nexus__radio:focus-visible + .atk-nexus__chip {
     color: var(--nest-paper);
-    border-color: var(--node-color, var(--nest-magenta));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--node-color, var(--nest-magenta)) 45%, transparent);
-    outline: 2px solid var(--node-color, var(--nest-magenta));
+    border-color: var(--echo-accent, #38bdf8);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--echo-accent, #38bdf8) 40%, transparent);
+  }
+
+  .atk-nexus__radio:focus-visible + .atk-nexus__chip {
+    outline: 2px solid var(--echo-accent, #38bdf8);
     outline-offset: 2px;
   }
 
   .atk-nexus__inspector {
-    border: 1px solid color-mix(in srgb, var(--nest-magenta) 35%, transparent);
-    background: color-mix(in srgb, var(--nest-midnight-900) 94%, transparent);
-    clip-path: var(--clip-corner-md);
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 35%, transparent);
+    border-inline-start: 2px solid var(--echo-secondary, #f59e0b);
+    background: var(--echo-surface, #0b0d12);
+    clip-path: var(--clip-corner-md, polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%));
     padding: 1.25rem 1.35rem;
-    min-height: 34rem;
-    border-inline-start: 2px solid color-mix(in srgb, var(--nest-magenta) 68%, transparent);
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--nest-magenta) 8%, transparent), transparent 35%),
-      color-mix(in srgb, var(--nest-midnight-900) 94%, transparent);
-    align-self: stretch;
   }
 
   .atk-nexus__panel-kicker {
@@ -490,14 +597,14 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     font-size: 0.7rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--nest-cyan);
+    color: var(--echo-accent, #38bdf8);
   }
 
   .atk-nexus__panel-count {
     margin: 0.2rem 0 0;
     font-family: var(--font-display, Orbitron, ui-sans-serif);
-    font-size: clamp(2.2rem, 4vw, 3rem);
-    color: var(--nest-magenta);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    color: var(--echo-secondary, #f59e0b);
     line-height: 1;
   }
 
@@ -505,6 +612,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     margin: 0.55rem 0 0;
     color: var(--color-text-muted);
     font-size: 0.92rem;
+    line-height: 1.5;
   }
 
   .atk-nexus__examples {
@@ -521,7 +629,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     padding: 0.25rem 0.45rem;
     border: 1px solid var(--color-border);
     font-size: 0.75rem;
-    color: var(--nest-cyan);
+    color: var(--echo-accent, #38bdf8);
   }
 
   .atk-nexus__domains {
@@ -537,14 +645,13 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     align-items: center;
     font-family: var(--font-mono);
     font-size: 0.68rem;
-    letter-spacing: 0.06em;
     color: var(--color-text-faint);
   }
 
   .atk-nexus__domain-bar {
     display: block;
     height: 0.45rem;
-    background: color-mix(in srgb, var(--nest-violet) 18%, transparent);
+    background: color-mix(in srgb, var(--echo-accent, #38bdf8) 18%, transparent);
     border-radius: 999px;
     overflow: hidden;
   }
@@ -553,7 +660,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     display: block;
     height: 100%;
     width: var(--fill);
-    background: linear-gradient(90deg, var(--nest-violet), var(--nest-cyan));
+    background: linear-gradient(90deg, var(--echo-accent, #38bdf8), var(--echo-secondary, #f59e0b));
   }
 
   .atk-nexus__domain-n {
@@ -574,15 +681,13 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     display: flex;
     gap: 0.45rem;
     align-items: center;
-    min-height: 2.6rem;
     padding: 0.35rem;
-    border: 1px solid color-mix(in srgb, var(--nest-violet) 30%, transparent);
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 28%, transparent);
   }
 
   .atk-nexus__personas strong {
     display: block;
     font-size: 0.72rem;
-    letter-spacing: 0.04em;
   }
 
   .atk-nexus__personas small {
@@ -591,19 +696,16 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
   }
 
   .atk-nexus__persona-glyph {
-    width: 1.6rem;
-    height: 1.6rem;
+    width: 1.4rem;
+    height: 1.4rem;
     flex: none;
-    border: 1px solid var(--nest-magenta);
-    background:
-      linear-gradient(135deg, color-mix(in srgb, var(--nest-magenta) 40%, transparent), transparent),
-      color-mix(in srgb, var(--nest-midnight-950) 80%, transparent);
+    border: 1px solid var(--echo-secondary, #f59e0b);
     clip-path: polygon(20% 0, 80% 0, 100% 35%, 70% 100%, 30% 100%, 0 35%);
   }
 
   .atk-nexus__browse,
   .atk-nexus__dist-note a {
-    color: var(--nest-cyan);
+    color: var(--echo-accent, #38bdf8);
   }
 
   .atk-nexus__browse {
@@ -626,16 +728,10 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     color: var(--color-text-muted);
   }
 
-  .atk-nexus__noscript {
-    margin: 0.75rem 0 0;
-    color: var(--color-text-faint);
-    font-size: 0.85rem;
-  }
-
   .atk-nexus__static-index {
     margin-top: 1rem;
     padding: 0.9rem 1rem;
-    border-block: 1px dashed color-mix(in srgb, var(--nest-cyan) 30%, transparent);
+    border-block: 1px dashed color-mix(in srgb, var(--echo-accent, #38bdf8) 30%, transparent);
     color: var(--color-text-muted);
   }
 
@@ -646,7 +742,7 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
   .atk-nexus__static-index-kicker,
   .atk-nexus__static-targets-title {
     margin: 0;
-    color: var(--nest-cyan);
+    color: var(--echo-accent, #38bdf8);
     font-family: var(--font-mono);
     font-size: 0.65rem;
     letter-spacing: 0.12em;
@@ -670,15 +766,14 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
   .atk-nexus__static-targets li {
     display: grid;
     grid-template-columns: 1fr auto;
-    justify-content: space-between;
     gap: 0.5rem;
     padding-block: 0.3rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--nest-violet) 22%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--echo-accent, #38bdf8) 20%, transparent);
     font-size: 0.75rem;
   }
 
   .atk-nexus__static-families span {
-    color: var(--nest-magenta);
+    color: var(--echo-secondary, #f59e0b);
     font-family: var(--font-mono);
   }
 
@@ -705,25 +800,10 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     overflow-wrap: anywhere;
   }
 
-  @keyframes atk-beam {
-    to {
-      stroke-dashoffset: -48;
-    }
-  }
-
   @media (width < 900px) {
-    .atk-nexus__hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
+    .atk-nexus__hero,
     .atk-nexus__stage {
       grid-template-columns: 1fr;
-    }
-
-    .atk-nexus__visual,
-    .atk-nexus__inspector {
-      min-block-size: auto;
-      min-height: 0;
     }
   }
 
@@ -732,27 +812,15 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
       display: none;
     }
 
-    .atk-nexus__family-controls {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
-    }
-
     .atk-nexus__static-families {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .atk-nexus__beam,
-    .atk-nexus__packet {
-      animation: none !important;
-    }
-  }
-
   @media (forced-colors: active) {
     .atk-nexus__radio:focus-visible + .atk-nexus__chip {
-      outline-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
   }
 </style>
@@ -762,22 +830,9 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     const radios = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="atk-family"]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-family-panel]'));
     const marks = Array.from(root.querySelectorAll<SVGElement>('[data-family-mark]'));
-    const packets = Array.from(root.querySelectorAll<SVGCircleElement>('.atk-nexus__packet'));
-    const targets = Array.from(root.querySelectorAll<SVGGElement>('.atk-nexus__target'));
     const status = root.querySelector<HTMLElement>('[data-atk-family-status]');
     const controls = root.querySelector<HTMLFieldSetElement>('.atk-nexus__family-controls');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const visual = root.querySelector<HTMLElement>('.atk-nexus__visual');
     const staticIndex = root.querySelector<HTMLElement>('[data-atk-static-index]');
-
-    const pulseBeamsOnce = () => {
-      if (!visual || reduce) return;
-      visual.classList.remove('is-beaming');
-      // reflow so a fresh single-shot animation can restart
-      void visual.offsetWidth;
-      visual.classList.add('is-beaming');
-      window.setTimeout(() => visual.classList.remove('is-beaming'), 2000);
-    };
 
     const setFamily = (id: string, announce = false) => {
       panels.forEach((panel) => {
@@ -786,35 +841,15 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
         panel.classList.toggle('is-active', active);
       });
       marks.forEach((mark) => {
-        mark.classList.toggle('is-active', mark.dataset.familyMark === id);
         const ring = mark.querySelector('.atk-nexus__family-ring');
         if (ring instanceof SVGElement) {
           ring.setAttribute('stroke-width', mark.dataset.familyMark === id ? '3.5' : '2');
         }
       });
-      targets.forEach((t) => t.classList.add('is-verified'));
-      pulseBeamsOnce();
       if (announce && status) {
         const selected = radios.find((radio) => radio.value === id);
         const label = selected?.dataset.familyStatus ?? id;
-        status.textContent = `Capability family selected: ${label}.`;
-      }
-      if (!reduce && packets.length && targets.length && 'animate' in packets[0]!) {
-        packets.forEach((packet, index) => {
-          const target = targets[index % targets.length]!;
-          const node = target.querySelector('circle');
-          if (!(node instanceof SVGCircleElement)) return;
-          const x = Number(node.getAttribute('cx'));
-          const y = Number(node.getAttribute('cy'));
-          packet.animate(
-            [
-              { cx: 320, cy: 320, opacity: 0.1 },
-              { cx: (320 + x) / 2, cy: (320 + y) / 2, opacity: 1 },
-              { cx: x, cy: y, opacity: 0.15 },
-            ],
-            { duration: 1200, delay: index * 120, iterations: 1, easing: 'ease-in-out', fill: 'forwards' },
-          );
-        });
+        status.textContent = label;
       }
     };
 
@@ -825,25 +860,9 @@ const agentVisualIds = inventory.agentIds.filter((id) => id in personaVisuals).s
     });
 
     if (controls) controls.disabled = false;
-
     if (staticIndex) staticIndex.hidden = true;
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            const checked = radios.find((r) => r.checked);
-            if (checked) setFamily(checked.value);
-            io.disconnect();
-          }
-        },
-        { threshold: 0.35 },
-      );
-      io.observe(root);
-    } else {
-      const checked = radios.find((r) => r.checked);
-      if (checked) setFamily(checked.value);
-    }
+    const initial = radios.find((r) => r.checked)?.value ?? 'skills';
+    setFamily(initial, false);
   }
 
   document.querySelectorAll<HTMLElement>('[data-atk-nexus]').forEach(initNexus);

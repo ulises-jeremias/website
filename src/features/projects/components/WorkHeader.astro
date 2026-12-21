@@ -1,34 +1,73 @@
 ---
+import { getLocalizedPortfolioAreas } from '@/data/portfolio.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
 import { ledgerProjects } from '../data/index.js';
-import { portfolioAreas } from '@/data/portfolio.js';
 
-const activeCount = ledgerProjects.filter((project) => project.status === 'active').length;
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const areas = getLocalizedPortfolioAreas(resolvedLocale);
+const ownSiteCount = ledgerProjects.filter((p) => p.canonicalStatus === 'own-website' && !p.repoOnly).length;
+const archivedOrAbsorbedCount = ledgerProjects.filter(
+  (p) => p.canonicalStatus === 'archived' || p.canonicalStatus === 'absorbed' || p.isArchived,
+).length;
+const ossHref = localizePath('/open-source', resolvedLocale);
+
+const copy =
+  resolvedLocale === 'es'
+    ? {
+        eyebrow: dict.portfolio.workEyebrow,
+        title: dict.portfolio.workTitle,
+        leadBefore: dict.portfolio.workLead,
+        ossLink: 'Código abierto',
+        ossAfter: 'documenta autoría, mantenimiento y contribuciones verificadas.',
+        readoutAria: 'Resumen del portafolio',
+        readoutTitle: 'Portafolio / índice auditado',
+        areasLabel: 'Áreas insignia',
+        ownSitesLabel: 'Con sitio propio',
+        archivedLabel: 'Archivados / absorbidos',
+      }
+    : {
+        eyebrow: dict.portfolio.workEyebrow,
+        title: dict.portfolio.workTitle,
+        leadBefore: dict.portfolio.workLead,
+        ossLink: 'Open Source',
+        ossAfter: 'records ownership, maintenance, and verified upstream contributions.',
+        readoutAria: 'Portfolio readout',
+        readoutTitle: 'Portfolio / audited index',
+        areasLabel: 'Flagship areas',
+        ownSitesLabel: 'Live project sites',
+        archivedLabel: 'Archived / absorbed',
+      };
 ---
 
 <header class="work-header">
   <div>
-    <p class="work-header__eyebrow">Work · portfolio atlas</p>
-    <h1 id="work-title">What I build</h1>
+    <p class="work-header__eyebrow">{copy.eyebrow}</p>
+    <h1 id="work-title">{copy.title}</h1>
     <p class="work-header__lede">
-      Four areas of developer systems, scientific computing, desktop infrastructure, and project scaffolding. Each entry
-      shows my role and its current state. <a href="/open-source">Open Source</a> records ownership, maintenance, and
-      merged contributions.
+      {copy.leadBefore} <a href={ossHref}>{copy.ossLink}</a> {copy.ossAfter}
     </p>
   </div>
-  <aside class="work-header__readout" aria-label="Portfolio readout">
-    <p>Portfolio / current index</p>
+  <aside class="work-header__readout" aria-label={copy.readoutAria}>
+    <p>{copy.readoutTitle}</p>
     <dl>
       <div>
-        <dt>Areas</dt>
-        <dd>{String(portfolioAreas.length).padStart(2, '0')}</dd>
+        <dt>{copy.areasLabel}</dt>
+        <dd>{String(areas.length).padStart(2, '0')}</dd>
       </div>
       <div>
-        <dt>Active projects</dt>
-        <dd>{String(activeCount).padStart(2, '0')}</dd>
+        <dt>{copy.ownSitesLabel}</dt>
+        <dd>{String(ownSiteCount).padStart(2, '0')}</dd>
       </div>
       <div>
-        <dt>Lens</dt>
-        <dd>Build · maintain · contribute</dd>
+        <dt>{copy.archivedLabel}</dt>
+        <dd>{String(archivedOrAbsorbedCount).padStart(2, '0')}</dd>
       </div>
     </dl>
   </aside>
@@ -123,16 +162,5 @@ const activeCount = ledgerProjects.filter((project) => project.status === 'activ
   .work-header__readout dd {
     color: var(--nest-paper);
     text-align: right;
-  }
-
-  @media (width < 480px) {
-    .work-header__readout dl div:last-child {
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .work-header__readout dl div:last-child dd {
-      text-align: left;
-    }
   }
 </style>

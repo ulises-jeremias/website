@@ -52,7 +52,13 @@ function onLaneActivation(event, link) {
   const recordCount = rows.length;
 
   if (status) {
-    status.textContent = `Tracing ${recordCount} ${label.toLowerCase()} ${recordCount === 1 ? 'record' : 'records'} into the evidence ledger.`;
+    const singular = status.dataset.recordSingular ?? 'record';
+    const plural = status.dataset.recordPlural ?? 'records';
+    const template = status.dataset.traceTemplate ?? 'Tracing {count} {label} {records} into the evidence ledger.';
+    status.textContent = template
+      .replace('{count}', String(recordCount))
+      .replace('{label}', label.toLowerCase())
+      .replace('{records}', recordCount === 1 ? singular : plural);
   }
 
   if (motionQuery.matches || typeof markers[0]?.animate !== 'function') return;

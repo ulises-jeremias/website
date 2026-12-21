@@ -4,6 +4,10 @@ import { resolve } from 'node:path';
 import { portfolioAreas } from './portfolio';
 import { profile } from './profile';
 import {
+  getLocalizedSponsorshipAreas,
+  getLocalizedSponsorshipModes,
+  getLocalizedSponsorshipPrinciples,
+  getLocalizedSupportUses,
   getPartnershipMailto,
   getSponsorLinkRel,
   GITHUB_SPONSORS_URL,
@@ -40,7 +44,6 @@ describe('sponsorship model (ADR-004)', () => {
   it('describes partner fit as categories, never company names', () => {
     for (const area of sponsorshipAreas) {
       for (const fit of area.partnerFit) {
-        // Category phrases are lower-case after the first word or plural nouns — no brand names.
         expect(fit).not.toMatch(/\b(Inc|LLC|Ltd|GmbH|\.com|\.io)\b/);
       }
     }
@@ -49,13 +52,23 @@ describe('sponsorship model (ADR-004)', () => {
   it('scopes V support to maintenance time, not ownership of V', () => {
     const v = sponsorshipAreas.find((area) => area.id === 'v-ecosystem')!;
     expect(v.scope?.toLowerCase()).toContain('vlang organization');
+    expect(v.scope?.toLowerCase()).toContain('vlang-science');
     expect(v.scope?.toLowerCase()).toContain('does not buy');
   });
 
-  it('keeps Hornero OS scoped as a preview, not a shipped distribution', () => {
+  it('reflects HorneroOS v0.3.0 live ISO and Calamares installer at horneroos.com', () => {
     const hornero = sponsorshipAreas.find((area) => area.id === 'hornero')!;
-    expect(hornero.scope?.toLowerCase()).toContain('development preview');
-    expect(hornero.scope?.toLowerCase()).toContain('no installer');
+    expect(hornero.scope).toContain('v0.3.0');
+    expect(hornero.scope).toContain('horneroos.com');
+    expect(hornero.scope).toContain('Calamares');
+  });
+
+  it('provides Spanish translations for sponsorship areas, modes, uses, and principles', () => {
+    expect(getLocalizedSponsorshipAreas('es')).toHaveLength(sponsorshipAreas.length);
+    expect(getLocalizedSponsorshipModes('es')).toHaveLength(sponsorshipModes.length);
+    expect(getLocalizedSupportUses('es')).toHaveLength(6);
+    expect(getLocalizedSponsorshipPrinciples('es')).toHaveLength(sponsorshipPrinciples.length);
+    expect(getLocalizedSponsorshipAreas('es')[0]!.title).toBe('Ingeniería Agéntica');
   });
 
   it('offers GitHub Sponsors for individuals and conversations for partnerships — no price tiers', () => {
@@ -76,9 +89,7 @@ describe('sponsorship model (ADR-004)', () => {
   });
 
   it('contains no seeded or fake sponsors', () => {
-    // Sponsors are added only for confirmed relationships (ADR-004).
     expect(sponsors).toEqual([]);
-    // Companies that merely emailed about partnerships must never appear as partners.
     // cspell:disable-next-line
     expect(read('src/data/sponsorship.ts')).not.toMatch(/Fluxion|Agensi|Future AGI|BizBot/i);
   });
@@ -166,16 +177,27 @@ describe('sponsorship surfaces', () => {
 
   it('keeps contextual support notes to one per relevant project page', () => {
     const pages = [
-      'src/pages/agent-toolkit/index.astro',
-      'src/pages/agentic/index.astro',
+      'src/features/agent-toolkit/components/AgentToolkitView.astro',
+      'src/features/agent-toolkit/components/AgenticOverview.astro',
       'src/features/dotfiles/components/DotfilesWorld.astro',
       'src/features/hornero-os/components/HorneroOsPage.astro',
       'src/pages/v/index.astro',
+      'src/pages/es/v/index.astro',
       'src/pages/create-awesome/index.astro',
+      'src/pages/es/create-awesome/index.astro',
     ];
     for (const path of pages) {
       const matches = read(path).match(/<SupportNote /g) ?? [];
       expect(matches.length, path).toBe(1);
+    }
+
+    for (const wrapper of [
+      { path: 'src/pages/agent-toolkit/index.astro', component: 'AgentToolkitView' },
+      { path: 'src/pages/es/agent-toolkit/index.astro', component: 'AgentToolkitView' },
+      { path: 'src/pages/agentic/index.astro', component: 'AgenticOverview' },
+      { path: 'src/pages/es/agentic/index.astro', component: 'AgenticOverview' },
+    ]) {
+      expect(read(wrapper.path), wrapper.path).toContain(wrapper.component);
     }
   });
 });

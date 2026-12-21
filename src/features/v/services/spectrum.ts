@@ -1,5 +1,4 @@
-export const VSL_SAMPLE_COUNT = 64;
-export const VSL_MAX_FUNDAMENTAL = 12;
+const VSL_SAMPLE_COUNT = 64;
 
 export interface SpectrumBin {
   bin: number;
