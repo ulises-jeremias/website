@@ -152,22 +152,18 @@ test.describe('Agent Toolkit — JS animation gating', () => {
   });
 });
 
-test.describe('V — interactive scientific scene motion', () => {
-  test('RxV emits its static stream state under reduced motion', async ({ page }) => {
+test.describe('V — reduced motion support', () => {
+  test('keeps Vlang Science, Vulpi, and RxV static without running animations under reduced motion', async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/v/#rxv');
 
-    const scene = page.locator('[data-v-scene="rxv"]');
-    await expect(scene.locator('[data-rxv-emit]')).toBeEnabled();
-    await scene.locator('[data-rxv-emit]').click();
-
-    const events = scene.locator('[data-rxv-events] circle');
-    await expect(events).toHaveCount(4);
-    for (const event of await events.all()) {
-      await expect
-        .poll(() => event.evaluate((el) => ({ radius: el.getAttribute('r'), animations: el.getAnimations().length })))
-        .toEqual({ radius: '7', animations: 0 });
-    }
-    await expect(scene.locator('[data-v-scene-live]')).toHaveText('Demo burst emitted · stream complete (not live).');
+    await expect(page.locator('#vlang-science')).toBeVisible();
+    await expect(page.locator('#rxv')).toBeVisible();
+    const runningAnimations = await page.evaluate(
+      () => document.getAnimations().filter((animation) => animation.playState === 'running').length,
+    );
+    expect(runningAnimations).toBe(0);
   });
 });

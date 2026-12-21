@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Locale } from '../i18n/types.js';
 
 const verifiedDateSchema = z
   .string()
@@ -92,4 +93,18 @@ export function validatePersonalDxRelationships(
   relationships: PersonalDxRelationship[] = personalDxRelationships,
 ): PersonalDxRelationship[] {
   return relationships.map((relationship) => personalDxRelationshipSchema.parse(relationship));
+}
+
+const verbTranslationsEs: Record<string, string> = {
+  'can provision host dependencies for': 'puede aprovisionar dependencias de host para',
+  'provides capabilities and workspace commands to': 'provee capacidades y comandos de espacio de trabajo a',
+  'optionally coexists with': 'coexiste opcionalmente con',
+};
+
+export function getLocalizedPersonalDxRelationships(locale: Locale = 'en'): PersonalDxRelationship[] {
+  if (locale === 'en') return personalDxRelationships;
+  return personalDxRelationships.map((rel) => ({
+    ...rel,
+    verb: verbTranslationsEs[rel.verb] ?? rel.verb,
+  }));
 }

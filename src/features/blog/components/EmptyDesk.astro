@@ -6,12 +6,25 @@
  * and a placeholder sheet for the next entry. Pure SVG + CSS; the global
  * reduced-motion kill switch freezes cursor, steam, and lamp breathing.
  */
+import { getLocaleFromPath, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const isEs = resolvedLocale === 'es';
 ---
 
 <div
   class="empty-desk"
   role="img"
-  aria-label="Illustration: a night desk with a terminal waiting for the first entry, a desk lamp, a steaming mug, and a draft sheet labeled next note."
+  aria-label={
+    isEs
+      ? 'Ilustración: un escritorio nocturno con una terminal esperando la primera entrada, una lámpara, una taza humeante y una hoja titulada próxima nota.'
+      : 'Illustration: a night desk with a terminal waiting for the first entry, a desk lamp, a steaming mug, and a draft sheet labeled next note.'
+  }
 >
   <svg viewBox="0 0 520 300" fill="none" aria-hidden="true" focusable="false">
     <defs>
@@ -51,7 +64,7 @@
         $ notes new --topic
       </text>
       <text x="192" y="196" class="ed-terminal__line ed-terminal__dim">
-        waiting for first entry…
+        {isEs ? 'esperando la primera nota…' : 'waiting for first entry…'}
       </text>
       <rect x="192" y="206" width="9" height="14" class="ed-terminal__cursor"></rect>
       <text x="206" y="218" class="ed-terminal__line ed-terminal__dim">
@@ -66,7 +79,7 @@
       <line x1="420" y1="206" x2="468" y2="206" class="ed-pad__line"></line>
       <line x1="420" y1="218" x2="474" y2="218" class="ed-pad__line"></line>
       <text x="420" y="236" class="ed-pad__label">
-        next note
+        {isEs ? 'próxima nota' : 'next note'}
       </text>
     </g>
 

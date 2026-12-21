@@ -1,11 +1,24 @@
 ---
+import { getLocaleFromPath, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const isEs = resolvedLocale === 'es';
 ---
 
 <svg
   class="cm-plaza__svg cm-plaza__svg--desktop"
   viewBox="0 0 840 400"
   role="img"
-  aria-label="A shared digital workshop connects five project neighborhoods to one Discord and their GitHub trails."
+  aria-label={
+    isEs
+      ? 'Un taller digital compartido conecta cinco barrios de proyectos con un Discord común y sus registros en GitHub.'
+      : 'A shared digital workshop connects five project neighborhoods to one Discord and their GitHub trails.'
+  }
 >
   <defs>
     <linearGradient id="cm-bench-top" x1="0" y1="0" x2="1" y2="1">
@@ -58,7 +71,7 @@
     <circle class="cm-plaza__icon-node" cx="15" cy="-3" r="8"></circle>
     <path class="cm-plaza__icon-line" d="M-8-3H8M0-3v18"></path>
     <text y="-57" text-anchor="middle">
-      AGENTIC SYSTEMS
+      {isEs ? 'SISTEMAS AGÉNTICOS' : 'AGENTIC SYSTEMS'}
     </text>
   </g>
   <g class="cm-plaza__station" data-cm-cluster="create" transform="translate(650 120)">
@@ -76,7 +89,7 @@
     <path class="cm-plaza__station-top" d="m-91 0 91-45 91 45-91 45Z"></path>
     <path class="cm-plaza__icon-line" d="M-23 12v-18l12 10 11-20 11 18 12-14"></path>
     <text y="60" text-anchor="middle">
-      V ECOSYSTEM
+      {isEs ? 'ECOSISTEMA V' : 'V ECOSYSTEM'}
     </text>
   </g>
   <g class="cm-plaza__station" data-cm-cluster="incubating" transform="translate(580 280)">
@@ -85,7 +98,7 @@
     <path class="cm-plaza__station-top" d="m-91 0 91-45 91 45-91 45Z"></path>
     <path class="cm-plaza__icon-line" d="M-21-12h42v27h-42zM-13-4h26M-13 3h18"></path>
     <text y="60" text-anchor="middle">
-      BLUEPRINT HORIZON
+      {isEs ? 'HORIZONTE' : 'BLUEPRINT HORIZON'}
     </text>
   </g>
 
@@ -96,10 +109,10 @@
     <circle class="cm-plaza__hub-dot" cy="7" r="2.7"></circle>
   </g>
   <text class="cm-plaza__hub-label" x="420" y="264" text-anchor="middle">
-    SHARED DISCORD
+    {isEs ? 'DISCORD COMPARTIDO' : 'SHARED DISCORD'}
   </text>
   <text class="cm-plaza__map-note" x="420" y="382" text-anchor="middle">
-    CONVERSATION → PROJECT → DURABLE GITHUB TRAIL
+    {isEs ? 'CHARLA → PROYECTO → HISTORIAL EN GITHUB' : 'CONVERSATION → PROJECT → DURABLE GITHUB TRAIL'}
   </text>
 </svg>
 
@@ -107,7 +120,11 @@
   class="cm-plaza__svg cm-plaza__svg--mobile"
   viewBox="0 0 360 520"
   role="img"
-  aria-label="A shared Discord workshop routes into five project neighborhoods, then back to a durable GitHub trail."
+  aria-label={
+    isEs
+      ? 'Un taller en Discord compartido conecta con cinco barrios de proyectos y deja su rastro durable en GitHub.'
+      : 'A shared Discord workshop routes into five project neighborhoods, then back to a durable GitHub trail.'
+  }
 >
   <defs>
     <pattern id="cm-mobile-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -128,7 +145,7 @@
       d="M155 57a25 25 0 0 1 50 0M164 57a16 16 0 0 1 32 0M174 57a6 6 0 0 1 12 0"
     ></path>
     <text x="180" y="77" text-anchor="middle">
-      SHARED DISCORD
+      {isEs ? 'DISCORD COMPARTIDO' : 'SHARED DISCORD'}
     </text>
   </g>
   <g class="cm-plaza__mobile-stop" data-cm-cluster="dx" transform="translate(180 142)">
@@ -140,7 +157,7 @@
   <g class="cm-plaza__mobile-stop" data-cm-cluster="agents" transform="translate(180 218)">
     <path d="M-62 0h88l18 24-18 24h-88l-18-24Z"></path>
     <text y="4" text-anchor="middle">
-      AGENTIC SYSTEMS
+      {isEs ? 'SISTEMAS AGÉNTICOS' : 'AGENTIC SYSTEMS'}
     </text>
   </g>
   <g class="cm-plaza__mobile-stop" data-cm-cluster="create" transform="translate(180 294)">
@@ -152,7 +169,7 @@
   <g class="cm-plaza__mobile-stop" data-cm-cluster="v" transform="translate(180 370)">
     <path d="M-62 0h88l18 24-18 24h-88l-18-24Z"></path>
     <text y="4" text-anchor="middle">
-      V ECOSYSTEM
+      {isEs ? 'ECOSISTEMA V' : 'V ECOSYSTEM'}
     </text>
   </g>
   <g
@@ -162,11 +179,11 @@
   >
     <path d="M-62 0h88l18 24-18 24h-88l-18-24Z"></path>
     <text y="4" text-anchor="middle">
-      BLUEPRINT HORIZON
+      {isEs ? 'HORIZONTE' : 'BLUEPRINT HORIZON'}
     </text>
   </g>
   <text class="cm-plaza__mobile-footer" x="180" y="506" text-anchor="middle">
-    GITHUB KEEPS THE TRAIL
+    {isEs ? 'GITHUB GUARDA EL HISTORIAL' : 'GITHUB KEEPS THE TRAIL'}
   </text>
 </svg>
 

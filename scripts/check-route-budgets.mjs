@@ -24,6 +24,21 @@ const ROUTES = [
   '/hornero-os/',
   '/sponsor/',
   '/404.html',
+  '/es/',
+  '/es/about/',
+  '/es/agentic/',
+  '/es/dotfiles/',
+  '/es/agentic-workstation/',
+  '/es/agent-toolkit/',
+  '/es/agentic-harness/',
+  '/es/v/',
+  '/es/create-awesome/',
+  '/es/community/',
+  '/es/blog/',
+  '/es/projects/',
+  '/es/open-source/',
+  '/es/hornero-os/',
+  '/es/sponsor/',
 ];
 
 const VIEWPORTS = {
@@ -88,6 +103,7 @@ async function waitForServer(server, stderr) {
     }
     try {
       const response = await fetch(baseURL);
+      await response.body?.cancel().catch(() => {});
       if (response.ok) return;
     } catch {
       // The production server is still starting.

@@ -1,17 +1,47 @@
 ---
-import { screenshotItems } from '../data/index.js';
+import type { Locale } from '@/i18n/types.js';
+import { t } from '@/i18n/utils.js';
+import { getLocalizedScreenshotItems, verifiedFacts } from '../data/index.js';
 
-const hero = screenshotItems[0]!;
-const rest = screenshotItems.slice(1);
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const items = getLocalizedScreenshotItems(locale);
+const hero = items[0]!;
+const rest = items.slice(1);
+const dict = t(locale);
+
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Archivo histórico · X11 (2020–2021)',
+        title: 'Capturas históricas de escritorios X11',
+        notePrefix: dict.portals.legacyCapturesNotice,
+        waylandCta: 'Ver capturas Wayland actuales en horneroos.com',
+        selectAria: 'Seleccionar captura histórica',
+        framesLabel: 'cuadros',
+      }
+    : {
+        eyebrow: 'Historical archive · X11 (2020–2021)',
+        title: 'Earlier X11 desktop captures',
+        notePrefix: dict.portals.legacyCapturesNotice,
+        waylandCta: 'See live Wayland captures on horneroos.com',
+        selectAria: 'Select historical capture',
+        framesLabel: 'frames',
+      };
 ---
 
 <section class="df-gallery" data-reveal aria-labelledby="df-gallery-title" data-df-gallery>
   <header class="df-gallery__header">
-    <p class="df-gallery__eyebrow">Gallery · history</p>
-    <h2 id="df-gallery-title">Earlier desktops</h2>
+    <p class="df-gallery__eyebrow">{copy.eyebrow}</p>
+    <h2 id="df-gallery-title">{copy.title}</h2>
     <p class="df-gallery__note">
-      These captures show the X11 generation of HorneroConfig (2020–2021). The current Hyprland + Quickshell desktop is
-      documented in the repository; new captures will replace these once they exist.
+      {copy.notePrefix}.{' '}
+      <a href={verifiedFacts.horneroOsUrl} target="_blank" rel="noopener noreferrer">
+        {copy.waylandCta} ↗
+      </a>
     </p>
   </header>
 
@@ -35,8 +65,8 @@ const rest = screenshotItems.slice(1);
     </figcaption>
   </figure>
 
-  <ul class="df-gallery__rail" aria-label="Select capture">
-    {screenshotItems.map((shot, i) => (
+  <ul class="df-gallery__rail" aria-label={copy.selectAria}>
+    {items.map((shot, i) => (
       <li>
         <button
           type="button"
@@ -68,8 +98,8 @@ const rest = screenshotItems.slice(1);
   </ul>
 
   <p class="df-gallery__note">
-    First-party MIT captures from <code>dotfiles/static</code>
-    {rest.length ? ` · ${screenshotItems.length} frames` : ''}.
+    MIT captures · <code>dotfiles/static</code>
+    {rest.length ? ` · ${items.length} ${copy.framesLabel}` : ''}.
   </p>
 </section>
 
@@ -121,6 +151,11 @@ const rest = screenshotItems.slice(1);
     color: var(--color-text-muted);
     font-size: 0.88rem;
     line-height: 1.55;
+  }
+
+  .df-gallery__note a {
+    color: #ffb0ca;
+    font-weight: 600;
   }
 
   .df-gallery {
@@ -230,12 +265,6 @@ const rest = screenshotItems.slice(1);
     border-color: #ffb0ca;
     color: #fbe7ec;
     box-shadow: 0 0 0 2px color-mix(in srgb, #ffb0ca 35%, transparent);
-  }
-
-  .df-gallery__note {
-    margin: 0.65rem 0 0;
-    font-size: 0.78rem;
-    color: #c9a8b2;
   }
 
   .df-gallery__note code {

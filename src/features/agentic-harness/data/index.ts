@@ -1,132 +1,185 @@
-/**
- * Agentic Harness — persistent workspace layer powered by Agent Toolkit.
- *
- * Sources (re-verified 2026-09-30, agentic-harness@a3f8822; first verified 2026-08-25 @086c2bf):
- * - README.md (structure, quick start, key concepts)
- * - AGENTS.md (work context, persona enforcement, devcompanion routing)
- */
+import type { Locale } from '@/i18n/types.js';
 
 export const harnessMeta = {
-  title: 'Agentic Harness — Persistent Workspace Context',
+  title: 'Agentic Harness — Evolved .veasel/ Starter Case Study',
   description:
-    'Persistent workspace context and runtime state for Agent Toolkit: knowledge, personas, packs, project collections, and loop history that outlive any AI session.',
+    'Retrospective on Agentic Harness: evolved from a global workspace monolith into a minimal per-repo .veasel/ starter paired with Veasel Code (veasel.dev).',
   repo: 'https://github.com/ulises-jeremias/agentic-harness',
+  veaselUrl: 'https://www.veasel.dev',
+  toolkitUrl: 'https://www.agent-toolkit.io',
 } as const;
 
-export interface StateSection {
+export interface StarterFile {
   id: string;
-  title: string;
-  summary: string;
-  items: string[];
-}
-
-/** What the workspace owns — concrete state, not engines. */
-export const workspaceStateSections: StateSection[] = [
-  {
-    id: 'knowledge',
-    title: 'Knowledge',
-    summary: 'Processes, learnings, todos, and patterns — version-controlled and searchable.',
-    items: [
-      'agent-toolkit memory search "topic"',
-      'agent-toolkit memory inject',
-      'agent-toolkit memory add --type learning "..."',
-    ],
-  },
-  {
-    id: 'context',
-    title: 'Context',
-    summary: 'Personas scope how the AI works; packs carry per-client and per-project context.',
-    items: [
-      'personas/implementer.md · reviewer · researcher · architect · writer · debugger · tester',
-      'agent-toolkit workspace use-persona reviewer',
-      'agent-toolkit workspace load packs/my-client.yaml',
-    ],
-  },
-  {
-    id: 'projects',
-    title: 'Projects',
-    summary: 'Indexed repositories behind projects/ symlinks, cloned on demand into repos/.',
-    items: [
-      'agent-toolkit project clone owner/repo',
-      'agent-toolkit project list',
-      '.workspace.yaml org + clone policy',
-    ],
-  },
-];
-
-export interface RuntimeSurface {
-  id: string;
-  title: string;
+  path: string;
+  role: string;
   detail: string;
 }
 
-/** Where Toolkit execution meets Harness state. */
-export const runtimeSurfaces: RuntimeSurface[] = [
-  {
-    id: 'loops',
-    title: 'Loops',
-    detail:
-      'Definitions live in the Toolkit; each workspace owns its loop instances under loops/<name>/ with STATE.md checkpoints and report.md artifacts.',
-  },
-  {
-    id: 'jobs',
-    title: 'Jobs',
-    detail:
-      'agent-toolkit devcompanion provides queue semantics; this workspace holds templates/jobs plus the actual job state and plan artifacts.',
-  },
-  {
-    id: 'sessions',
-    title: 'Sessions',
-    detail:
-      'Sessions are temporary on purpose. agent-toolkit workspace context rehydrates persona constraints, loaded packs, and knowledge at the start of every one.',
-  },
-];
+export interface HarnessLocalizedCopy {
+  bannerHeading: string;
+  bannerBody: string;
+  eyebrow: string;
+  title: string;
+  problem: string;
+  lede: string;
+  provenanceNote: string;
+  veaselCta: string;
+  toolkitCta: string;
+  repoCta: string;
+  evolutionEyebrow: string;
+  evolutionHeading: string;
+  evolutionLead: string;
+  retiredLabel: string;
+  retiredItems: readonly string[];
+  currentLabel: string;
+  starterFiles: readonly StarterFile[];
+  crossLinksHeading: string;
+  crossLinks: readonly { lead: string; title: string; detail: string; href: string; external: boolean }[];
+}
 
-export const harnessQuickStart = [
-  {
-    label: 'Scaffold a workspace',
-    command: 'git clone https://github.com/ulises-jeremias/agentic-harness ~/.agentic-harness',
-  },
-  { label: 'Initialize', command: 'cd ~/.agentic-harness && ./scripts/workspace-init.sh' },
-  { label: 'Index a repository', command: 'agent-toolkit project clone owner/my-repo' },
-  {
-    label: 'Start a read-only loop',
-    command: 'agent-toolkit loop init daily-triage && agent-toolkit loop run daily-triage',
-  },
-  { label: 'Review what it found', command: 'agent-toolkit loop status && agent-toolkit loop audit daily-triage' },
-] as const;
+const en: HarnessLocalizedCopy = {
+  bannerHeading: 'Absorbed into Veasel Code + minimal .veasel/ starter',
+  bannerBody:
+    'The earlier global workspace monolith (packs/, personas/, workspace context) was retired. Today ulises-jeremias/agentic-harness is a minimal per-repo .veasel/ starter template paired with Veasel Code (veasel.dev) and Agent Toolkit (agent-toolkit.io).',
+  eyebrow: 'Evolved Architecture · Minimal Per-Repo Starter',
+  title: 'Agentic Harness',
+  problem:
+    'Your coding agent sessions are temporary, so I originally built a global workspace directory to hold shared knowledge, packs, and personas across repositories.',
+  lede: 'In practice, maintaining a global workspace monolith fought per-repo ownership. I retired the monolith and moved runtime state into Veasel Code SQLite databases, reducing Agentic Harness to a lightweight .veasel/ starter you keep inside each repository.',
+  provenanceNote:
+    'Evolved from a global workspace monolith into a minimal per-repo .veasel/ starter backed by Veasel Code.',
+  veaselCta: 'Open Veasel Code (veasel.dev)',
+  toolkitCta: 'Visit Agent Toolkit (agent-toolkit.io)',
+  repoCta: 'Inspect agentic-harness on GitHub',
+  evolutionEyebrow: 'Architectural shift',
+  evolutionHeading: 'From global monolith to per-repo .veasel/ starter',
+  evolutionLead:
+    'Instead of syncing a separate global workspace tree, each repository carries only its local intent and lightweight .veasel/ pointers while Veasel Code owns execution state.',
+  retiredLabel: 'Retired global monolith',
+  retiredItems: [
+    'Global ~/.agentic-harness clone with workspace-init.sh',
+    'Centralized packs/*.yaml & personas/*.md overlay tree',
+    'Manual agent-toolkit workspace load / context rehydration',
+  ],
+  currentLabel: 'Current per-repo .veasel/ starter',
+  starterFiles: [
+    {
+      id: 'agents',
+      path: 'AGENTS.md',
+      role: 'Repository intent & invariants',
+      detail: 'Defines repo-specific boundaries, commands, and engineering rules directly beside the code.',
+    },
+    {
+      id: 'project',
+      path: '.veasel/project.json',
+      role: 'Project metadata & routing',
+      detail: 'Lightweight project manifest discovered automatically by Veasel Code.',
+    },
+    {
+      id: 'memory',
+      path: '.veasel/memory.md',
+      role: 'Compact repo memory',
+      detail: 'Local durable notes while SQLite run history, queues, and telemetry live inside Veasel Code.',
+    },
+  ],
+  crossLinksHeading: 'Continue to active platforms',
+  crossLinks: [
+    {
+      lead: 'Local-first runtime & SQLite state',
+      title: 'Veasel Code (veasel.dev)',
+      detail: 'Desktop ops board, TUI, and SQLite state engine that absorbed the harness runtime.',
+      href: 'https://www.veasel.dev',
+      external: true,
+    },
+    {
+      lead: 'Portable skills, agents & MCP',
+      title: 'Agent Toolkit (agent-toolkit.io)',
+      detail: 'Supplies portable SKILL.md capabilities and loops across coding assistants.',
+      href: 'https://www.agent-toolkit.io',
+      external: true,
+    },
+    {
+      lead: 'Full architecture overview',
+      title: 'Agentic Engineering Map',
+      detail: 'See how Veasel Code, Agent Toolkit, and the .veasel/ starter fit together.',
+      href: '/agentic',
+      external: false,
+    },
+  ],
+};
 
-/** Cross-navigation — the relationship is the content. */
-export const harnessCrossLinks = [
-  {
-    href: '/agent-toolkit',
-    title: 'Agent Toolkit',
-    lead: 'Need the runtime engine?',
-    detail: 'Workspace commands, loops, devcompanion queues, and swarms all execute through the Toolkit.',
-  },
-  {
-    href: '/agentic-workstation',
-    title: 'Agentic Workstation',
-    lead: 'Need full host provisioning?',
-    detail: 'The workstation installs the Toolkit CLI, tmux, Herdr, and the LLM host policy this workspace assumes.',
-  },
-] as const;
+const es: HarnessLocalizedCopy = {
+  bannerHeading: 'Absorbido en Veasel Code + starter mínimo .veasel/',
+  bannerBody:
+    'El antiguo monolito global de workspace (packs/, personas/, workspace context) fue retirado. Hoy ulises-jeremias/agentic-harness es un starter mínimo .veasel/ por repositorio integrado con Veasel Code (veasel.dev) y Agent Toolkit (agent-toolkit.io).',
+  eyebrow: 'Arquitectura Evolucionada · Starter Mínimo por Repositorio',
+  title: 'Agentic Harness',
+  problem:
+    'Las sesiones de los agentes de código son temporales, por lo que al principio construí un directorio global para guardar conocimiento, packs y personas entre repositorios.',
+  lede: 'En la práctica, mantener un monolito global chocaba con la propiedad de cada repositorio. Retiré ese monolito, llevé el estado de ejecución a bases SQLite en Veasel Code y reduje Agentic Harness a un starter liviano .veasel/ dentro de cada repo.',
+  provenanceNote:
+    'Evolucionó de un monolito global hacia un starter mínimo .veasel/ por repositorio respaldado por Veasel Code.',
+  veaselCta: 'Abrir Veasel Code (veasel.dev)',
+  toolkitCta: 'Visitar Agent Toolkit (agent-toolkit.io)',
+  repoCta: 'Ver agentic-harness en GitHub',
+  evolutionEyebrow: 'Cambio de arquitectura',
+  evolutionHeading: 'De monolito global a starter .veasel/ por repositorio',
+  evolutionLead:
+    'En lugar de sincronizar un árbol global separado, cada repositorio conserva solo su intención local y punteros livianos en .veasel/ mientras Veasel Code gestiona el estado.',
+  retiredLabel: 'Monolito global retirado',
+  retiredItems: [
+    'Clon global ~/.agentic-harness con workspace-init.sh',
+    'Árbol centralizado de packs/*.yaml y personas/*.md',
+    'Carga manual con agent-toolkit workspace load',
+  ],
+  currentLabel: 'Starter actual .veasel/ por repositorio',
+  starterFiles: [
+    {
+      id: 'agents',
+      path: 'AGENTS.md',
+      role: 'Intención e invariantes del repositorio',
+      detail: 'Define límites, comandos y reglas técnicas junto al código fuente.',
+    },
+    {
+      id: 'project',
+      path: '.veasel/project.json',
+      role: 'Metadatos y enrutamiento del proyecto',
+      detail: 'Manifiesto liviano detectado automáticamente por Veasel Code.',
+    },
+    {
+      id: 'memory',
+      path: '.veasel/memory.md',
+      role: 'Memoria compacta del repositorio',
+      detail: 'Notas locales duraderas mientras el historial SQLite y las colas viven en Veasel Code.',
+    },
+  ],
+  crossLinksHeading: 'Continuar hacia las plataformas activas',
+  crossLinks: [
+    {
+      lead: 'Runtime local-first y estado SQLite',
+      title: 'Veasel Code (veasel.dev)',
+      detail: 'Superficie desktop, TUI y motor SQLite que absorbió el estado operativo del harness.',
+      href: 'https://www.veasel.dev',
+      external: true,
+    },
+    {
+      lead: 'Habilidades, agentes y MCP portables',
+      title: 'Agent Toolkit (agent-toolkit.io)',
+      detail: 'Provee capacidades SKILL.md y bucles portables para distintos asistentes.',
+      href: 'https://www.agent-toolkit.io',
+      external: true,
+    },
+    {
+      lead: 'Mapa completo de arquitectura',
+      title: 'Mapa de Ingeniería Agéntica',
+      detail: 'Mirá cómo encajan Veasel Code, Agent Toolkit y el starter .veasel/.',
+      href: '/agentic',
+      external: false,
+    },
+  ],
+};
 
-/** Packs semantics — three nouns, one word (toolkit docs/CONCEPTS.md). */
-export const packSemantics = [
-  {
-    name: 'Solution packs',
-    location: 'Toolkit repo · packs/',
-    detail: 'Docs-only workflow templates (oss-maintenance, engineering-workflow…). Not loaded by the compiler.',
-  },
-  {
-    name: 'Workspace packs',
-    location: 'This workspace · packs/*.yaml',
-    detail: 'Concrete client/project context loaded with agent-toolkit workspace load.',
-  },
-  {
-    name: 'Loop packs',
-    location: 'This workspace · packs/*.yaml',
-    detail: 'Runtime overrides merged by agent-toolkit loop run --pack.',
-  },
-] as const;
+export function getLocalizedHarnessCopy(locale: Locale = 'en'): HarnessLocalizedCopy {
+  return locale === 'es' ? es : en;
+}

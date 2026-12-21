@@ -1,20 +1,25 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
-import CreateAwesomeWorld from '@/features/create-awesome/components/CreateAwesomeWorld.astro';
+import { CreateAwesomeWorld } from '@/features/create-awesome';
 import SupportNote from '@/shared/components/SupportNote.astro';
-import { getRouteMeta } from '@/data/routes';
+import { getRouteMeta, localizePath } from '@/data/routes';
 
-const meta = getRouteMeta('/create-awesome')!;
+const locale = 'en';
+const currentPath = localizePath('/create-awesome', locale);
+const meta = getRouteMeta('/create-awesome', locale)!;
 ---
 
 <SectionLayout
-  currentPath="/create-awesome"
+  currentPath={currentPath}
+  locale={locale}
   world="Create Awesome"
   title={meta.title}
   description={meta.description}
   theme="create-awesome"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
   immersive
 >
-  <CreateAwesomeWorld />
-  <SupportNote area="create-awesome" />
+  <CreateAwesomeWorld locale={locale} />
+  <SupportNote area="create-awesome" locale={locale} />
 </SectionLayout>

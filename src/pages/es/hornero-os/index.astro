@@ -1,0 +1,43 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { HorneroOsPage, horneroFacts } from '@/features/hornero-os';
+import { getCanonicalUrl, getRouteMeta, localizePath } from '@/data/routes';
+import { SITE_NAME } from '@/data/site';
+import { profile } from '@/data/profile';
+
+const locale = 'es';
+const currentPath = localizePath('/hornero-os', locale);
+const meta = getRouteMeta('/hornero-os', locale)!;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: meta.title,
+  description: meta.description,
+  inLanguage: locale,
+  url: getCanonicalUrl(currentPath),
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: getCanonicalUrl('/') },
+  about: {
+    '@type': 'SoftwareSourceCode',
+    name: 'HorneroOS',
+    codeRepository: horneroFacts.compositionRepoUrl,
+    programmingLanguage: ['QML', 'C++', 'V', 'Shell'],
+    author: { '@type': 'Person', name: profile.displayName, url: getCanonicalUrl('/') },
+  },
+};
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  world="HorneroOS"
+  title={meta.title}
+  description={meta.description}
+  theme="hornero-os"
+  headerAccent="var(--nest-amber)"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  jsonLd={jsonLd}
+>
+  <HorneroOsPage locale={locale} />
+</SectionLayout>

@@ -3,14 +3,16 @@
  * BaseHead — charset, viewport, icons, and core SEO/social tags.
  * Prefer absolute canonical + OG image URLs from the caller (SectionLayout / buildPageSeo).
  */
+import type { Locale } from '@/i18n/types.js';
+import { t } from '@/i18n/utils.js';
 import {
   DEFAULT_OG_IMAGE,
-  DEFAULT_OG_IMAGE_ALT,
+  getDefaultOgImageAlt,
+  getSiteOgLocale,
   OG_IMAGE_HEIGHT,
   OG_IMAGE_WIDTH,
   PRODUCTION_SITE_URL,
   SITE_AUTHOR,
-  SITE_LOCALE,
   SITE_NAME,
   SITE_THEME_COLOR,
   TWITTER_HANDLE,
@@ -29,26 +31,38 @@ import {
  * @property {string} [ogType]
  * @property {string} [themeColor]
  * @property {string} [robots]
+ * @property {Locale} [locale]
+ * @property {string} [ogLocale]
+ * @property {string} [alternateOgLocale]
+ * @property {{ en: string; es: string; xDefault: string }} [alternates]
  */
 const {
   title,
   description,
   canonical,
   ogImage = DEFAULT_OG_IMAGE,
-  ogImageAlt = DEFAULT_OG_IMAGE_ALT,
+  ogImageAlt,
   ogImageWidth = OG_IMAGE_WIDTH,
   ogImageHeight = OG_IMAGE_HEIGHT,
   noIndex = false,
   ogType = 'website',
   themeColor = SITE_THEME_COLOR,
   robots,
+  locale = 'en',
+  ogLocale,
+  alternateOgLocale,
+  alternates,
 } = /** @type {Props} */ (Astro.props);
 
+const resolvedOgLocale = ogLocale ?? getSiteOgLocale(locale);
+const resolvedAltOgLocale = alternateOgLocale ?? getSiteOgLocale(locale === 'en' ? 'es' : 'en');
+const resolvedOgImageAlt = ogImageAlt ?? getDefaultOgImageAlt(locale);
 const siteBase = Astro.site?.toString() ?? PRODUCTION_SITE_URL;
 const absoluteOg = ogImage.startsWith('http')
   ? ogImage
   : new URL(ogImage.startsWith('/') ? ogImage : `/${ogImage}`, siteBase).toString();
 const robotsContent = robots ?? (noIndex ? 'noindex, nofollow' : 'index, follow');
+const dict = t(locale);
 ---
 
 <meta charset="utf-8" />
@@ -63,13 +77,21 @@ const robotsContent = robots ?? (noIndex ? 'noindex, nofollow' : 'index, follow'
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/orbitron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="alternate" type="application/rss+xml" title="Ulises Jeremias — Writing" href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE_AUTHOR} — ${dict.nav.blog}`} href="/rss.xml" />
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 {canonical && <link rel="canonical" href={canonical} />}
+{alternates && (
+  <>
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="es" href={alternates.es} />
+    <link rel="alternate" hreflang="x-default" href={alternates.xDefault} />
+  </>
+)}
 <meta name="robots" content={robotsContent} />
 <meta property="og:site_name" content={SITE_NAME} />
-<meta property="og:locale" content={SITE_LOCALE} />
+<meta property="og:locale" content={resolvedOgLocale} />
+<meta property="og:locale:alternate" content={resolvedAltOgLocale} />
 <meta property="og:type" content={ogType} />
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}
@@ -77,11 +99,11 @@ const robotsContent = robots ?? (noIndex ? 'noindex, nofollow' : 'index, follow'
 <meta property="og:image" content={absoluteOg} />
 <meta property="og:image:width" content={String(ogImageWidth)} />
 <meta property="og:image:height" content={String(ogImageHeight)} />
-<meta property="og:image:alt" content={ogImageAlt} />
+<meta property="og:image:alt" content={resolvedOgImageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content={TWITTER_HANDLE} />
 <meta name="twitter:creator" content={TWITTER_HANDLE} />
 <meta name="twitter:title" content={title} />
 {description && <meta name="twitter:description" content={description} />}
 <meta name="twitter:image" content={absoluteOg} />
-<meta name="twitter:image:alt" content={ogImageAlt} />
+<meta name="twitter:image:alt" content={resolvedOgImageAlt} />

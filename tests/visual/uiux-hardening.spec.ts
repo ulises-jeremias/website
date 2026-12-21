@@ -22,7 +22,7 @@ test.describe('Dotfiles resilient media and copy behavior', () => {
     await expect(galleryMain).toHaveAttribute('src', /screenshot-spotlight-dark-1440\.webp$/);
     await expect(galleryMain).toHaveAttribute('srcset', /screenshot-spotlight-dark-320\.webp 320w/);
     await expect(page.locator('[data-gallery-caption]')).toHaveText(
-      'Earlier X11 generation — dark spotlight launcher (2021)',
+      'Historical X11 generation (2021) — dark spotlight launcher',
     );
   });
 
@@ -42,7 +42,7 @@ test.describe('Dotfiles resilient media and copy behavior', () => {
     const copy = page.getByRole('button', { name: 'Copy review command' });
     await expect(copy).toBeVisible();
     await copy.click();
-    await expect(page.locator('[data-df-copy-status]')).toHaveText('Review command copied.');
+    await expect(page.locator('[data-df-copy-status]')).toHaveText('Command copied.');
     await expect.poll(() => page.evaluate(() => Reflect.get(window, '__copiedReview'))).toContain('chezmoi diff');
   });
 
@@ -56,9 +56,7 @@ test.describe('Dotfiles resilient media and copy behavior', () => {
     await page.goto('/dotfiles');
 
     await page.getByRole('button', { name: 'Copy review command' }).click();
-    await expect(page.locator('[data-df-copy-status]')).toHaveText(
-      'Copy failed. Select and copy the command manually.',
-    );
+    await expect(page.locator('[data-df-copy-status]')).toHaveText('Copy failed.');
   });
 });
 
@@ -86,36 +84,31 @@ test.describe('Mobile navigation no-JavaScript fallback', () => {
   });
 });
 
-test('loads right-sized evidence only for the active V station', async ({ page }) => {
-  await page.goto('/v/#vsl');
+test('loads Vlang Science logos and Vulpi 3D captures cleanly on /v', async ({ page }) => {
+  await page.goto('/v');
 
-  const mandelbrot = page.getByRole('img', { name: 'Mandelbrot set rendered by VSL' });
-  await expect(mandelbrot).toHaveAttribute('src', '/media/v/vsl-mandelbrot.png');
-  const source = mandelbrot.locator('xpath=..').locator('source[type="image/webp"]');
-  await expect(source).toHaveAttribute(
-    'srcset',
-    /vsl-mandelbrot-160\.webp 160w, \/media\/v\/vsl-mandelbrot-320\.webp 320w/,
-  );
-  await expect(source).toHaveAttribute('sizes', '148px');
-  await expect.poll(() => mandelbrot.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain('.webp');
+  const vulpiImages = page.locator('.v-lab__vulpi-media img');
+  await expect(vulpiImages).toHaveCount(2);
+  for (const img of await vulpiImages.all()) {
+    await img.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
 
-  const inactiveLogo = page.locator('#vtl img[data-deferred-src="/media/v/vtl-logo.webp"]');
-  await expect(inactiveLogo).not.toHaveAttribute('src', /.+/);
-  await expect.poll(() => inactiveLogo.evaluate((image: HTMLImageElement) => image.currentSrc)).toBe('');
-
-  await page.locator('[data-v-station="vtl"]').click();
-  const vtlLogo = page.getByRole('img', { name: 'VTL logo' });
-  await expect(vtlLogo).toHaveAttribute('src', '/media/v/vtl-logo.webp');
-  await expect.poll(() => vtlLogo.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain('vtl-logo.webp');
+  const scienceLogos = page.locator('.v-lab__science-logo');
+  await expect(scienceLogos).not.toHaveCount(0);
+  await scienceLogos.first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect
+    .poll(() => scienceLogos.first().evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
 });
 
-test('V repository links meet the minimum touch target size', async ({ page }) => {
+test('V portal CTAs meet touch-target height requirements', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/v/');
 
-  const inspectorLink = page.locator('[data-v-inspector-link]');
-  await expect(inspectorLink).toBeVisible();
-  const box = await inspectorLink.boundingBox();
+  const primaryBtn = page.locator('.v-lab__btn--primary').first();
+  await expect(primaryBtn).toBeVisible();
+  const box = await primaryBtn.boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
 });
 
@@ -145,79 +138,26 @@ test.describe('Projects shareable filters', () => {
   });
 });
 
-test.describe('Create Awesome truthful composer', () => {
-  test('filters described addons and removes selections that conflict with the template', async ({ page }) => {
+test.describe('Create Awesome 4-card overview & distribution channels', () => {
+  test('renders 4 language variant cards, catalog ledger, and 0 dead Rust vercel URLs', async ({ page }) => {
     await page.goto('/create-awesome');
 
-    const nodePanel = page.locator('[data-ca-panel="node"]');
-    const addons = nodePanel.locator('[data-ca-addon]');
-    await expect(addons).toHaveCount(56);
-    await expect(nodePanel.locator('[data-ca-addon-row][title]')).toHaveCount(0);
-    await expect(nodePanel.locator('[data-ca-addon-row] small')).toHaveCount(56);
-
-    const search = nodePanel.locator('[data-ca-addon-search]');
-    await search.fill('drizzle postgres');
-    await expect(nodePanel.locator('[data-ca-addon-row]:visible')).toHaveCount(1);
-    await expect(page.locator('[data-ca-composer-status]')).toHaveText('1 addon shown.');
-    await search.fill('');
-
-    await nodePanel.locator('[data-ca-template]').selectOption('nextjs-starter');
-    const tailwind = nodePanel.locator('[data-ca-addon][value="nextjs-tailwindcss"]');
-    await expect(tailwind).toBeEnabled();
-    await tailwind.check();
-    await expect(page.locator('[data-ca-command]')).toContainText('nextjs-tailwindcss');
-
-    await nodePanel.locator('[data-ca-template]').selectOption('nextjs-saas-ai-starter');
-    await expect(tailwind).not.toBeChecked();
-    await expect(tailwind).toBeDisabled();
-    await expect(page.locator('[data-ca-command]')).not.toContainText('nextjs-tailwindcss');
-    await expect(page.locator('[data-ca-composer-status]')).toContainText(
-      'Removed incompatible addons: nextjs-tailwindcss.',
-    );
+    await expect(page.locator('.ca-world__hero-ledger li')).toHaveCount(4);
+    await expect(page.locator('[data-testid="ca-variants"] .ca-variants__item')).toHaveCount(4);
+    await expect(page.locator('.ca-world__channels > li')).toHaveCount(4);
+    await expect(page.locator('a[href*="create-awesome-rust-app.vercel.app"]')).toHaveCount(0);
+    await expect(page.locator('.ca-world__lineage')).toContainText('Archived · Absorbed');
   });
 
-  test('applies a valid preset and reports command copy outcomes', async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'clipboard', {
-        configurable: true,
-        value: {
-          writeText: async (value: string) => {
-            Reflect.set(window, '__copiedComposerCommand', value);
-          },
-        },
-      });
-    });
-    await page.goto('/create-awesome');
-
-    const nodePanel = page.locator('[data-ca-panel="node"]');
-    await nodePanel.getByRole('button', { name: 'Node SaaS AI' }).click();
-    await expect(nodePanel.locator('[data-ca-template]')).toHaveValue('nextjs-starter');
-    await expect(nodePanel.locator('[data-ca-addon][value="nextjs-tailwindcss"]')).toBeChecked();
-    await expect(nodePanel.locator('[data-ca-addon][value="nextjs-drizzle-postgres"]')).toBeChecked();
-    await expect(page.locator('[data-ca-composer-status]')).toHaveText('Node SaaS AI preset applied with 2 addons.');
-    await expect(page.locator('[data-ca-command]')).toContainText(
-      '--template nextjs-starter --addons nextjs-tailwindcss nextjs-drizzle-postgres',
-    );
-
-    const copy = page.getByRole('button', { name: 'Copy command' });
-    await expect(copy).toBeVisible();
-    await copy.click();
-    await expect(page.locator('[data-ca-composer-status]')).toHaveText('Command copied.');
-    await expect
-      .poll(() => page.evaluate(() => Reflect.get(window, '__copiedComposerCommand')))
-      .toContain('nextjs-starter');
-  });
-
-  test('does not trap the addon catalog in an internal scroller', async ({ page }) => {
+  test('does not trap Create Awesome cards or channels in an internal horizontal overflow at 390px', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/create-awesome');
 
-    const dimensions = await page.locator('[data-ca-panel="node"] .ca-composer__addons').evaluate((element) => ({
-      clientHeight: element.clientHeight,
-      scrollHeight: element.scrollHeight,
-      overflowY: getComputedStyle(element).overflowY,
-    }));
-    expect(dimensions.overflowY).not.toBe('auto');
-    expect(dimensions.scrollHeight).toBeLessThanOrEqual(dimensions.clientHeight + 1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
   });
 });

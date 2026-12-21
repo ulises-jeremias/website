@@ -1,4 +1,5 @@
 ---
+import type { Locale } from '@/i18n/types.js';
 import {
   inventoryCommit,
   inventoryCommitFull,
@@ -7,22 +8,45 @@ import {
   toolkitDocs,
 } from '../data/index.js';
 
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
 const verifiedShort = inventoryVerifiedAt;
+const copy =
+  locale === 'es'
+    ? {
+        aria: 'Procedencia del inventario',
+        verified: 'verificado',
+        commitLabel: 'Commit de captura',
+        from: 'desde',
+        tail: 'Los conteos se generan desde el catálogo real y enlazan al sitio oficial agent-toolkit.io.',
+      }
+    : {
+        aria: 'Inventory provenance',
+        verified: 'verified',
+        commitLabel: 'Snapshot commit',
+        from: 'from',
+        tail: 'Counts are generated from upstream catalogs and link to canonical agent-toolkit.io.',
+      };
 ---
 
-<aside class="atk-prov" aria-label="Inventory provenance">
+<aside class="atk-prov" aria-label={copy.aria}>
   <p class="atk-prov__line">
     <span>{inventoryVersionLabel}</span>
     <span aria-hidden="true">·</span>
-    <span>verified {verifiedShort}</span>
+    <span>
+      {copy.verified} {verifiedShort}
+    </span>
   </p>
   <div class="atk-prov__details">
     <p>
-      Snapshot commit <code title={inventoryCommitFull}>{inventoryCommit}</code> from{' '}
+      {copy.commitLabel} <code title={inventoryCommitFull}>{inventoryCommit}</code> {copy.from}{' '}
       <a href={toolkitDocs.repo} target="_blank" rel="noopener noreferrer">
         ulises-jeremias/agent-toolkit
       </a>
-      . Counts are generated from catalogs — not marketing counters.
+      . {copy.tail}
     </p>
   </div>
 </aside>
@@ -46,11 +70,7 @@ const verifiedShort = inventoryVerifiedAt;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    color: var(--nest-cyan);
-  }
-
-  .atk-prov__details {
-    margin: 0;
+    color: #38bdf8;
   }
 
   .atk-prov__details p {
@@ -64,6 +84,6 @@ const verifiedShort = inventoryVerifiedAt;
   }
 
   .atk-prov__details a {
-    color: var(--nest-cyan);
+    color: #38bdf8;
   }
 </style>

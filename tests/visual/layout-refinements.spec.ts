@@ -1,25 +1,23 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Responsive system maps', () => {
-  test('keeps the Toolkit to Harness relationship attached at tablet and mobile widths', async ({ page }) => {
+  test('stacks the Agentic Engineering echo cards cleanly at tablet and mobile widths', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     for (const width of [768, 390]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto('/agentic');
 
-      const toolkit = page.locator('.agentic-map__station--platform');
-      const connection = page.locator('.agentic-map__link--context');
-      const workspace = page.locator('.agentic-map__station--workspace');
-      const arrow = connection.locator('.agentic-map__arrow');
-
-      const positions = await Promise.all([toolkit.boundingBox(), connection.boundingBox(), workspace.boundingBox()]);
-      expect(positions[0]).not.toBeNull();
-      expect(positions[1]).not.toBeNull();
-      expect(positions[2]).not.toBeNull();
-      expect(positions[1]!.y).toBeGreaterThan(positions[0]!.y);
-      expect(positions[2]!.y).toBeGreaterThan(positions[1]!.y);
-      await expect(arrow).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)');
+      const cards = page.locator('.agentic-page__echo-grid > *');
+      await expect(cards).toHaveCount(2);
+      const boxes = await cards.evaluateAll((elements) => elements.map((el) => el.getBoundingClientRect()));
+      if (width === 390) {
+        expect(boxes[1]!.top).toBeGreaterThanOrEqual(boxes[0]!.bottom - 1);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
     }
   });
 

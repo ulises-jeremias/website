@@ -1,0 +1,548 @@
+---
+import ProjectEchoCard from '@/shared/components/ProjectEchoCard.astro';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
+import SupportNote from '@/shared/components/SupportNote.astro';
+import {
+  getLocalizedAdoptionPaths,
+  getLocalizedCurrentAgenticStack,
+  getLocalizedPrecedenceChain,
+} from '@/data/personal-dx-stack.js';
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const stackNodes = getLocalizedCurrentAgenticStack(locale);
+const adoptionPaths = getLocalizedAdoptionPaths(locale);
+const precedenceChain = getLocalizedPrecedenceChain(locale);
+
+const copy =
+  locale === 'es'
+    ? {
+        kicker: 'Ingeniería Agéntica · Arquitectura Actual (Dic 2026)',
+        title: 'Veasel Code y Agent Toolkit: ejecución local y capacidades portables',
+        lead: 'Mi flujo agéntico actual separa dos planos independientes: Veasel Code (veasel.dev) gestiona sesiones local-first, estado SQLite y tableros operativos, mientras Agent Toolkit (agent-toolkit.io) compila habilidades, agentes y MCP portables para cualquier asistente.',
+        flagshipsEyebrow: 'Plataformas activas con sitio propio',
+        flagshipsTitle: 'Ecosistema central',
+        veaselEyebrow: 'veasel-labs/veasel · v0.93.1-next.0',
+        veaselSummary:
+          'Runtime local-first con estado en SQLite, superficie desktop (Focus Session & Ops Board) y TUI Obsidian. Absorbió el antiguo runtime monolítico de agentic-harness.',
+        veaselRole: 'Creador y arquitecto · veasel-labs',
+        veaselCaption: 'Capturas reales de Veasel Code (veasel.dev · MIT): Focus Session, Ops Board y TUI Obsidian.',
+        toolkitEyebrow: 'ulises-jeremias/agent-toolkit · v1.51.1',
+        toolkitSummary:
+          'Catálogo portable de 105 skills, 18 agentes, 10 bucles y 7 plantillas MCP que compila una sola fuente hacia 9 asistentes de código, desacoplado del IDE.',
+        toolkitRole: 'Creador y mantenedor · ulises-jeremias/agent-toolkit',
+        lineageEyebrow: 'Linaje y componentes evolucionados',
+        lineageTitle: 'Cómo evolucionó el stack anterior',
+        harnessRole: 'Starter mínimo .veasel/ por repositorio (reemplaza al antiguo monolito global de workspace).',
+        wsRole:
+          'Repositorio archivado (2026-12-03). El aprovisionamiento volvió a dotfiles (HorneroConfig) y las capacidades pasaron a Agent Toolkit.',
+        demoRole:
+          'Repositorio demo complementario archivado (2026-12-03) preservado en solo lectura como referencia histórica de AGENTS.md.',
+        precedenceTitle: 'Orden de precedencia actual',
+        adoptionKicker: 'Elegí tu punto de entrada',
+        adoptionTitle: 'Empezá por la necesidad concreta',
+        startWith: 'Explorar',
+      }
+    : {
+        kicker: 'Agentic Engineering · Current Architecture (Dec 2026)',
+        title: 'Veasel Code & Agent Toolkit: local-first runtime meets portable capabilities',
+        lead: 'My current agentic architecture separates two independent planes: Veasel Code (veasel.dev) owns local-first SQLite state, desktop ops boards, and TUI execution, while Agent Toolkit (agent-toolkit.io) compiles portable skills, agents, and MCP plugins across assistants.',
+        flagshipsEyebrow: 'Active platforms with canonical websites',
+        flagshipsTitle: 'Core agentic ecosystem',
+        veaselEyebrow: 'veasel-labs/veasel · v0.93.1-next.0',
+        veaselSummary:
+          'Local-first SQLite runtime, desktop Focus Session & Ops Board, and Obsidian TUI. Absorbed the retired global workspace monolith from agentic-harness.',
+        veaselRole: 'Creator & lead architect · veasel-labs',
+        veaselCaption: 'Real Veasel Code captures (veasel.dev · MIT): Focus Session, Ops Board, and TUI Obsidian.',
+        toolkitEyebrow: 'ulises-jeremias/agent-toolkit · v1.51.1',
+        toolkitSummary:
+          'Portable catalog of 105 skills, 18 agents, 10 loops, and 7 MCP templates compiled once into 9 coding assistants — decoupled from any single IDE.',
+        toolkitRole: 'Creator & maintainer · ulises-jeremias/agent-toolkit',
+        lineageEyebrow: 'Lineage & evolved components',
+        lineageTitle: 'How the earlier stack evolved',
+        harnessRole: 'Minimal per-repo .veasel/ starter template (replaced the retired global workspace monolith).',
+        wsRole:
+          'Archived repository (2026-12-03). Host provisioning merged back into dotfiles (HorneroConfig) and capabilities live in Agent Toolkit.',
+        demoRole:
+          'Companion demo repository archived (2026-12-03), preserved read-only as a historical AGENTS.md routing reference.',
+        precedenceTitle: 'Current precedence chain',
+        adoptionKicker: 'Choose your entry point',
+        adoptionTitle: 'Start with the need you have',
+        startWith: 'Explore',
+      };
+---
+
+<div class="agentic-page" data-project-aesthetic="veasel">
+  <div class="agentic-page__inner">
+    <header class="agentic-page__masthead">
+      <p class="agentic-page__kicker">{copy.kicker}</p>
+      <h1 class="agentic-page__title">{copy.title}</h1>
+      <p class="agentic-page__lead">{copy.lead}</p>
+    </header>
+
+    <section class="agentic-page__flagships" aria-labelledby="agentic-flagships-title">
+      <p class="agentic-page__section-kicker">{copy.flagshipsEyebrow}</p>
+      <h2 id="agentic-flagships-title">{copy.flagshipsTitle}</h2>
+
+      <div class="agentic-page__echo-grid">
+        <ProjectEchoCard
+          aestheticId="veasel"
+          title="Veasel Code"
+          eyebrow={copy.veaselEyebrow}
+          summary={copy.veaselSummary}
+          role={copy.veaselRole}
+          status="own-website"
+          locale={locale}
+          websiteUrl="https://www.veasel.dev"
+          repoUrl="https://github.com/veasel-labs/veasel"
+          media={{
+            src: '/media/projects/veasel/desktop-focus-session.webp',
+            width: 1200,
+            height: 750,
+            alt: 'Veasel Code desktop focus session interface in obsidian and amber',
+            credit: 'veasel-labs/website · desktop-focus-session.webp · MIT',
+          }}
+          tags={['V', 'SQLite', 'Desktop', 'TUI', 'Local-first']}
+          priorityMedia={true}
+        />
+
+        <ProjectEchoCard
+          aestheticId="agent-toolkit"
+          title="Agent Toolkit"
+          eyebrow={copy.toolkitEyebrow}
+          summary={copy.toolkitSummary}
+          role={copy.toolkitRole}
+          status="own-website"
+          locale={locale}
+          websiteUrl="https://www.agent-toolkit.io"
+          repoUrl="https://github.com/ulises-jeremias/agent-toolkit"
+          caseStudyHref={localizePath('/agent-toolkit', locale)}
+          media={{
+            src: '/media/projects/agent-toolkit/og-portable.webp',
+            width: 1200,
+            height: 630,
+            alt: 'Agent Toolkit portable skills, agents, and MCP visual card',
+            credit: 'agent-toolkit.io · og-portable.webp · MIT',
+          }}
+          tags={['SKILL.md', 'Agents', 'Loops', 'MCP']}
+        />
+      </div>
+
+      <div class="agentic-page__veasel-strip" aria-label={copy.veaselCaption}>
+        <figure>
+          <img
+            src="/media/projects/veasel/desktop-ops-board.webp"
+            width={1200}
+            height={750}
+            alt="Veasel Code desktop operations board showing active agent tasks"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>Veasel Ops Board · veasel.dev (MIT)</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="/media/projects/veasel/tui-obsidian.webp"
+            width={1200}
+            height={680}
+            alt="Veasel Code Obsidian terminal UI session"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>Veasel TUI Obsidian · veasel.dev (MIT)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="agentic-page__lineage" aria-labelledby="agentic-lineage-title">
+      <p class="agentic-page__section-kicker">{copy.lineageEyebrow}</p>
+      <h2 id="agentic-lineage-title">{copy.lineageTitle}</h2>
+
+      <div class="agentic-page__lineage-grid">
+        <article class="agentic-page__lineage-card">
+          <div class="agentic-page__lineage-head">
+            <h3>
+              <a href={localizePath('/agentic-harness', locale)}>Agentic Harness</a>
+            </h3>
+            <ProjectStatusBadge
+              status="absorbed"
+              successor={{ label: 'Veasel Code (.veasel/)', url: 'https://www.veasel.dev' }}
+              locale={locale}
+              compact={true}
+            />
+          </div>
+          <p>{copy.harnessRole}</p>
+        </article>
+
+        <article class="agentic-page__lineage-card">
+          <div class="agentic-page__lineage-head">
+            <h3>
+              <a href={localizePath('/agentic-workstation', locale)}>Agentic Workstation</a>
+            </h3>
+            <ProjectStatusBadge
+              status="absorbed"
+              isArchived={true}
+              successor={{ label: 'HorneroConfig & Agent Toolkit', url: 'https://www.agent-toolkit.io' }}
+              locale={locale}
+              compact={true}
+            />
+          </div>
+          <p>{copy.wsRole}</p>
+        </article>
+
+        <article class="agentic-page__lineage-card">
+          <div class="agentic-page__lineage-head">
+            <h3>
+              <a
+                href="https://github.com/ulises-jeremias/agentic-workstation-demo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                agentic-workstation-demo ↗
+              </a>
+            </h3>
+            <ProjectStatusBadge
+              status="absorbed"
+              isArchived={true}
+              successor={{ label: 'Agent Toolkit', url: 'https://www.agent-toolkit.io' }}
+              locale={locale}
+              compact={true}
+            />
+          </div>
+          <p>{copy.demoRole}</p>
+        </article>
+      </div>
+
+      <div class="agentic-page__stack-summary">
+        {stackNodes.map((node) => (
+          <div class="agentic-page__stack-item">
+            <div class="agentic-page__stack-head">
+              <strong>{node.title}</strong>
+              <ProjectStatusBadge
+                status={node.canonicalStatus}
+                repoOnly={node.repoOnly}
+                locale={locale}
+                compact={true}
+              />
+            </div>
+            <p class="agentic-page__stack-sub">{node.subtitle}</p>
+            <p class="agentic-page__stack-resp">{node.responsibility}</p>
+            <div class="agentic-page__stack-links">
+              <a href={localizePath(node.path, locale)}>{copy.startWith} →</a>
+              {node.websiteUrl && (
+                <a href={node.websiteUrl} target="_blank" rel="noopener noreferrer">
+                  {new URL(node.websiteUrl).hostname} ↗
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="agentic-page__precedence" aria-labelledby="agentic-precedence-title">
+      <h2 id="agentic-precedence-title">{copy.precedenceTitle}</h2>
+      <ol class="agentic-page__precedence-list">
+        {precedenceChain.map((item, idx) => (
+          <li>
+            <span>0{idx + 1}</span>
+            <strong>{item.level}</strong>
+            <code>{item.example}</code>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="agentic-page__adoption" aria-labelledby="agentic-adoption-title">
+      <p class="agentic-page__section-kicker">{copy.adoptionKicker}</p>
+      <h2 id="agentic-adoption-title">{copy.adoptionTitle}</h2>
+      <ul class="agentic-page__adoption-list">
+        {adoptionPaths.map((path, index) => (
+          <li class="agentic-page__adoption-path">
+            <span class="agentic-page__path-index" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <div>
+              <p class="agentic-page__adoption-need">{path.need}</p>
+              <p class="agentic-page__adoption-detail">{path.detail}</p>
+            </div>
+            <a href={localizePath(path.projectId === 'dotfiles' ? '/dotfiles' : `/${path.projectId}`, locale)}>
+              {copy.startWith} →
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <SupportNote area="agentic" locale={locale} />
+  </div>
+</div>
+
+<style>
+  .agentic-page {
+    --echo-accent: #f59e0b;
+    --echo-secondary: #38bdf8;
+    --echo-surface: color-mix(in srgb, #f59e0b 6%, #080b12);
+  }
+
+  .agentic-page__inner {
+    display: grid;
+    gap: clamp(2.25rem, 5vw, 3.75rem);
+    max-inline-size: 78rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 4vw, 3rem) clamp(0.75rem, 3vw, 2rem);
+  }
+
+  .agentic-page__kicker {
+    margin: 0 0 0.35rem;
+    color: var(--echo-secondary, #38bdf8);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .agentic-page__title {
+    max-inline-size: 24ch;
+    margin: 0 0 0.8rem;
+    color: var(--nest-paper);
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.08;
+  }
+
+  .agentic-page__lead {
+    max-inline-size: 70ch;
+    margin: 0;
+    font-size: clamp(0.98rem, 1.4vw, 1.1rem);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .agentic-page__section-kicker {
+    margin: 0 0 0.35rem;
+    color: var(--echo-accent, #f59e0b);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .agentic-page h2 {
+    margin: 0 0 1rem;
+    color: var(--nest-paper);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  }
+
+  .agentic-page__echo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .agentic-page__veasel-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .agentic-page__veasel-strip figure {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #f59e0b) 35%, transparent);
+    background: var(--echo-surface, #080b12);
+  }
+
+  .agentic-page__veasel-strip img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .agentic-page__veasel-strip figcaption {
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-text-faint);
+  }
+
+  .agentic-page__lineage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+
+  .agentic-page__lineage-card {
+    padding: 1rem 1.15rem;
+    border: 1px dashed color-mix(in srgb, var(--nest-text-faint) 45%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-900) 84%, transparent);
+  }
+
+  .agentic-page__lineage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .agentic-page__lineage-head h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .agentic-page__lineage-head a {
+    color: var(--echo-secondary, #38bdf8);
+  }
+
+  .agentic-page__lineage-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .agentic-page__stack-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .agentic-page__stack-item {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, var(--echo-secondary, #38bdf8) 28%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-950) 85%, transparent);
+  }
+
+  .agentic-page__stack-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .agentic-page__stack-sub {
+    margin: 0;
+    color: var(--echo-accent, #f59e0b);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .agentic-page__stack-resp {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .agentic-page__stack-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .agentic-page__stack-links a {
+    color: var(--echo-secondary, #38bdf8);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .agentic-page__precedence-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agentic-page__precedence-list li {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #f59e0b) 32%, transparent);
+    background: var(--echo-surface, #080b12);
+  }
+
+  .agentic-page__precedence-list span {
+    color: var(--echo-accent, #f59e0b);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .agentic-page__precedence-list code {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+  }
+
+  .agentic-page__adoption-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agentic-page__adoption-path {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.05rem 0.6rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--echo-secondary, #38bdf8) 28%, transparent);
+  }
+
+  .agentic-page__path-index {
+    color: var(--echo-accent, #f59e0b);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+
+  .agentic-page__adoption-need {
+    margin: 0 0 0.2rem;
+    color: var(--nest-paper);
+    font-weight: 600;
+  }
+
+  .agentic-page__adoption-detail {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .agentic-page__adoption-path > a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--echo-secondary, #38bdf8) 45%, transparent);
+    color: var(--nest-paper);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    .agentic-page__adoption-path {
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+    }
+    .agentic-page__adoption-path > a {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+</style>

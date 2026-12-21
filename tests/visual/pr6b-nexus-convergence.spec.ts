@@ -38,16 +38,19 @@ test.describe('PR6b Agent Toolkit capability-nexus convergence', () => {
     await expect(agents).toBeFocused();
     await expect(page.locator('[data-family-panel="agents"]')).toBeVisible();
     await expect(page.locator('[data-family-panel="skills"]')).toBeHidden();
-    await expect(page.locator('[data-family-mark="agents"]')).toHaveClass(/is-active/);
-    await expect(page.locator('[data-atk-family-status]')).toContainText('Capability family selected:');
-    await expect(page.locator('[data-atk-family-status]')).toHaveText(
-      'Capability family selected: Agents — 18 catalog items.',
+    await expect(page.locator('[data-family-mark="agents"] .atk-nexus__family-ring')).toHaveAttribute(
+      'stroke-width',
+      '3.5',
     );
+    await expect(page.locator('[data-atk-family-status]')).toHaveText('Agents — 18');
 
     await page.locator('label[for="atk-family-loops"]').click();
     await expect(page.locator('#atk-family-loops')).toBeChecked();
     await expect(page.locator('[data-family-panel="loops"]')).toBeVisible();
-    await expect(page.locator('[data-family-mark="loops"]')).toHaveClass(/is-active/);
+    await expect(page.locator('[data-family-mark="loops"] .atk-nexus__family-ring')).toHaveAttribute(
+      'stroke-width',
+      '3.5',
+    );
     await expect(page.locator('[data-atk-family-status]')).toContainText('Loops');
   });
 });

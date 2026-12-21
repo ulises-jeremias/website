@@ -1,0 +1,48 @@
+---
+import SectionLayout from '../../../layouts/SectionLayout.astro';
+import { getLocalizedRouteMeta } from '../../../data/routes.js';
+import type { Locale } from '../../../i18n/types.js';
+import Hero from './Hero.astro';
+import FeaturedAreas from './FeaturedAreas.astro';
+import SelectedWorkStrip from './SelectedWorkStrip.astro';
+import NestStatus from './NestStatus.astro';
+import AboutPanel from './AboutPanel.astro';
+import NestExplore from './NestExplore.astro';
+import SupportBand from './SupportBand.astro';
+import '../../../styles/home.css';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const route = getLocalizedRouteMeta('home', locale);
+if (!route) throw new Error('Home route metadata is required');
+---
+
+<SectionLayout
+  title={route.title}
+  description={route.description}
+  currentPath={route.path}
+  locale={locale}
+  world="Digital Nest"
+  theme="home"
+  immersive
+>
+  <div class="home">
+    <Hero locale={locale} />
+
+    <FeaturedAreas locale={locale} />
+
+    <SelectedWorkStrip locale={locale} />
+
+    <div class="home-evidence" data-reveal>
+      <NestStatus locale={locale} />
+      <AboutPanel locale={locale} />
+    </div>
+
+    <SupportBand locale={locale} />
+
+    <NestExplore locale={locale} />
+  </div>
+</SectionLayout>

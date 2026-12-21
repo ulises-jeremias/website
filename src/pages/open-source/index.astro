@@ -1,22 +1,23 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
-import Constellation from '@/features/open-source/components/Constellation.astro';
-import EvidenceLedger from '@/features/open-source/components/EvidenceLedger.astro';
-import { getRouteMeta } from '@/data/routes';
+import OpenSourcePageView from '@/features/open-source/components/OpenSourcePageView.astro';
+import { getLocalizedRouteMeta, localizePath } from '@/data/routes';
 
-const meta = getRouteMeta('/open-source')!;
+const locale = 'en';
+const meta = getLocalizedRouteMeta('/open-source', locale)!;
 ---
 
 <SectionLayout
-  currentPath="/open-source"
+  currentPath={localizePath('/open-source', locale)}
+  locale={locale}
   world="Open Source"
   title={meta.title}
   description={meta.description}
   theme="open-source"
   headerAccent="var(--nest-mint)"
   ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
   immersive
 >
-  <Constellation />
-  <EvidenceLedger />
+  <OpenSourcePageView locale={locale} />
 </SectionLayout>

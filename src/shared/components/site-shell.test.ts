@@ -12,14 +12,22 @@ async function readSource(path: string): Promise<string> {
 
 describe('global site shell', () => {
   it('renders the homepage through the same SectionLayout shell as every world', async () => {
-    const homepage = await readSource('pages/index.astro');
+    const [homepage, homeEs, homeView] = await Promise.all([
+      readSource('pages/index.astro'),
+      readSource('pages/es/index.astro'),
+      readSource('features/home/components/HomePageView.astro'),
+    ]);
 
-    expect(homepage).toMatch(/import SectionLayout from ['"]\.\.\/layouts\/SectionLayout\.astro['"]/);
+    expect(homepage).toMatch(/HomePageView/);
+    expect(homeEs).toMatch(/HomePageView/);
+    expect(homeView).toMatch(
+      /import SectionLayout from ['"]\.\.\/\.\.\/\.\.\/layouts\/SectionLayout\.astro['"]|SectionLayout/,
+    );
     expect(homepage).not.toMatch(/import (?:Header|Footer) from/);
-    expect(homepage).toContain('<SectionLayout');
+    expect(homeView).toContain('<SectionLayout');
   });
 
-  it('derives desktop and mobile navigation from one canonical projection', async () => {
+  it('derives desktop and mobile navigation from one canonical projection with language switchers', async () => {
     const [header, mobile] = await Promise.all([
       readSource('shared/components/SiteHeader.astro'),
       readSource('shared/components/MobileNav.astro'),
@@ -28,8 +36,11 @@ describe('global site shell', () => {
     expect(header).toContain('getPrimaryNavigation');
     expect(header).toContain('<MobileNav');
     expect(header).toContain('<DigitalNestMark');
+    expect(header).toContain('site-header__lang');
+    expect(header).toContain('hreflang={alternate.locale}');
     expect(mobile).not.toContain("from '@/data/project-worlds");
     expect(mobile).toContain('PrimaryNavigationItem[]');
+    expect(mobile).toContain('hreflang={alternate.locale}');
     expect(header).toContain('data-compact-navigation');
     expect(mobile).toContain('id="site-navigation-drawer"');
     expect(mobile).not.toContain('<aside');
@@ -37,6 +48,18 @@ describe('global site shell', () => {
     expect(mobile).toContain("element.setAttribute('aria-hidden', 'true')");
     expect(mobile).toContain("element.removeAttribute('inert')");
     expect(mobile).toContain("element.removeAttribute('aria-hidden')");
+  });
+
+  it('exports ProjectStatusBadge and ProjectEchoCard with audit statuses and aesthetic echo support', async () => {
+    const [badge, echoCard] = await Promise.all([
+      readSource('shared/components/ProjectStatusBadge.astro'),
+      readSource('shared/components/ProjectEchoCard.astro'),
+    ]);
+
+    expect(badge).toContain('getStatusLabel');
+    expect(badge).toContain('project-status-badge');
+    expect(echoCard).toContain('data-project-aesthetic={aestheticId}');
+    expect(echoCard).toContain('<ProjectStatusBadge');
   });
 
   it('sources footer routes and contact links from canonical data', async () => {

@@ -8,10 +8,11 @@ import {
   getEvidenceKindLabel,
   getEvidenceLastUpdated,
   getEvidenceProvenanceLabel,
+  getLocalizedEvidenceItems,
   githubEvidenceCache,
 } from './index.js';
 
-describe('open-source evidence pipeline', () => {
+describe('open-source evidence pipeline (2026-12 audit)', () => {
   it('parses the committed GitHub evidence cache', () => {
     expect(githubEvidenceCacheSchema.safeParse(githubEvidenceCache).success).toBe(true);
     expect(githubEvidenceCache.schemaVersion).toBe(1);
@@ -25,6 +26,20 @@ describe('open-source evidence pipeline', () => {
     expect(kinds.has('org')).toBe(true);
     expect(kinds.has('external')).toBe(true);
     expect(githubEvidenceCache.volatile).toEqual({});
+  });
+
+  it('reflects canonical 2026-12 repos & organizations (veasel, vulpi, vlang-science, gura, cmathl)', () => {
+    const byId = new Map(evidenceItems.map((item) => [item.id, item]));
+    expect(byId.get('veasel-owned')?.subject).toBe('veasel-labs/veasel');
+    expect(byId.get('vulpi-owned')?.subject).toBe('vulpi-apps/vulpi');
+    expect(byId.get('vlang-science-org')?.subject).toBe('vlang-science');
+    expect(byId.get('vsl-maintained')?.subject).toBe('vlang-science/vsl');
+    expect(byId.get('vtl-maintained')?.subject).toBe('vlang-science/vtl');
+    expect(byId.get('gura-maintained')?.subject).toBe('gura-conf/gura');
+    expect(byId.get('cmathl-archived')?.subject).toBe('ScientificC/cmathl');
+    expect(byId.get('create-rust-app-org')?.subject).toBe('Create-Rust-App/create-rust-app');
+    expect(byId.get('agentic-workstation-owned')?.featured).toBe(false);
+    expect(byId.get('agentic-harness-owned')?.featured).toBe(false);
   });
 
   it('applies editorial overrides by id', () => {
@@ -46,22 +61,31 @@ describe('open-source evidence pipeline', () => {
     expect(getEvidenceLastUpdated()).toBeTruthy();
   });
 
-  it('maps internal evidence values to public labels', () => {
-    expect((['owned', 'maintained', 'org', 'external'] as const).map(getEvidenceKindLabel)).toEqual([
+  it('maps internal evidence values to public EN and ES labels', () => {
+    expect((['owned', 'maintained', 'org', 'external'] as const).map((k) => getEvidenceKindLabel(k, 'en'))).toEqual([
       'Owned project',
       'Maintained project',
       'Organization work',
       'External contribution',
     ]);
+    expect((['owned', 'maintained', 'org', 'external'] as const).map((k) => getEvidenceKindLabel(k, 'es'))).toEqual([
+      'Proyecto propio',
+      'Proyecto mantenido',
+      'Trabajo en organización',
+      'Contribución externa',
+    ]);
     expect(
       ['GENERATED_GITHUB_SOURCE', 'EDITORIAL_USER_APPROVED', 'CANONICAL_PROJECT_SOURCE', 'DERIVED_BUILD_TIME'].map(
-        (value) => getEvidenceProvenanceLabel(value as (typeof evidenceItems)[number]['provenance']),
+        (value) => getEvidenceProvenanceLabel(value as (typeof evidenceItems)[number]['provenance'], 'en'),
       ),
     ).toEqual(['GitHub source', 'Reviewed evidence', 'Canonical project source', 'Derived from source']);
+    expect(getLocalizedEvidenceItems('es')).toHaveLength(evidenceItems.length);
   });
 
-  it('formats source dates without exposing raw timestamps', () => {
-    expect(formatEvidenceDate('2026-08-21T12:34:56.000Z')).toBe('Aug 21, 2026');
-    expect(formatEvidenceDate('not-a-date')).toBe('Date unavailable');
+  it('formats source dates without exposing raw timestamps in EN and ES', () => {
+    expect(formatEvidenceDate('2026-08-21T12:34:56.000Z', 'en')).toBe('Aug 21, 2026');
+    expect(formatEvidenceDate('2026-08-21T12:34:56.000Z', 'es')).toContain('2026');
+    expect(formatEvidenceDate('not-a-date', 'en')).toBe('Date unavailable');
+    expect(formatEvidenceDate('not-a-date', 'es')).toBe('Fecha no disponible');
   });
 });

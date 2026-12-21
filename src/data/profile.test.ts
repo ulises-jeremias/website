@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getProfile, getProfileLinks, profile, profileSchema, validateProfile } from '@/data/profile';
+import {
+  getLocalizedProfile,
+  getProfile,
+  getProfileLinks,
+  profile,
+  profileSchema,
+  validateProfile,
+} from '@/data/profile';
 
 describe('profile', () => {
   it('parses and validates profile with Zod', () => {
@@ -7,14 +14,24 @@ describe('profile', () => {
     expect(profileSchema.safeParse(profile).success).toBe(true);
   });
 
-  it('has required verified roles', () => {
+  it('has required verified roles including 2026-12 ecosystems', () => {
     const labels = profile.roles.map((r) => r.label);
     expect(labels).toContain('Solutions Architect');
+    expect(labels).toContain('Veasel Labs Creator');
+    expect(labels).toContain('HorneroOS Creator');
     expect(labels).toContain('V Ecosystem Maintainer');
+    expect(labels).toContain('Vulpi Creator');
     expect(labels).toContain('AUR Maintainer');
     // ADR-004: no unverifiable "Core Team" title (no public roster exists).
     expect(labels.join(' ')).not.toMatch(/core team/i);
     expect(profile.bio).not.toMatch(/core team/i);
+  });
+
+  it('returns localized Spanish profile metadata via getLocalizedProfile', () => {
+    const esProfile = getLocalizedProfile('es');
+    expect(esProfile.title).toContain('Arquitecto de Soluciones');
+    expect(esProfile.roles.map((r) => r.label)).toContain('Creador de HorneroOS');
+    expect(profileSchema.safeParse(esProfile).success).toBe(true);
   });
 
   it('exposes the canonical GitHub Sponsors link', () => {

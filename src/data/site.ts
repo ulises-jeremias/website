@@ -3,6 +3,8 @@
  * Prefer `https://www.ulises-jeremias.dev/` as the canonical apex for launch.
  */
 
+import type { Locale } from '../i18n/types.js';
+
 export const PRODUCTION_SITE_URL = 'https://www.ulises-jeremias.dev';
 
 /** Acceptable production hosts (www preferred; apex allowed as redirect source). */
@@ -11,13 +13,29 @@ export const PRODUCTION_HOSTS = new Set(['www.ulises-jeremias.dev', 'ulises-jere
 export const SITE_NAME = 'Digital Nest';
 export const SITE_AUTHOR = 'Ulises Jeremias';
 export const SITE_LOCALE = 'en_US';
+export const SITE_LOCALE_BY_LANG: Record<Locale, string> = {
+  en: 'en_US',
+  es: 'es_AR',
+};
 export const SITE_THEME_COLOR = '#050317';
 export const SITE_BACKGROUND_COLOR = '#040212';
 export const DEFAULT_OG_IMAGE = '/social/home.jpg';
 export const DEFAULT_OG_IMAGE_ALT = 'Digital Nest by Ulises Jeremias';
+export const DEFAULT_OG_IMAGE_ALT_BY_LANG: Record<Locale, string> = {
+  en: 'Digital Nest by Ulises Jeremias',
+  es: 'Digital Nest por Ulises Jeremias',
+};
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 export const TWITTER_HANDLE = '@ulisesjcf';
+
+export function getSiteOgLocale(locale: Locale = 'en'): string {
+  return SITE_LOCALE_BY_LANG[locale];
+}
+
+export function getDefaultOgImageAlt(locale: Locale = 'en'): string {
+  return DEFAULT_OG_IMAGE_ALT_BY_LANG[locale];
+}
 
 export type SiteUrlWarning = {
   level: 'warn' | 'error';

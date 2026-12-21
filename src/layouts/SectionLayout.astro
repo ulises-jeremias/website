@@ -15,6 +15,8 @@ import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '@/shared/components/SiteHeader.astro';
 import SiteFooter from '@/shared/components/SiteFooter.astro';
 import { getCanonicalUrl } from '@/data/routes.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath } from '@/i18n/utils.js';
 
 export interface HeroProps {
   eyebrow?: string;
@@ -27,6 +29,7 @@ export interface HeroProps {
 export interface Props {
   title: string;
   description?: string;
+  locale?: Locale;
   world?: string;
   theme?: string;
   headerAccent?: string;
@@ -46,6 +49,7 @@ export interface Props {
 const {
   title,
   description,
+  locale,
   world,
   theme,
   headerAccent,
@@ -60,7 +64,9 @@ const {
   immersive = false,
 } = Astro.props as Props;
 
-const pagePath = currentPath ?? Astro.url.pathname;
+const rawPath = currentPath ?? Astro.url.pathname;
+const resolvedLocale = locale ?? getLocaleFromPath(rawPath);
+const pagePath = localizePath(rawPath, resolvedLocale);
 const canonicalUrl = canonical ?? getCanonicalUrl(pagePath);
 const themeAttr = theme ?? world ?? 'home';
 const seoType = ogType === 'article' || ogType === 'profile' ? ogType : 'website';
@@ -71,6 +77,7 @@ const shellStyle = headerAccent ? `--header-accent: ${headerAccent}` : undefined
   title={title}
   description={description}
   path={pagePath}
+  locale={resolvedLocale}
   canonical={canonicalUrl}
   ogImage={ogImage}
   ogImageAlt={ogImageAlt}
@@ -88,7 +95,7 @@ const shellStyle = headerAccent ? `--header-accent: ${headerAccent}` : undefined
     data-path={pagePath}
     style={shellStyle}
   >
-    <SiteHeader currentPath={pagePath} transparent={immersive} />
+    <SiteHeader currentPath={pagePath} locale={resolvedLocale} transparent={immersive} />
 
     {hero && (
       <section
@@ -119,7 +126,7 @@ const shellStyle = headerAccent ? `--header-accent: ${headerAccent}` : undefined
       </div>
     </main>
 
-    <SiteFooter />
+    <SiteFooter locale={resolvedLocale} />
   </div>
 </BaseLayout>
 

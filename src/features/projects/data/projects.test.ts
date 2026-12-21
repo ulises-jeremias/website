@@ -18,18 +18,67 @@ describe('projects ledger', () => {
 
   it('archived list contains only truly archived entries', () => {
     for (const project of archivedProjects) {
-      expect(project.status).toBe('archived');
+      expect(project.status === 'archived' || project.isArchived).toBe(true);
     }
   });
 
-  it('groups ledger into Personal DX / Agentic / V / Create Awesome / Dev tools / Experiments', () => {
-    const groups = getGroupedLedger();
-    const ids = groups.map((g) => g.id);
+  it('includes all audited flagship and independent entries (Veasel, Vulpi, Vlang Science, Gura, cmathl, Royal Linux)', () => {
+    const slugs = new Set(projects.map((p) => p.slug));
+    for (const required of [
+      'veasel',
+      'agent-toolkit',
+      'agentic-workstation',
+      'agentic-workstation-demo',
+      'agentic-harness',
+      'hornero-os',
+      'dotfiles',
+      'v-ecosystem',
+      'vulpi',
+      'vsl',
+      'vtl',
+      'rxv',
+      'setup-v',
+      'awesome-v',
+      'hello-vsl',
+      'create-node-app',
+      'create-python-app',
+      'create-vlang-app',
+      'create-rust-app',
+      'gura',
+      'recoil-devtools',
+      'cmathl',
+      'royal-linux-hornero',
+      'react-webpack-starter',
+      'github-actions-aur-publish',
+      'v-pendulum-simulation',
+      'onecontext',
+      'informatica-unlp',
+      'fft-parallel',
+      'rofi-themes',
+    ]) {
+      expect(slugs.has(required), `Missing project slug: ${required}`).toBe(true);
+    }
+  });
+
+  it('never embeds dead or superseded URLs', () => {
+    const serialized = JSON.stringify(projects);
+    expect(serialized).not.toContain('ulises-jeremias.github.io/dotfiles');
+    expect(serialized).not.toContain('create-awesome-rust-app.vercel.app');
+    expect(serialized).not.toContain('github.com/vlang/vsl');
+    expect(serialized).not.toContain('github.com/vlang/vtl');
+  });
+
+  it('groups ledger into Agentic / Personal DX / V / Create Awesome / Dev tools / Experiments in EN and ES', () => {
+    const groupsEn = getGroupedLedger(projects, 'en');
+    const groupsEs = getGroupedLedger(projects, 'es');
+    const ids = groupsEn.map((g) => g.id);
     expect(ids).toContain('personal-dx');
     expect(ids).toContain('agentic');
     expect(ids).toContain('v');
     expect(ids).toContain('create-awesome');
     expect(ids).toContain('dev-tools');
+    expect(ids).toContain('experiments');
+    expect(groupsEs).toHaveLength(groupsEn.length);
   });
 
   it('classifies recoil-devtools as maintained selected work with upstream-archived context (#398)', () => {
@@ -42,7 +91,6 @@ describe('projects ledger', () => {
       featured: false,
       visibility: 'public',
     });
-    // Upstream archive context must be explicit — Recoil DevTools itself is NOT archived.
     expect(recoil?.summary.toLowerCase()).toContain('maintained');
     expect(recoil?.summary.toLowerCase()).toContain('upstream recoil is archived');
     expect(recoil?.lastVerified).toBe('2026-09-30');

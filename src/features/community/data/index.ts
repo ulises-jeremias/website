@@ -31,7 +31,7 @@ export const communityMeta: CommunityMeta = {
  * EDITORIAL: keep in sync with communityProjects[].repo / org fields.
  */
 export const COMMUNITY_ISSUE_SEARCH_BASE =
-  'repo:ulises-jeremias/dotfiles OR repo:ulises-jeremias/agentic-workstation OR repo:ulises-jeremias/agentic-harness OR repo:ulises-jeremias/agent-toolkit OR org:Create-Node-App OR org:Create-Python-App OR org:Create-Vlang-App OR org:HorneroOS';
+  'org:veasel-labs OR repo:ulises-jeremias/dotfiles OR org:HorneroOS OR repo:ulises-jeremias/agentic-workstation OR repo:ulises-jeremias/agentic-harness OR repo:ulises-jeremias/agent-toolkit OR org:Create-Node-App OR org:Create-Python-App OR org:Create-Vlang-App OR org:Create-Rust-App OR org:vlang-science OR org:vulpi-apps';
 
 export function communityIssueSearch(extraQuery: string): string {
   const q = `${COMMUNITY_ISSUE_SEARCH_BASE} ${extraQuery} is:open type:issue`;
@@ -70,11 +70,10 @@ const _projects: CommunityProject[] = [
   {
     id: 'horneroconfig',
     name: 'HorneroConfig',
-    summary: 'Reproducible Linux desktop — Hyprland, Quickshell, Smart Colors, rices.',
+    summary: 'Declarative Linux desktop overlay — chezmoi, Hyprland, Wayland, Quickshell, Smart Colors.',
     ecosystem: 'personal-dx',
     alsoIn: [],
     repo: 'ulises-jeremias/dotfiles',
-    website: 'https://github.com/ulises-jeremias/dotfiles',
     worldPath: '/dotfiles',
     state: 'active',
     communityEnabled: true,
@@ -86,18 +85,36 @@ const _projects: CommunityProject[] = [
   },
   {
     id: 'hornero-os',
-    name: 'Hornero OS',
+    name: 'HorneroOS',
     summary:
-      'Early-stage Arch-based Wayland desktop OS — shell, config, horneroctl, and greeter repos. Development previews, not installable yet.',
+      'HorneroOS v0.3.0 — Arch-based Wayland Linux OS with Desktop, Studio & Gaming variants, Calamares installer, and live ISOs.',
     ecosystem: 'personal-dx',
     alsoIn: [],
     repo: 'HorneroOS/hornero',
-    website: 'https://github.com/HorneroOS',
+    website: 'https://www.horneroos.com',
     worldPath: '/hornero-os',
-    state: 'experimental',
+    state: 'active',
     communityEnabled: true,
-    contributionAreas: ['Quickshell/QML shell', 'desktop defaults', 'docs', 'hardware reports'],
+    contributionAreas: ['Quickshell/QML shell', 'desktop variants', 'Calamares installer', 'hardware reports'],
     interests: ['linux-desktop', 'design', 'documentation', 'testing'],
+    beginnerFriendly: false,
+    role: 'Creator',
+    source: 'github',
+  },
+  {
+    id: 'veasel-code',
+    name: 'Veasel Code',
+    summary: 'Flagship agentic coding harness — portable context, multi-agent workflows, and developer control.',
+    ecosystem: 'agentic',
+    alsoIn: [],
+    org: 'veasel-labs',
+    repo: 'veasel-labs/veasel',
+    website: 'https://veasel.dev',
+    worldPath: '/agentic',
+    state: 'active',
+    communityEnabled: true,
+    contributionAreas: ['agent harness', 'CLI/UX', 'workflows', 'docs'],
+    interests: ['ai-agents', 'documentation', 'testing'],
     beginnerFriendly: false,
     role: 'Creator',
     source: 'github',
@@ -105,14 +122,14 @@ const _projects: CommunityProject[] = [
   {
     id: 'agentic-workstation',
     name: 'Agentic Workstation',
-    summary: 'Thin machine provisioning — chezmoi, profiles, LLM policy, Toolkit uplink.',
+    summary: 'Archived / absorbed setup layer — OS and WM setup now live in HorneroOS & HorneroConfig.',
     ecosystem: 'personal-dx',
     alsoIn: [],
     repo: 'ulises-jeremias/agentic-workstation',
     worldPath: '/agentic-workstation',
-    state: 'active',
+    state: 'maintained',
     communityEnabled: true,
-    contributionAreas: ['provisioning', 'profiles', 'docs', 'doctor checks'],
+    contributionAreas: ['migration notes', 'profiles', 'docs'],
     interests: ['linux-desktop', 'ai-agents', 'devops-infra', 'documentation'],
     beginnerFriendly: true,
     role: 'Creator',
@@ -121,13 +138,15 @@ const _projects: CommunityProject[] = [
   {
     id: 'agentic-harness',
     name: 'Agentic Harness',
-    summary: 'Persistent AI workspace — memory, personas, packs, and autonomous loops.',
+    summary: 'Minimal .veasel/ per-repo starter evolving alongside Veasel Code SQLite workspace state (veasel.dev).',
     ecosystem: 'agentic',
     alsoIn: ['personal-dx'],
     repo: 'ulises-jeremias/agentic-harness',
+    website: 'https://veasel.dev',
+    worldPath: '/agentic-harness',
     state: 'active',
     communityEnabled: true,
-    contributionAreas: ['workspace runtime', 'memory/personas', 'docs', 'loops'],
+    contributionAreas: ['.veasel/ starter', 'workspace context', 'docs', 'loops'],
     interests: ['ai-agents', 'documentation', 'testing'],
     beginnerFriendly: false,
     role: 'Creator',
@@ -140,6 +159,7 @@ const _projects: CommunityProject[] = [
     ecosystem: 'agentic',
     alsoIn: [],
     repo: 'ulises-jeremias/agent-toolkit',
+    website: 'https://agent-toolkit.io',
     worldPath: '/agent-toolkit',
     state: 'active',
     communityEnabled: true,
@@ -211,7 +231,7 @@ const _projects: CommunityProject[] = [
     alsoIn: [],
     org: 'Create-Rust-App',
     repo: 'Create-Rust-App/create-rust-app',
-    website: 'https://create-awesome-rust-app.vercel.app',
+    website: 'https://crates.io/crates/create-awesome-rust-app',
     worldPath: '/create-awesome#rust',
     state: 'experimental',
     communityEnabled: true,
@@ -223,13 +243,15 @@ const _projects: CommunityProject[] = [
   },
   {
     id: 'vsl',
-    name: 'VSL',
-    summary: 'V Scientific Library — numerics and scientific tooling in V.',
+    name: 'VSL & Vlang Science',
+    summary: 'V Scientific Library and 14-repo ecosystem (VTL, Studio, VDL, VQL, VPQC) for numerics and science in V.',
     ecosystem: 'v-ecosystem',
     alsoIn: [],
-    repo: 'vlang/vsl',
+    org: 'vlang-science',
+    repo: 'vlang-science/vsl',
+    website: 'https://vlang-science.github.io',
     worldPath: '/v#vsl',
-    state: 'maintained',
+    state: 'active',
     communityEnabled: true,
     contributionAreas: ['numerics', 'docs', 'tests', 'backends'],
     interests: ['v', 'testing', 'documentation'],
@@ -240,16 +262,54 @@ const _projects: CommunityProject[] = [
   {
     id: 'vtl',
     name: 'VTL',
-    summary: 'V Tensor Library — tensors, autograd, experimental GPU paths.',
+    summary: 'V Tensor Library — tensors, autograd, and scientific array ops inside Vlang Science.',
     ecosystem: 'v-ecosystem',
     alsoIn: [],
-    repo: 'vlang/vtl',
+    org: 'vlang-science',
+    repo: 'vlang-science/vtl',
+    website: 'https://vlang-science.github.io/vtl',
     worldPath: '/v#vtl',
     state: 'experimental',
     communityEnabled: true,
     contributionAreas: ['tensors', 'autograd', 'docs', 'tests'],
     interests: ['v', 'testing', 'documentation'],
     beginnerFriendly: false,
+    role: 'Maintainer',
+    source: 'github',
+  },
+  {
+    id: 'vulpi',
+    name: 'Vulpi',
+    summary: 'Desktop and cross-platform UI application framework in V.',
+    ecosystem: 'v-ecosystem',
+    alsoIn: [],
+    org: 'vulpi-apps',
+    repo: 'vulpi-apps/vulpi',
+    website: 'https://vulpi-apps.github.io',
+    worldPath: '/v',
+    state: 'active',
+    communityEnabled: true,
+    contributionAreas: ['UI primitives', 'docs', 'examples'],
+    interests: ['v', 'design', 'documentation'],
+    beginnerFriendly: false,
+    role: 'Creator',
+    source: 'github',
+  },
+  {
+    id: 'gura',
+    name: 'Gura',
+    summary: 'Human-readable configuration format & parser specification.',
+    ecosystem: 'lab',
+    alsoIn: [],
+    org: 'gura-conf',
+    repo: 'gura-conf/gura',
+    website: 'https://gura.netlify.app',
+    worldPath: '/projects',
+    state: 'maintained',
+    communityEnabled: true,
+    contributionAreas: ['parsers', 'spec', 'docs'],
+    interests: ['rust', 'python', 'documentation'],
+    beginnerFriendly: true,
     role: 'Maintainer',
     source: 'github',
   },
@@ -377,7 +437,9 @@ export const contributionOpportunities: ContributionOpportunity[] = [
     description: 'Scientific, tensor, reactive, and CI work where Ulises maintains or creates.',
     interests: ['v', 'testing'],
     labels: [],
-    href: communityIssueSearch('(repo:vlang/vsl OR repo:vlang/vtl OR repo:ulises-jeremias/rxv OR repo:vlang/setup-v)'),
+    href: communityIssueSearch(
+      '(org:vlang-science OR org:vulpi-apps OR repo:ulises-jeremias/rxv OR repo:vlang/setup-v)',
+    ),
   }),
 ];
 
@@ -470,4 +532,178 @@ export function validateCommunityRegistry(
     if (ids.has(i.id)) errors.push(`Incubating id collides with project: ${i.id}`);
   }
   return errors;
+}
+
+const projectSummaryEs: Record<string, string> = {
+  horneroconfig: 'Overlay declarativo de escritorio Linux — chezmoi, Hyprland, Wayland, Quickshell y Smart Colors.',
+  'hornero-os':
+    'HorneroOS v0.3.0 — SO Linux Wayland basado en Arch con variantes Desktop, Studio y Gaming, instalador Calamares e ISOs en vivo.',
+  'veasel-code':
+    'Harness agéntico principal de programación — contexto portátil, flujos multi-agente y control del desarrollador.',
+  'agentic-workstation':
+    'Capa de provisión archivada / absorbida — el sistema y gestor viven hoy en HorneroOS y HorneroConfig.',
+  'agentic-harness':
+    'Starter mínimo .veasel/ por repositorio que evoluciona junto al estado SQLite local-first de Veasel Code (veasel.dev).',
+  'agent-toolkit': 'Capacidades componibles — skills, agentes, loops, MCP, recetas de swarm y superficies Herdr/tmux.',
+  'create-awesome-node': 'Scaffolds componibles para Node — plantillas y extensiones bajo tu control.',
+  'create-awesome-python': 'Scaffolds componibles para Python con uv — FastAPI, Django, CLI y workers.',
+  'create-awesome-v': 'Scaffolds nativos en V — web, CLI, sistemas y starters VSL/VTL/RxV.',
+  'create-awesome-rust': 'Scaffolds nativos en Rust — Axum, Tonic, CLI y Leptos.',
+  vsl: 'V Scientific Library y ecosistema de 14 repositorios (VTL, Studio, VDL, VQL, VPQC) en V.',
+  vtl: 'V Tensor Library — tensores, autograd y arreglos científicos dentro de Vlang Science.',
+  vulpi: 'Framework multiplataforma de interfaces y apps de escritorio en V.',
+  rxv: 'ReactiveX para V — observables y pipelines sobre canales.',
+  'setup-v': 'GitHub Action para instalar y cachear V entre sistemas operativos.',
+  gura: 'Formato de configuración legible para humanos y especificación de parsers.',
+};
+
+export function getLocalizedCommunityData(locale: 'en' | 'es') {
+  if (locale === 'en') {
+    return {
+      meta: communityMeta,
+      ecosystemLabels,
+      projects: activeWorkshopProjects,
+      incubating: incubatingProjects,
+      interestFilters,
+      contributionOpportunities,
+      supportChannels,
+      moderationItems,
+    };
+  }
+  return {
+    meta: {
+      ...communityMeta,
+      communityDistinctNote:
+        'Este Discord es un taller personal de código abierto, no un canal empresarial. La participación es voluntaria.',
+      metricsPolicy:
+        'Sin contadores de miembros ni métricas infladas sin una fuente verificable. Los números se omiten por diseño.',
+    },
+    ecosystemLabels: {
+      'personal-dx': 'Escritorio Linux y sistema',
+      agentic: 'Herramientas agénticas',
+      'create-awesome': 'Create Awesome',
+      'v-ecosystem': 'Ecosistema V',
+      lab: 'Laboratorio / experimentos',
+    } as Record<CommunityProject['ecosystem'], string>,
+    projects: activeWorkshopProjects.map((project) => ({
+      ...project,
+      summary: projectSummaryEs[project.id] ?? project.summary,
+    })),
+    incubating: [
+      {
+        ...incubatingProjects[0]!,
+        summary:
+          'Herramientas y automatización HomeLab — incubando en colaboración. Los detalles se mantienen de alto nivel a propósito.',
+      },
+      {
+        ...incubatingProjects[1]!,
+        workingTitle: 'Nuevo espacio agéntico',
+        summary: 'Experimento explorando interfaces de escritorio y agentes AI. Sin nombre público ni repo aún.',
+      },
+    ],
+    interestFilters: interestFilters.map((f) => ({
+      ...f,
+      label:
+        f.id === 'beginner'
+          ? 'Primer PR fácil'
+          : f.id === 'linux-desktop'
+            ? 'Linux / DX'
+            : f.id === 'ai-agents'
+              ? 'AI / agentes'
+              : f.id === 'v'
+                ? 'V / científico'
+                : f.id === 'devops-infra'
+                  ? 'DevOps / infra'
+                  : f.id === 'documentation'
+                    ? 'Documentación'
+                    : f.id === 'design'
+                      ? 'Diseño'
+                      : f.id === 'testing'
+                        ? 'Pruebas'
+                        : f.label,
+    })),
+    contributionOpportunities: [
+      {
+        ...contributionOpportunities[0]!,
+        title: 'Primeros issues accesibles',
+        description: 'Tareas etiquetadas para empezar en DX personal, herramientas agénticas y Create Awesome.',
+      },
+      {
+        ...contributionOpportunities[1]!,
+        title: 'Documentación',
+        description: 'Mejorar guías, READMEs y documentación de contribución en todo el ecosistema.',
+      },
+      {
+        ...contributionOpportunities[2]!,
+        title: 'Agent Toolkit',
+        description: 'Skills, agentes, loops, plantillas MCP y documentación de swarms.',
+      },
+      {
+        ...contributionOpportunities[3]!,
+        title: 'Escritorio Linux y sistema',
+        description: 'Issues de HorneroConfig, HorneroOS, Veasel Code y entorno declarativo.',
+      },
+      {
+        ...contributionOpportunities[4]!,
+        title: 'Familia Create Awesome',
+        description: 'CLIs, plantillas y extensiones en Node, Python, V y Rust.',
+      },
+      {
+        ...contributionOpportunities[5]!,
+        title: 'Ecosistema V',
+        description: 'Cómputo científico, tensores, apps Vulpi, programación reactiva y CI en V.',
+      },
+    ],
+    supportChannels: [
+      {
+        ...supportChannels[0]!,
+        label: 'Unirse a Discord',
+        description: 'Preguntas en vivo y coordinación entre proyectos de Digital Nest.',
+      },
+      {
+        ...supportChannels[1]!,
+        label: 'Explorar issues del ecosistema',
+        description: 'GitHub sigue siendo el registro duradero para issues, PRs y decisiones.',
+      },
+      {
+        ...supportChannels[2]!,
+        label: 'Evidencia Open Source',
+        href: '/es/open-source',
+        description: 'Evidencia de contribuciones y autoría verificable en este sitio.',
+      },
+      {
+        ...supportChannels[3]!,
+        label: 'Catálogo de proyectos',
+        href: '/es/projects',
+        description: 'Índice curado de proyectos — distinto de este taller comunitario.',
+      },
+      {
+        ...supportChannels[4]!,
+        label: 'Código de Conducta de Create Node App',
+        description: 'Ejemplo de CoC de organización — no es automáticamente universal para todo espacio.',
+      },
+    ],
+    moderationItems: [
+      {
+        title: 'Alcance',
+        description:
+          'Este es un taller personal de código abierto, no una comunidad corporativa. Mantén el respeto; sigue las reglas de GitHub y Discord además del Código de Conducta de cada proyecto.',
+      },
+      {
+        title: 'Privacidad',
+        description:
+          'Los usuarios de Discord y perfiles de GitHub son públicos por participación. Este sitio no agrega analíticas privadas ni conteos inventados.',
+      },
+      {
+        title: 'Códigos de Conducta',
+        description:
+          'Aún no existe un único CoC global de Digital Nest. Create Node App publica el suyo; otros proyectos pueden variar.',
+      },
+      {
+        title: 'Discord es opcional',
+        description:
+          'Puedes seguir y contribuir íntegramente a través de GitHub. Discord es para conversar, no una barrera.',
+      },
+    ],
+  };
 }

@@ -1,12 +1,13 @@
-import { profile } from '@/data/profile.js';
-import { atlasWorlds, contactLinks, heroKeywords, nestStatus } from '../data/index.js';
+import { getLocalizedProfile } from '@/data/profile.js';
+import type { Locale } from '@/i18n/types.js';
+import { getAtlasWorlds, getContactLinks, getHeroKeywords, getNestStatus } from '../data/index.js';
 
-export function getHomePageData() {
+export function getHomePageData(locale: Locale = 'en') {
   return {
-    profile,
-    atlasWorlds,
-    nestStatus,
-    heroKeywords,
-    contactLinks,
+    profile: getLocalizedProfile(locale),
+    atlasWorlds: getAtlasWorlds(locale),
+    nestStatus: getNestStatus(locale),
+    heroKeywords: getHeroKeywords(locale),
+    contactLinks: getContactLinks(locale),
   };
 }

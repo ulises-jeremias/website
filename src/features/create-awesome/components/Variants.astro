@@ -1,192 +1,83 @@
 ---
-import { catalogTotals, variants } from '../data/index.js';
+import ProjectEchoCard from '@/shared/components/ProjectEchoCard.astro';
+import type { Locale } from '@/i18n/types.js';
+import { createAwesomeCards, getLocalizedCreateAwesomeCopy } from '../data/index.js';
 
-const featuredOnly = (templates: (typeof variants)[number]['templates']) =>
-  templates.filter((t) => t.featured).concat(templates.filter((t) => !t.featured).slice(0, 4));
+export interface Props {
+  locale?: Locale;
+}
 
-const catalogPrefix = { node: 'cna', python: 'cpa', v: 'cva', rust: 'cra' } as const;
+const { locale = 'en' } = Astro.props as Props;
+const copy = getLocalizedCreateAwesomeCopy(locale);
 ---
 
 <section aria-labelledby="ca-variants-title" class="ca-variants" data-testid="ca-variants">
-  <h2 id="ca-variants-title">Family — four runtimes, one composition model</h2>
-  <p class="ca-variants__intro">
-    Same mental model across Node, Python, V, and Rust: pick a <code>template</code>, add <code>addons</code>. Real
-    files, no hidden runtime. Totals from sourced catalogs (not sample arrays): CNA {catalogTotals.node.templates}+
-    {catalogTotals.node.addons}, CPA {catalogTotals.python.templates}+{catalogTotals.python.addons}, CVA{' '}
-    {catalogTotals.v.templates}+{catalogTotals.v.addons}, CRA {catalogTotals.rust.templates}+{catalogTotals.rust.addons}
-    . Cards below highlight featured + a few starters; the composer exposes the full catalogs.
-  </p>
+  <p class="ca-variants__eyebrow">{copy.cardsEyebrow}</p>
+  <h2 id="ca-variants-title">{copy.cardsTitle}</h2>
+  <p class="ca-variants__intro">{copy.cardsLead}</p>
+
   <div class="ca-variants__grid">
-    {variants.map((v) => {
-      const totals = catalogTotals[v.id];
-      const shown = featuredOnly(v.templates);
-      const featuredAddons = v.addons.slice(0, 6);
-      return (
-        <article class="ca-variant" id={`ca-variant-${v.id}`} style={`--v-accent:${v.accent}; --v-bg:${v.bg}`}>
-          <header class="ca-variant__head">
-            <h3 class="ca-variant__name">{v.title}</h3>
-            <span class={`ca-variant__status ca-variant__status--${v.status}`}>{v.status}</span>
-          </header>
-          <img
-            class="ca-variant__hero"
-            src={`/media/create-awesome/${catalogPrefix[v.id]}-hero.svg`}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <p class="ca-variant__desc">{v.description}</p>
-          <p class="ca-variant__count">
-            <strong>
-              {totals.templates} templates · {totals.addons} addons
-            </strong>{' '}
-            <span class="ca-muted">from {catalogPrefix[v.id]}-templates</span>
-          </p>
-          <div class="ca-variant__templates">
-            <strong>Featured / starters</strong>
-            <ul>
-              {shown.map((t) => (
-                <li>
-                  <code>{t.id}</code> — {t.description} {t.featured ? <span class="ca-badge">featured</span> : null}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div class="ca-variant__addons">
-            <strong>Addon sample</strong>
-            <ul>
-              {featuredAddons.map((a) => (
-                <li>
-                  <code>{a.id}</code> — {a.description} <span class="ca-muted">({a.category})</span>
-                </li>
-              ))}
-            </ul>
-            <p class="ca-muted">Full {totals.addons} available in the composer above.</p>
-          </div>
-          <pre class="ca-variant__install">
-              <code>{v.install}</code>
-            </pre>
-          <a href={v.href} target="_blank" rel="noopener noreferrer" class="ca-variant__link">
-            Live catalog →
-          </a>
-        </article>
-      );
-    })}
+    {createAwesomeCards.map((card) => (
+      <div class="ca-variants__item" id={card.id} style={`--echo-accent: ${card.accent};`}>
+        <ProjectEchoCard
+          aestheticId={card.aestheticId}
+          title={card.title}
+          eyebrow={card.eyebrow}
+          summary={locale === 'es' ? card.summaryEs : card.summaryEn}
+          role={locale === 'es' ? card.roleEs : card.roleEn}
+          status="own-website"
+          repoOnly={card.repoOnly}
+          locale={locale}
+          websiteUrl={card.websiteUrl}
+          repoUrl={card.repoUrl}
+          media={{
+            src: card.media.src,
+            width: card.media.width,
+            height: card.media.height,
+            alt: locale === 'es' ? card.media.altEs : card.media.altEn,
+            credit: card.media.credit,
+          }}
+          tags={card.tags}
+        />
+      </div>
+    ))}
   </div>
 </section>
 
 <style>
   .ca-variants {
-    margin: var(--space-8) 0;
+    margin: var(--space-8, 2rem) 0;
   }
+
+  .ca-variants__eyebrow {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--echo-accent, #fbbf24);
+  }
+
+  .ca-variants h2 {
+    margin: 0 0 0.5rem;
+    color: var(--nest-paper);
+  }
+
   .ca-variants__intro {
     color: var(--color-text-muted);
-    max-width: 70ch;
+    max-width: 68ch;
+    margin: 0 0 1.25rem;
+    line-height: 1.55;
   }
+
   .ca-variants__grid {
     display: grid;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-    width: 100%;
-    max-width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
   }
-  @media (min-width: 700px) {
-    .ca-variants__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1200px) {
-    .ca-variants__grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .ca-variant {
+
+  .ca-variants__item {
     min-width: 0;
-    max-width: 100%;
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--nest-midnight-900) 92%, var(--v-accent));
-    border-top: 3px solid var(--v-accent);
-    color: var(--color-text);
-    scroll-margin-top: 1.5rem;
-  }
-  .ca-variant__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .ca-variant__hero {
-    width: 100%;
-    height: auto;
-    margin-top: var(--space-3);
-    border-radius: 8px;
-    border: 1px solid color-mix(in srgb, var(--v-accent) 30%, transparent);
-    background: color-mix(in srgb, var(--v-bg, #0b1020) 80%, transparent);
-  }
-  .ca-variant__name {
-    font-size: 1rem;
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-  .ca-variant__status {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 0.2rem 0.5rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    flex-shrink: 0;
-  }
-  .ca-variant__status--stable {
-    background: color-mix(in srgb, #75e6b2 18%, transparent);
-    color: #b9f7d9;
-    border-color: color-mix(in srgb, #75e6b2 44%, transparent);
-  }
-  .ca-variant__status--beta {
-    background: color-mix(in srgb, var(--nest-violet) 18%, transparent);
-    color: var(--nest-pink);
-    border-color: color-mix(in srgb, var(--nest-violet) 44%, transparent);
-  }
-  .ca-variant__desc {
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-    min-height: 3rem;
-  }
-  .ca-variant__count {
-    margin: 0 0 0.5rem;
-    font-size: 0.85rem;
-  }
-  .ca-variant ul {
-    margin: 0.5rem 0;
-    padding-left: 1.1rem;
-    font-size: 0.9rem;
-  }
-  .ca-badge {
-    font-size: 0.65rem;
-    background: var(--v-accent);
-    color: white;
-    padding: 0.1rem 0.3rem;
-    border-radius: 4px;
-    margin-left: 0.3rem;
-  }
-  .ca-muted {
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-  }
-  .ca-variant__install {
-    margin: var(--space-3) 0;
-    padding: var(--space-2);
-    background: var(--nest-midnight-950);
-    color: var(--nest-paper);
-    border-radius: 8px;
-    font-size: 0.75rem;
-    overflow-x: auto;
-    max-width: 100%;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .ca-variant__link {
-    font-size: 0.9rem;
+    scroll-margin-top: 5rem;
   }
 </style>

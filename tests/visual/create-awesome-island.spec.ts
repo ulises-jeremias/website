@@ -14,8 +14,15 @@ test('Create Awesome island art stays consistent across the homepage and Work ma
     'srcset',
     `/assets/${asset}-220.png 220w, /assets/${asset}-440.png 440w`,
   );
+  await atlasWorld.scrollIntoViewIfNeeded();
   await expect(atlasWorld.locator('.atlas-world__visual img')).toHaveAttribute('src', `/assets/${asset}-220.png`);
-  await atlasWorld.locator('.atlas-world__visual img').evaluate((image: HTMLImageElement) => image.decode());
+  await expect
+    .poll(() =>
+      atlasWorld
+        .locator('.atlas-world__visual img')
+        .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+    )
+    .toBe(true);
   await expect(atlasWorld).toHaveScreenshot('create-awesome-island-atlas-desktop.png');
 
   const featuredCard = page.locator('[aria-labelledby="featured-create-awesome-title"]');
@@ -23,7 +30,7 @@ test('Create Awesome island art stays consistent across the homepage and Work ma
     'srcset',
     new RegExp(`${asset}-192\\.webp`),
   );
-  await expect(featuredCard.locator('img')).toHaveAttribute('src', `/assets/${asset}-220.png`);
+  await expect(featuredCard.locator('.featured-areas__art img')).toHaveAttribute('src', `/assets/${asset}-220.png`);
   await featuredCard.scrollIntoViewIfNeeded();
   await expect(featuredCard.locator('.featured-areas__art')).toHaveScreenshot(
     'create-awesome-island-featured-art-desktop.png',

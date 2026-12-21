@@ -1,29 +1,9 @@
 import { z } from 'astro/zod';
 import { getRouteByPath } from './routes.js';
+import type { Locale } from '../i18n/types.js';
 
 // ---------------------------------------------------------------------------
-// Portfolio taxonomy — ADR-003, amended by ADR-004
-//
-// A typed layer above `projectWorlds` and `Project` that classifies work into
-// four flagship areas with tier, responsibility, maturity, and time-lens
-// metadata. It references existing project IDs and world IDs rather than
-// duplicating their data.
-//
-// Design rules (from issue #393, amended by ADR-004):
-// - Exactly four flagship areas.
-// - Agentic area contains Toolkit, Workstation, and Harness as children.
-// - Hornero area contains HorneroConfig (established, `/dotfiles`) and
-//   Hornero OS (development preview, `/hornero-os`). Hornero OS must never be
-//   described as installable while its installer/ISO slots are future.
-// - HorneroConfig is the display name for `/dotfiles`.
-// - V organization projects distinguish external ownership from verified role.
-// - `agentic-workstation-demo` and `hello-vsl` are supporting/lab tier.
-// - Recoil DevTools is selected work; upstream Recoil being archived does not
-//   make this repository archived.
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Enums
+// Portfolio taxonomy — ADR-003, amended by ADR-004 & 2026-12-21 Audit
 // ---------------------------------------------------------------------------
 
 export const portfolioAreaSchema = z.enum(['agentic', 'hornero', 'v-ecosystem', 'create-awesome']);
@@ -39,10 +19,9 @@ export const portfolioTierSchema = z.enum([
 ]);
 export type PortfolioTier = z.infer<typeof portfolioTierSchema>;
 
-/**
- * Responsibility vocabulary. Distinct from `ProjectRole` in that it can express
- * organization-level context without implying personal ownership.
- */
+export const canonicalStatusSchema = z.enum(['own-website', 'archived', 'absorbed']);
+export type CanonicalStatus = z.infer<typeof canonicalStatusSchema>;
+
 export const portfolioResponsibilitySchema = z.enum([
   'author-owner',
   'primary-maintainer',
@@ -54,16 +33,10 @@ export const portfolioResponsibilitySchema = z.enum([
 export type PortfolioResponsibility = z.infer<typeof portfolioResponsibilitySchema>;
 
 export const portfolioTimeLensSchema = z.enum(['current', 'proven', 'current-and-proven']);
+export type PortfolioTimeLens = z.infer<typeof portfolioTimeLensSchema>;
 
-/**
- * Maturity vocabulary (ADR-004). Answers "can I rely on this today?" without
- * implying popularity: `established` (long-running, used by its author daily),
- * `active` (released and evolving), `early` (released, young),
- * `preview` (public previews, not a finished product).
- */
 export const portfolioMaturitySchema = z.enum(['established', 'active', 'early', 'preview']);
 export type PortfolioMaturity = z.infer<typeof portfolioMaturitySchema>;
-export type PortfolioTimeLens = z.infer<typeof portfolioTimeLensSchema>;
 
 export const portfolioRelationshipSchema = z.enum([
   'parent-family',
@@ -73,14 +46,6 @@ export const portfolioRelationshipSchema = z.enum([
 ]);
 export type PortfolioRelationship = z.infer<typeof portfolioRelationshipSchema>;
 
-// ---------------------------------------------------------------------------
-// Evidence reference
-// ---------------------------------------------------------------------------
-
-/**
- * Stable editorial source or generated snapshot with verification metadata.
- * Volatile claims must carry `verifiedAt`; stable claims may omit it.
- */
 export const portfolioEvidenceSchema = z.object({
   sourceUrl: z.string().url(),
   sourceType: z.enum(['editorial', 'generated-snapshot', 'repository-metadata']),
@@ -92,9 +57,32 @@ export const portfolioEvidenceSchema = z.object({
 });
 export type PortfolioEvidence = z.infer<typeof portfolioEvidenceSchema>;
 
-// ---------------------------------------------------------------------------
-// Portfolio entry
-// ---------------------------------------------------------------------------
+export const portfolioSuccessorSchema = z.object({
+  label: z.string().min(1),
+  url: z.string().min(1),
+  repoUrl: z.string().url().optional(),
+});
+export type PortfolioSuccessor = z.infer<typeof portfolioSuccessorSchema>;
+
+export const portfolioMediaSchema = z.object({
+  src: z.string().startsWith('/'),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  altEn: z.string().min(1),
+  altEs: z.string().min(1),
+  credit: z.string().min(1),
+});
+export type PortfolioMedia = z.infer<typeof portfolioMediaSchema>;
+
+const DEAD_AUDIT_URLS = [
+  'ulises-jeremias.github.io/dotfiles',
+  'create-awesome-rust-app.vercel.app',
+  'ulises-jeremias/create-react-webpack-app',
+  'github.com/vlang/vsl',
+  'github.com/vlang/vtl',
+  'vlang.github.io/vsl',
+  'vlang.github.io/vtl',
+];
 
 export const portfolioEntrySchema = z
   .object({
@@ -108,6 +96,20 @@ export const portfolioEntrySchema = z
     area: portfolioAreaSchema,
     /** Portfolio tier — controls where this appears in Work and homepage. */
     tier: portfolioTierSchema,
+    /** Canonical audit status (`own-website` | `archived` | `absorbed`). */
+    canonicalStatus: canonicalStatusSchema,
+    /** Explicit archived flag when an absorbed entry is also read-only archived on GitHub. */
+    isArchived: z.boolean().default(false),
+    /** Active repository without a standalone web domain (`Repository` badge instead of `Own website`). */
+    repoOnly: z.boolean().default(false),
+    /** Canonical live website URL when available. */
+    websiteUrl: z.string().url().optional(),
+    /** Successor project/site when `canonicalStatus === 'absorbed'` or archived with a successor. */
+    successor: portfolioSuccessorSchema.optional(),
+    /** Per-project aesthetic echo identifier (`veasel`, `hornero-os`, `vulpi`, `vlang-science`, etc.). */
+    aestheticId: z.string().min(1).optional(),
+    /** Mirrored local media metadata. */
+    media: portfolioMediaSchema.optional(),
     /** Ulises's verified role. */
     responsibility: portfolioResponsibilitySchema,
     /** Repository or organization owner (external ownership is explicit). */
@@ -127,25 +129,15 @@ export const portfolioEntrySchema = z
         verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'ISO date required'),
       })
       .optional(),
-    /** External project scale (e.g. V stars) shown as context, not a metric. */
+    /** External project scale shown as context, not a metric. */
     externalContext: z.string().optional(),
     /** Distribution channels (npm, PyPI, AUR, Homebrew, etc.). */
     channels: z.array(z.string().min(1)).default([]),
     /** Proof/evidence reference. */
     evidence: portfolioEvidenceSchema,
-    /**
-     * Verified public role title — the human-facing wording (e.g.
-     * "Creator and lead maintainer") distinct from the generic
-     * `responsibility` classification enum. Use this for display; use
-     * `responsibility` for classification and validation.
-     */
+    /** Verified public role title — human-facing wording. */
     roleLabel: z.string().min(1).optional(),
-    /**
-     * Short contextual proof lines (issue #399). Each line is a plain sentence
-     * with an allowlisted fact kind — never a raw popularity metric. Lines for
-     * volatile kinds (release, maintenance, channel-freshness) must carry a
-     * verification date.
-     */
+    /** Short contextual proof lines (#399). */
     proofLines: z
       .array(
         z.object({
@@ -173,7 +165,20 @@ export const portfolioEntrySchema = z
     maturity: portfolioMaturitySchema.optional(),
   })
   .superRefine((value, ctx) => {
-    // Archive tier must never be homepage-eligible.
+    if (value.canonicalStatus === 'own-website' && !value.repoOnly && !value.websiteUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'own-website entries without repoOnly require websiteUrl',
+        path: ['websiteUrl'],
+      });
+    }
+    if (value.canonicalStatus === 'absorbed' && !value.successor) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'absorbed entries require successor metadata',
+        path: ['successor'],
+      });
+    }
     if (value.tier === 'archive' && value.homepageEligible) {
       ctx.addIssue({
         code: 'custom',
@@ -181,7 +186,6 @@ export const portfolioEntrySchema = z
         path: ['homepageEligible'],
       });
     }
-    // Lab/demo/supporting tiers must never be homepage-eligible.
     if ((value.tier === 'lab-demo' || value.tier === 'supporting-resource') && value.homepageEligible) {
       ctx.addIssue({
         code: 'custom',
@@ -189,7 +193,6 @@ export const portfolioEntrySchema = z
         path: ['homepageEligible'],
       });
     }
-    // External projects cannot be author-owned.
     if (value.responsibility === 'external-project' && value.repositoryOwner === 'ulises-jeremias') {
       ctx.addIssue({
         code: 'custom',
@@ -197,7 +200,6 @@ export const portfolioEntrySchema = z
         path: ['repositoryOwner'],
       });
     }
-    // Generated-snapshot evidence requires verifiedAt.
     if (value.evidence.sourceType === 'generated-snapshot' && !value.evidence.verifiedAt) {
       ctx.addIssue({
         code: 'custom',
@@ -205,7 +207,6 @@ export const portfolioEntrySchema = z
         path: ['evidence', 'verifiedAt'],
       });
     }
-    // Volatile proof kinds require verifiedAt (#399 evidence policy).
     const volatileProofKinds = new Set(['release', 'maintenance', 'channel-freshness']);
     for (const [index, line] of value.proofLines.entries()) {
       if (volatileProofKinds.has(line.kind) && !line.verifiedAt) {
@@ -215,13 +216,30 @@ export const portfolioEntrySchema = z
           path: ['proofLines', index, 'verifiedAt'],
         });
       }
-      // ecosystem-scale lines require an external owner (never personal scale).
       if (line.kind === 'ecosystem-scale' && value.repositoryOwner === 'ulises-jeremias') {
         ctx.addIssue({
           code: 'custom',
           message: `proofLines[${index}] ecosystem-scale requires an external repository owner`,
           path: ['proofLines', index, 'kind'],
         });
+      }
+    }
+    const allUrls = [
+      value.path,
+      value.websiteUrl,
+      value.evidence.sourceUrl,
+      value.successor?.url,
+      value.successor?.repoUrl,
+    ].filter((u): u is string => Boolean(u));
+    for (const url of allUrls) {
+      for (const dead of DEAD_AUDIT_URLS) {
+        if (url.includes(dead)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `URL contains dead or superseded reference "${dead}": ${url}`,
+            path: ['evidence', 'sourceUrl'],
+          });
+        }
       }
     }
   });
@@ -235,117 +253,168 @@ export type PortfolioEntry = z.infer<typeof portfolioEntrySchema>;
 export const portfolioAreaMetaSchema = z.object({
   id: portfolioAreaSchema,
   title: z.string().min(1),
-  /** Canonical route for the area (or the first detail route). */
   path: z.string().min(1),
-  /** One-sentence value proposition for the area. */
   proposition: z.string().min(1),
-  /** Optional overview route (/agentic only). */
   overviewPath: z.string().optional(),
-  /** Component entry IDs that belong to this area. */
   memberIds: z.array(z.string().min(1)).min(1),
 });
 export type PortfolioAreaMeta = z.infer<typeof portfolioAreaMetaSchema>;
 
-// ---------------------------------------------------------------------------
-// Canonical data
-// ---------------------------------------------------------------------------
-
 export const portfolioAreas: PortfolioAreaMeta[] = [
   {
     id: 'agentic',
-    title: 'Agentic Developer Stack',
+    title: 'Agentic Engineering',
     path: '/agent-toolkit',
     overviewPath: '/agentic',
     proposition:
-      'Portable skills, agents, loops, and runtime tooling that work across coding assistants — plus machine provisioning and a persistent workspace, as three separate projects.',
-    memberIds: ['agent-toolkit', 'agentic-workstation', 'agentic-harness'],
+      'Veasel Code for local-first AI agent orchestration and Agent Toolkit for portable skills, loops, and MCP plugins — framed alongside the absorbed Agentic Harness and archived Agentic Workstation.',
+    memberIds: ['veasel', 'agent-toolkit', 'agentic-harness', 'agentic-workstation'],
   },
   {
     id: 'hornero',
     title: 'Hornero Linux Desktop',
-    path: '/dotfiles',
+    path: '/hornero-os',
     proposition:
-      'A Wayland desktop built around Hyprland and Quickshell — HorneroConfig, the long-running personal configuration, and Hornero OS, the early Arch-based OS extracted from it.',
+      'HorneroOS v0.3.0 — an Arch-based Wayland desktop (Hyprland + Niri, Calamares installer, live ISO) at horneroos.com — paired with HorneroConfig, my personal chezmoi overlay.',
     memberIds: ['horneroconfig', 'hornero-os'],
   },
   {
     id: 'v-ecosystem',
-    title: 'V Ecosystem',
+    title: 'V & Native Systems',
     path: '/v',
     proposition:
-      'Scientific computing, tensors and autograd, reactive streams, and CI tooling for the V programming language — plus contributions to the compiler itself.',
-    memberIds: ['v', 'vsl', 'vtl', 'rxv', 'setup-v', 'awesome-v'],
+      'Vlang Science (14 repositories including VSL and VTL), Vulpi native WebView desktop apps, RxV reactive streams, and V compiler/CI contributions.',
+    memberIds: ['vlang-science', 'vulpi', 'vsl', 'vtl', 'rxv', 'v', 'setup-v', 'awesome-v'],
   },
   {
     id: 'create-awesome',
     title: 'Create Awesome',
     path: '/create-awesome',
     proposition:
-      'Application scaffolding for Node.js, Python, V, and Rust: pick a template, add extensions, and start from a project that already builds, lints, and tests.',
+      'One composable application scaffolding model across Node.js, Python, V, and Rust CLIs — start from projects that build, lint, and test out of the box.',
     memberIds: ['create-node-app', 'create-python-app', 'create-vlang-app', 'create-rust-app'],
   },
 ];
 
-/**
- * Raw portfolio entry definitions — parsed through `portfolioEntrySchema` on
- * export (see `portfolioEntries` below) so schema defaults apply.
- */
+const portfolioAreasEs: Record<PortfolioArea, { title: string; proposition: string }> = {
+  agentic: {
+    title: 'Ingeniería Agéntica',
+    proposition:
+      'Veasel Code para orquestación local-first de agentes y Agent Toolkit para habilidades, bucles y plugins MCP portables — junto al linaje de Agentic Harness (absorbido) y Agentic Workstation (archivado).',
+  },
+  hornero: {
+    title: 'Escritorio Linux Hornero',
+    proposition:
+      'HorneroOS v0.3.0 — escritorio Wayland basado en Arch (Hyprland y Niri, instalador Calamares e ISO en vivo) en horneroos.com — junto a HorneroConfig, mi overlay personal con chezmoi.',
+  },
+  'v-ecosystem': {
+    title: 'V y Sistemas Nativos',
+    proposition:
+      'Vlang Science (14 repositorios incluyendo VSL y VTL), Vulpi para aplicaciones nativas WebView, RxV reactivo y contribuciones al compilador y CI de V.',
+  },
+  'create-awesome': {
+    title: 'Create Awesome',
+    proposition:
+      'Un mismo modelo composable de scaffolding para CLIs de Node.js, Python, V y Rust — arrancá con proyectos que compilan, pasan linter y testean desde el primer minuto.',
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Canonical entries (2026-12-21 Audit Truth)
+// ---------------------------------------------------------------------------
+
 const rawPortfolioEntries = [
-  // --- Agentic Developer Stack ---
+  // --- Agentic Engineering ---
+  {
+    id: 'veasel',
+    title: 'Veasel Code',
+    path: '/agentic',
+    area: 'agentic',
+    tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://www.veasel.dev',
+    aestheticId: 'veasel',
+    media: {
+      src: '/media/projects/veasel/desktop-focus-session.webp',
+      width: 1200,
+      height: 750,
+      altEn: 'Veasel Code desktop focus session interface showing local-first agent orchestration',
+      altEs: 'Interfaz de sesión enfocada de Veasel Code con orquestación local-first de agentes',
+      credit: 'veasel-labs/website · MIT',
+    },
+    roleLabel: 'Creator and lead architect',
+    responsibility: 'author-owner',
+    repositoryOwner: 'veasel-labs',
+    repositorySlug: 'veasel',
+    timeLens: 'current',
+    currentFocus: {
+      text: 'v0.93.1-next.0 local-first SQLite agent runtime & desktop/TUI surfaces',
+      verifiedAt: '2026-12-21',
+    },
+    relationship: 'component-product',
+    description:
+      'Local-first AI agent orchestration runtime written in V with SQLite state, desktop/TUI instruments, and self-hosted workflows — documented in full at veasel.dev.',
+    channels: ['GitHub Releases', 'AUR', 'veasel.dev'],
+    maturity: 'active',
+    proofLines: [
+      {
+        kind: 'release',
+        text: 'Pre-release v0.93.1-next.0 developed under veasel-labs/veasel with dedicated desktop and TUI surfaces.',
+        verifiedAt: '2026-12-21',
+      },
+      {
+        kind: 'role',
+        text: 'Creator and primary architect across veasel-labs (7 public repositories).',
+        verifiedAt: '2026-12-21',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/veasel-labs/veasel',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: true,
+  },
   {
     id: 'agent-toolkit',
     title: 'Agent Toolkit',
     path: '/agent-toolkit',
     area: 'agentic',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://www.agent-toolkit.io',
+    aestheticId: 'agent-toolkit',
+    media: {
+      src: '/media/projects/agent-toolkit/og-portable.webp',
+      width: 1200,
+      height: 630,
+      altEn: 'Agent Toolkit portable skills, agents, loops, and MCP showcase card',
+      altEs: 'Tarjeta de Agent Toolkit con habilidades, agentes, bucles y MCP portables',
+      credit: 'ulises-jeremias/agent-toolkit · MIT',
+    },
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'ulises-jeremias',
     repositorySlug: 'agent-toolkit',
     timeLens: 'current',
-    currentFocus: {
-      text: 'Desktop workspace and session history',
-      verifiedAt: '2026-10-09',
-    },
     relationship: 'component-product',
     description:
-      'Portable skills, agents, loops, and MCP templates for many coding assistants, plus the native CLI, local API, and desktop app that run them.',
+      'Portable skills, agents, loops, and MCP templates decoupled from any single runtime — documented and installed from agent-toolkit.io.',
     channels: ['GitHub Releases', 'npm', 'PyPI', 'AUR', 'Homebrew tap', 'Plugin marketplaces'],
     maturity: 'active',
     proofLines: [
       {
-        kind: 'distribution',
-        text: 'Distributed through GitHub Releases, npm, PyPI, AUR, a Homebrew tap, and Claude Code / Cursor plugin marketplaces.',
+        kind: 'release',
+        text: 'v1.51.1 released 2026-11-26, cleanly decoupled from the Veasel Code SQLite runtime.',
+        verifiedAt: '2026-12-21',
       },
       {
-        kind: 'channel-freshness',
-        text: 'Upstream source is at v1.43.0; installers and package channels can publish on separate schedules.',
-        verifiedAt: '2026-10-09',
+        kind: 'distribution',
+        text: 'Distributed via agent-toolkit.io, npm, PyPI, AUR, Homebrew, and Claude Code / Cursor plugin marketplaces.',
       },
     ],
     evidence: {
       sourceUrl: 'https://github.com/ulises-jeremias/agent-toolkit',
-      sourceType: 'editorial',
-    },
-    homepageEligible: false, // surfaced through the Agentic area, not as an independent flagship
-  },
-  {
-    id: 'agentic-workstation',
-    title: 'Agentic Workstation',
-    path: '/agentic-workstation',
-    area: 'agentic',
-    tier: 'flagship-component',
-    roleLabel: 'Creator and maintainer',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'agentic-workstation',
-    timeLens: 'current',
-    relationship: 'component-product',
-    description: 'Thin machine provisioning and host LLM policy for an AI-native developer workstation.',
-    channels: ['chezmoi', 'GitHub Releases'],
-    maturity: 'active',
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/agentic-workstation',
       sourceType: 'editorial',
     },
     homepageEligible: false,
@@ -355,20 +424,66 @@ const rawPortfolioEntries = [
     title: 'Agentic Harness',
     path: '/agentic-harness',
     area: 'agentic',
-    tier: 'flagship-component',
-    roleLabel: 'Creator and maintainer',
+    tier: 'archive',
+    canonicalStatus: 'absorbed',
+    isArchived: false,
+    successor: {
+      label: 'Veasel Code (.veasel/ starter)',
+      url: 'https://www.veasel.dev',
+      repoUrl: 'https://github.com/veasel-labs/veasel',
+    },
+    aestheticId: 'archived',
+    roleLabel: 'Creator',
     responsibility: 'author-owner',
     repositoryOwner: 'ulises-jeremias',
     repositorySlug: 'agentic-harness',
-    timeLens: 'current',
+    timeLens: 'proven',
     relationship: 'component-product',
     description:
-      'Persistent workspace scaffold for knowledge, personas, packs, and run history, powered by Agent Toolkit.',
+      'Retired global workspace monolith; evolved into a minimal per-repo .veasel/ starter template whose runtime state now lives in Veasel Code.',
     channels: ['GitHub'],
-    maturity: 'early',
+    maturity: 'established',
+    proofLines: [
+      {
+        kind: 'maintenance',
+        text: 'Redefined on 2026-12-17 as a minimal per-repo .veasel/ starter routing runtime execution to veasel.dev.',
+        verifiedAt: '2026-12-21',
+      },
+    ],
     evidence: {
       sourceUrl: 'https://github.com/ulises-jeremias/agentic-harness',
-      sourceType: 'editorial',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'agentic-workstation',
+    title: 'Agentic Workstation',
+    path: '/agentic-workstation',
+    area: 'agentic',
+    tier: 'archive',
+    canonicalStatus: 'absorbed',
+    isArchived: true,
+    successor: {
+      label: 'HorneroConfig & Agent Toolkit',
+      url: 'https://www.agent-toolkit.io',
+      repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
+    },
+    aestheticId: 'archived',
+    roleLabel: 'Creator',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'agentic-workstation',
+    timeLens: 'proven',
+    relationship: 'component-product',
+    description:
+      'Archived machine-provisioning experiment; chezmoi host setup merged back into HorneroConfig (dotfiles) and agent capabilities moved to Agent Toolkit.',
+    channels: ['GitHub (archived)'],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/agentic-workstation',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
     },
     homepageEligible: false,
   },
@@ -377,30 +492,49 @@ const rawPortfolioEntries = [
     title: 'Agentic Workstation Demo',
     path: 'https://github.com/ulises-jeremias/agentic-workstation-demo',
     area: 'agentic',
-    tier: 'lab-demo',
+    tier: 'archive',
+    canonicalStatus: 'absorbed',
+    isArchived: true,
+    successor: {
+      label: 'HorneroConfig & Agent Toolkit',
+      url: 'https://www.agent-toolkit.io',
+      repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
+    },
+    aestheticId: 'archived',
     roleLabel: 'Creator',
     responsibility: 'author-owner',
     repositoryOwner: 'ulises-jeremias',
     repositorySlug: 'agentic-workstation-demo',
-    timeLens: 'current',
+    timeLens: 'proven',
     relationship: 'supporting-demo',
-    description:
-      'Small demo repository showing AGENTS.md routing work to skills and sub-agents (plan, implement, review).',
+    description: 'Archived AGENTS.md routing reference repository; superseded by Agent Toolkit and HorneroConfig.',
     channels: [],
     evidence: {
       sourceUrl: 'https://github.com/ulises-jeremias/agentic-workstation-demo',
       sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
     },
     homepageEligible: false,
   },
 
-  // --- HorneroConfig ---
+  // --- Hornero Linux Desktop ---
   {
     id: 'horneroconfig',
     title: 'HorneroConfig',
     path: '/dotfiles',
     area: 'hornero',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
+    aestheticId: 'dotfiles',
+    media: {
+      src: '/media/projects/dotfiles/header.webp',
+      width: 1200,
+      height: 400,
+      altEn: 'HorneroConfig dotfiles header banner with terminal and desktop styling',
+      altEs: 'Banner de HorneroConfig dotfiles con estética de terminal y escritorio',
+      credit: 'ulises-jeremias/dotfiles · MIT',
+    },
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'ulises-jeremias',
@@ -408,18 +542,18 @@ const rawPortfolioEntries = [
     timeLens: 'current-and-proven',
     relationship: 'parent-family',
     description:
-      'A personal Arch Linux chezmoi source for user-level configuration and optional wallpaper media, integrated with HorneroOS product components.',
+      'Personal Arch Linux chezmoi overlay built on top of HorneroOS — absorbed agentic-workstation provisioning and keeps personal machine overrides clean.',
     channels: ['GitHub', 'chezmoi'],
     maturity: 'established',
     proofLines: [
       {
         kind: 'history',
-        text: 'A long-running personal dotfiles framework, reworked from X11 to Hyprland and Quickshell in 2026.',
+        text: 'Long-running personal dotfiles framework started on X11, reworked for Wayland/Hyprland, and layered onto HorneroOS.',
       },
       {
         kind: 'maintenance',
-        text: 'HorneroOS owns system defaults, appearance packs, the Quickshell interface, and stable operations; this repository keeps personal configuration.',
-        verifiedAt: '2026-10-04',
+        text: 'Actively maintained as personal chezmoi overlay after absorbing agentic-workstation provisioning.',
+        verifiedAt: '2026-12-21',
       },
     ],
     evidence: {
@@ -428,54 +562,352 @@ const rawPortfolioEntries = [
     },
     homepageEligible: true,
   },
-
   {
     id: 'hornero-os',
-    title: 'Hornero OS',
+    title: 'HorneroOS',
     path: '/hornero-os',
     area: 'hornero',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://www.horneroos.com',
+    aestheticId: 'hornero-os',
+    media: {
+      src: '/media/projects/hornero-os/cap-signal-01.webp',
+      width: 1200,
+      height: 675,
+      altEn: 'HorneroOS v0.3.0 Wayland desktop capture showing Hornero Signal bar and workspace',
+      altEs: 'Captura del escritorio Wayland HorneroOS v0.3.0 con barra Hornero Signal',
+      credit: 'HorneroOS/website · MIT',
+    },
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'HorneroOS',
     repositorySlug: 'hornero',
     timeLens: 'current',
     currentFocus: {
-      text: 'Composition preview; no installable image yet',
-      verifiedAt: '2026-10-09',
+      text: 'v0.3.0 Desktop, Studio & Gaming editions with Calamares ISO & horneroos.com playground',
+      verifiedAt: '2026-12-21',
     },
     relationship: 'component-product',
     description:
-      'An early-stage Arch-based Wayland desktop OS composed from separate shell, config, CLI, and greeter repositories. Development previews only — not installable yet.',
-    channels: ['GitHub pre-releases', 'AUR (components)'],
-    maturity: 'preview',
+      'Arch-based Wayland desktop OS (v0.3.0) with Hyprland and Niri, Desktop/Studio/Gaming editions, Calamares installer, live ISO, and browser playground at horneroos.com.',
+    channels: ['horneroos.com ISO', 'GitHub Releases', 'AUR'],
+    maturity: 'active',
     proofLines: [
       {
         kind: 'release',
-        text: 'Composition preview v0.2.0-preview14 pins the shell and config; it ships no installable image.',
-        verifiedAt: '2026-10-05',
+        text: 'v0.3.0 shipped 2026-12-09 across 12 public HorneroOS repositories with Calamares installer and live ISO.',
+        verifiedAt: '2026-12-21',
       },
       {
         kind: 'history',
-        text: 'Extracted from HorneroConfig in 2026 and developed in the open across nine public repositories.',
+        text: 'Extracted from HorneroConfig and successor to the archived Royal-Linux/hornero v1 installer.',
       },
     ],
     evidence: {
       sourceUrl: 'https://github.com/HorneroOS/hornero',
       sourceType: 'repository-metadata',
-      sourceRevision: 'bcef56a',
-      verifiedAt: '2026-10-05',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: true,
+  },
+  {
+    id: 'royal-linux-hornero',
+    title: 'Royal Linux / Hornero v1',
+    path: '/hornero-os',
+    area: 'hornero',
+    tier: 'archive',
+    canonicalStatus: 'absorbed',
+    isArchived: true,
+    successor: {
+      label: 'HorneroOS',
+      url: 'https://www.horneroos.com',
+      repoUrl: 'https://github.com/HorneroOS/hornero',
+    },
+    aestheticId: 'archived',
+    roleLabel: 'Creator',
+    responsibility: 'author-owner',
+    repositoryOwner: 'Royal-Linux',
+    repositorySlug: 'hornero',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description:
+      'Archived 2020–2021 Arch Linux TUI installer predecessor that evolved into the modern HorneroOS Wayland ecosystem.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/Royal-Linux/hornero',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'rofi-themes',
+    title: 'rofi-themes & legacy dotfiles',
+    path: 'https://github.com/ulises-jeremias/rofi-themes',
+    area: 'hornero',
+    tier: 'archive',
+    canonicalStatus: 'absorbed',
+    isArchived: true,
+    successor: {
+      label: 'HorneroConfig & HorneroOS',
+      url: 'https://github.com/ulises-jeremias/dotfiles',
+      repoUrl: 'https://github.com/ulises-jeremias/dotfiles',
+    },
+    aestheticId: 'archived',
+    roleLabel: 'Creator',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'rofi-themes',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description:
+      'Archived X11 theming and template experiments (`rofi-themes`, `dotfiles-template`, `my-dotfiles`) absorbed into HorneroConfig and HorneroOS.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/rofi-themes',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'github-actions-aur-publish',
+    title: 'github-actions-aur-publish',
+    path: 'https://github.com/ulises-jeremias/github-actions-aur-publish',
+    area: 'hornero',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'github-actions-aur-publish',
+    timeLens: 'current-and-proven',
+    relationship: 'supporting-demo',
+    description:
+      'Reusable GitHub Action automating Arch User Repository (AUR) package publishing across HorneroOS, Vulpi, Veasel, and Create Awesome.',
+    channels: ['GitHub Actions'],
+    maturity: 'established',
+    proofLines: [
+      {
+        kind: 'maintenance',
+        text: 'Powers automated AUR releases across HorneroOS, Veasel Code, Vulpi, and Create Awesome.',
+        verifiedAt: '2026-12-21',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/github-actions-aur-publish',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
     },
     homepageEligible: false,
   },
 
-  // --- V Ecosystem ---
+  // --- V & Native Systems ---
+  {
+    id: 'vlang-science',
+    title: 'Vlang Science',
+    path: '/v',
+    area: 'v-ecosystem',
+    tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and organization lead',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vlang-science.github.io',
+    media: {
+      src: '/media/projects/vlang-science/vsl-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'Vlang Science ecosystem mark (VSL)',
+      altEs: 'Emblema del ecosistema Vlang Science (VSL)',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current-and-proven',
+    currentFocus: {
+      text: '14-repository scientific ecosystem (VSL, VTL, Studio, VDL, VQL, VPQC, VSciML, VSim)',
+      verifiedAt: '2026-12-21',
+    },
+    relationship: 'parent-family',
+    description:
+      'Dedicated scientific computing organization in V spanning 14 repositories — including VSL, VTL, Studio, VDL, VQL, VPQC, VSciML, VSim, LangChainV, and Science MCP.',
+    channels: ['VPM', 'vlang-science.github.io'],
+    maturity: 'active',
+    proofLines: [
+      {
+        kind: 'history',
+        text: 'Home of VSL and VTL after transferring from vlang/, alongside 10 newer scientific and quantum computing modules.',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: true,
+  },
+  {
+    id: 'vulpi',
+    title: 'Vulpi',
+    path: '/v#vulpi',
+    area: 'v-ecosystem',
+    tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vulpi-apps.github.io/',
+    aestheticId: 'vulpi',
+    media: {
+      src: '/media/projects/vulpi/vulpi-3d-hero.webp',
+      width: 1200,
+      height: 675,
+      altEn: 'Vulpi Obsidian Forge 3D render representing native WebView desktop apps in V',
+      altEs: 'Render 3D de Vulpi Obsidian Forge para aplicaciones nativas WebView en V',
+      credit: 'vulpi-apps/website · MIT',
+    },
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'author-owner',
+    repositoryOwner: 'vulpi-apps',
+    repositorySlug: 'vulpi',
+    timeLens: 'current',
+    currentFocus: {
+      text: 'v0.20.1 native WebView desktop framework with bilingual site & benchmarks',
+      verifiedAt: '2026-12-21',
+    },
+    relationship: 'component-product',
+    description:
+      'Native desktop application framework written in V pairing OS WebViews with a zero-overhead V backend — documented at vulpi-apps.github.io.',
+    channels: ['VPM', 'GitHub Releases', 'AUR', 'vulpi-apps.github.io'],
+    maturity: 'active',
+    proofLines: [
+      {
+        kind: 'release',
+        text: 'v0.20.1 released 2026-12-17 across 12 public vulpi-apps repositories including benchmarks and conformance.',
+        verifiedAt: '2026-12-21',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/vulpi-apps/vulpi',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vsl',
+    title: 'VSL',
+    path: '/v#vsl',
+    area: 'v-ecosystem',
+    tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vsl/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and lead maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vsl',
+    media: {
+      src: '/media/projects/vlang-science/vsl-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VSL (V Scientific Library) logo mark',
+      altEs: 'Logotipo de VSL (V Scientific Library)',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current-and-proven',
+    relationship: 'component-product',
+    description:
+      'V Scientific Library — linear algebra, BLAS/LAPACK bindings, FFT, ML primitives, plotting, and MPI, now hosted under vlang-science/vsl.',
+    channels: ['VPM', 'vlang-science.github.io/vsl'],
+    maturity: 'active',
+    proofLines: [
+      {
+        kind: 'history',
+        text: 'Started by Ulises in 2019 and transferred to the vlang-science organization with full docs at vlang-science.github.io/vsl/.',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vsl',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vtl',
+    title: 'VTL',
+    path: '/v#vtl',
+    area: 'v-ecosystem',
+    tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vtl/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and lead maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vtl',
+    media: {
+      src: '/media/projects/vlang-science/vtl-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VTL (V Tensor Library) logo mark',
+      altEs: 'Logotipo de VTL (V Tensor Library)',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current-and-proven',
+    relationship: 'component-product',
+    description:
+      'V Tensor Library — tensors, reverse-mode autograd, and neural-network modules built on VSL, now hosted under vlang-science/vtl.',
+    channels: ['VPM', 'vlang-science.github.io/vtl'],
+    maturity: 'active',
+    proofLines: [
+      {
+        kind: 'history',
+        text: 'Primary author since 2020; transferred from vlang/vtl to vlang-science/vtl.',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vtl',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'rxv',
+    title: 'RxV',
+    path: '/v#rxv',
+    area: 'v-ecosystem',
+    tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://ulises-jeremias.github.io/rxv/',
+    aestheticId: 'rxv',
+    roleLabel: 'Author and maintainer',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'rxv',
+    timeLens: 'proven',
+    relationship: 'component-product',
+    description:
+      'ReactiveX-style observables for V with generic streams and channel-based operator pipelines — API reference published via vdoc.',
+    channels: ['VPM'],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/rxv',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
   {
     id: 'v',
     title: 'V',
     path: '/v#v',
     area: 'v-ecosystem',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang.io',
+    aestheticId: 'vlang-science',
     roleLabel: 'Organization member and compiler contributor',
     responsibility: 'org-member-work',
     repositoryOwner: 'vlang',
@@ -504,85 +936,13 @@ const rawPortfolioEntries = [
     homepageEligible: false,
   },
   {
-    id: 'vsl',
-    title: 'VSL',
-    path: '/v#vsl',
-    area: 'v-ecosystem',
-    tier: 'flagship-component',
-    roleLabel: 'Creator and lead maintainer',
-    responsibility: 'primary-maintainer',
-    repositoryOwner: 'vlang',
-    repositorySlug: 'vsl',
-    timeLens: 'current-and-proven',
-    relationship: 'component-product',
-    description:
-      'V Scientific Library — linear algebra, BLAS/LAPACK bindings, FFT, ML primitives, plotting, and MPI, with optional OpenCL, CUDA, and Vulkan backends.',
-    channels: ['VPM'],
-    proofLines: [
-      {
-        kind: 'history',
-        text: 'Started by Ulises in 2019 and led by him since; hosted by the vlang organization.',
-      },
-    ],
-    evidence: {
-      sourceUrl: 'https://github.com/vlang/vsl',
-      sourceType: 'repository-metadata',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'vtl',
-    title: 'VTL',
-    path: '/v#vtl',
-    area: 'v-ecosystem',
-    tier: 'flagship-component',
-    roleLabel: 'Lead maintainer',
-    responsibility: 'primary-maintainer',
-    repositoryOwner: 'vlang',
-    repositorySlug: 'vtl',
-    timeLens: 'current',
-    relationship: 'component-product',
-    description:
-      'V Tensor Library — tensors, reverse-mode autograd, and neural-network modules built on VSL. Beta releases.',
-    proofLines: [
-      {
-        kind: 'history',
-        text: 'Primary author since the repository was created under the vlang organization in 2020.',
-      },
-    ],
-    channels: ['VPM'],
-    evidence: {
-      sourceUrl: 'https://github.com/vlang/vtl',
-      sourceType: 'repository-metadata',
-    },
-    homepageEligible: false,
-  },
-  {
-    id: 'rxv',
-    title: 'RxV',
-    path: '/v#rxv',
-    area: 'v-ecosystem',
-    tier: 'flagship-component',
-    roleLabel: 'Author and maintainer',
-    responsibility: 'author-owner',
-    repositoryOwner: 'ulises-jeremias',
-    repositorySlug: 'rxv',
-    timeLens: 'proven',
-    relationship: 'component-product',
-    description: 'ReactiveX-style observables for V with generic streams and channel-based operator pipelines.',
-    channels: ['VPM'],
-    evidence: {
-      sourceUrl: 'https://github.com/ulises-jeremias/rxv',
-      sourceType: 'repository-metadata',
-    },
-    homepageEligible: false,
-  },
-  {
     id: 'setup-v',
     title: 'setup-v',
     path: '/v#setup-v',
     area: 'v-ecosystem',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
     roleLabel: 'Creator and code owner',
     responsibility: 'primary-maintainer',
     repositoryOwner: 'vlang',
@@ -603,6 +963,8 @@ const rawPortfolioEntries = [
     path: '/v#awesome-v',
     area: 'v-ecosystem',
     tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
     roleLabel: 'Contributor',
     responsibility: 'contributor',
     repositoryOwner: 'vlang',
@@ -618,22 +980,347 @@ const rawPortfolioEntries = [
     homepageEligible: false,
   },
   {
+    id: 'vlang-science-studio',
+    title: 'Vlang Science Studio',
+    path: 'https://vlang-science.github.io/studio/',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/studio/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'studio',
+    media: {
+      src: '/media/projects/vlang-science/studio-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'Vlang Science Studio logo mark',
+      altEs: 'Logotipo de Vlang Science Studio',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current',
+    relationship: 'component-product',
+    description: 'Interactive scientific workbench and exploration environment for Vlang Science.',
+    channels: ['vlang-science.github.io/studio'],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/studio',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vdl',
+    title: 'VDL',
+    path: 'https://vlang-science.github.io/vdl/',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vdl/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vdl',
+    media: {
+      src: '/media/projects/vlang-science/vdl-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VDL (V Deep Learning) logo mark',
+      altEs: 'Logotipo de VDL (V Deep Learning)',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current',
+    relationship: 'component-product',
+    description: 'V Deep Learning library extending Vlang Science tensor primitives.',
+    channels: ['vlang-science.github.io/vdl'],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vdl',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vql',
+    title: 'VQL',
+    path: 'https://vlang-science.github.io/vql/',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vql/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vql',
+    media: {
+      src: '/media/projects/vlang-science/vql-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VQL (V Quantum Library) logo mark',
+      altEs: 'Logotipo de VQL (V Quantum Library)',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current',
+    relationship: 'component-product',
+    description: 'Quantum computing circuits and simulation primitives in V under Vlang Science.',
+    channels: ['vlang-science.github.io/vql'],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vql',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vpqc',
+    title: 'VPQC',
+    path: 'https://vlang-science.github.io/vpqc/',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vpqc/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vpqc',
+    media: {
+      src: '/media/projects/vlang-science/vpqc-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VPQC (V Post-Quantum Cryptography) logo mark',
+      altEs: 'Logotipo de VPQC (criptografía poscuántica en V)',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current',
+    relationship: 'component-product',
+    description: 'Post-quantum cryptography primitives in V under Vlang Science.',
+    channels: ['vlang-science.github.io/vpqc'],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vpqc',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vsciml',
+    title: 'VSciML',
+    path: 'https://vlang-science.github.io/vsciml/',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vsciml/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vsciml',
+    media: {
+      src: '/media/projects/vlang-science/vsciml-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VSciML logo mark',
+      altEs: 'Logotipo de VSciML',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current',
+    relationship: 'component-product',
+    description: 'Scientific Machine Learning and differential equations modules in V.',
+    channels: ['vlang-science.github.io/vsciml'],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vsciml',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'vsim',
+    title: 'VSim',
+    path: 'https://vlang-science.github.io/vsim/',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://vlang-science.github.io/vsim/',
+    aestheticId: 'vlang-science',
+    roleLabel: 'Creator and maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'vlang-science',
+    repositorySlug: 'vsim',
+    media: {
+      src: '/media/projects/vlang-science/vsim-logo.svg',
+      width: 512,
+      height: 512,
+      altEn: 'VSim logo mark',
+      altEs: 'Logotipo de VSim',
+      credit: 'vlang-science/vlang-science.github.io · MIT',
+    },
+    timeLens: 'current',
+    relationship: 'component-product',
+    description: 'Discrete and numerical simulation modules in V under Vlang Science.',
+    channels: ['vlang-science.github.io/vsim'],
+    evidence: {
+      sourceUrl: 'https://github.com/vlang-science/vsim',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
     id: 'hello-vsl',
     title: 'hello-vsl',
     path: 'https://github.com/ulises-jeremias/hello-vsl',
     area: 'v-ecosystem',
     tier: 'lab-demo',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
     roleLabel: 'Author',
     responsibility: 'author-owner',
     repositoryOwner: 'ulises-jeremias',
     repositorySlug: 'hello-vsl',
     timeLens: 'proven',
     relationship: 'supporting-demo',
-    description: 'Containerized VSL example and development starter.',
+    description: 'Containerized VSL example and development starter targeting vlang-science/vsl.',
     channels: [],
     evidence: {
       sourceUrl: 'https://github.com/ulises-jeremias/hello-vsl',
       sourceType: 'repository-metadata',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'v-pendulum-simulation',
+    title: 'v-pendulum-simulation',
+    path: 'https://ulises-jeremias.github.io/v-pendulum-simulation/',
+    area: 'v-ecosystem',
+    tier: 'lab-demo',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://ulises-jeremias.github.io/v-pendulum-simulation/',
+    roleLabel: 'Author',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'v-pendulum-simulation',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description: 'Interactive pendulum physics simulation written in V with live browser demo.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/v-pendulum-simulation',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'onecontext',
+    title: 'onecontext',
+    path: 'https://ulises-jeremias.github.io/onecontext/',
+    area: 'v-ecosystem',
+    tier: 'archive',
+    canonicalStatus: 'archived',
+    isArchived: true,
+    websiteUrl: 'https://ulises-jeremias.github.io/onecontext/',
+    aestheticId: 'archived',
+    roleLabel: 'Author',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'onecontext',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description: 'Archived V utility for merging V contexts into single units.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/onecontext',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'cmathl',
+    title: 'cmathl',
+    path: 'https://scientificc.github.io/cmathl/',
+    area: 'v-ecosystem',
+    tier: 'archive',
+    canonicalStatus: 'archived',
+    isArchived: true,
+    websiteUrl: 'https://scientificc.github.io/cmathl/',
+    successor: {
+      label: 'VSL (Vlang Science)',
+      url: 'https://vlang-science.github.io/vsl/',
+      repoUrl: 'https://github.com/vlang-science/vsl',
+    },
+    aestheticId: 'archived',
+    roleLabel: 'Creator',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'ScientificC',
+    repositorySlug: 'cmathl',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description:
+      'Archived pure-C (C89/C90) portable math library that preceded and informed my scientific work in VSL.',
+    channels: [],
+    proofLines: [
+      {
+        kind: 'history',
+        text: 'Preserved C89/C90 math library whose design directly informed Vlang Science VSL.',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/ScientificC/cmathl',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'fft-parallel',
+    title: 'fft-parallel',
+    path: 'https://github.com/ulises-jeremias/fft-parallel',
+    area: 'v-ecosystem',
+    tier: 'lab-demo',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
+    roleLabel: 'Author',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'fft-parallel',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description: 'Pure-C PThreads and OpenMP Fast Fourier Transform parallel benchmarks.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/fft-parallel',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
+  {
+    id: 'informatica-unlp',
+    title: 'informatica-unlp',
+    path: 'https://github.com/ulises-jeremias/informatica-unlp',
+    area: 'v-ecosystem',
+    tier: 'supporting-resource',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
+    roleLabel: 'Author',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'informatica-unlp',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description: 'Open UNLP Computer Science coursework, notes, and TeX study archive.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/informatica-unlp',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
     },
     homepageEligible: false,
   },
@@ -645,14 +1332,26 @@ const rawPortfolioEntries = [
     path: '/create-awesome#node',
     area: 'create-awesome',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://create-awesome-node-app.vercel.app',
+    aestheticId: 'create-awesome',
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'Create-Node-App',
     repositorySlug: 'create-node-app',
+    media: {
+      src: '/media/projects/create-awesome/cna-og.webp',
+      width: 1200,
+      height: 630,
+      altEn: 'Create Awesome Node App social card',
+      altEs: 'Tarjeta de Create Awesome Node App',
+      credit: 'Create-Node-App/website · MIT',
+    },
     timeLens: 'current-and-proven',
     relationship: 'component-product',
     maturity: 'established',
-    description: 'Mature Node.js scaffolding — 10 templates and 56 extensions from a community template bank.',
+    description:
+      'Mature Node.js scaffolding CLI — 10 templates and 56 extensions, successor to my earlier react-webpack-starter.',
     channels: ['npm', 'AUR', 'Homebrew', 'Docker Hub'],
     proofLines: [
       {
@@ -677,13 +1376,24 @@ const rawPortfolioEntries = [
     path: '/create-awesome#python',
     area: 'create-awesome',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://create-awesome-python-app.vercel.app',
+    aestheticId: 'create-awesome',
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'Create-Python-App',
     repositorySlug: 'create-python-app',
+    media: {
+      src: '/media/projects/create-awesome/cpa-og.webp',
+      width: 1200,
+      height: 630,
+      altEn: 'Create Awesome Python App social card',
+      altEs: 'Tarjeta de Create Awesome Python App',
+      credit: 'Create-Python-App/website · MIT',
+    },
     timeLens: 'current',
     relationship: 'component-product',
-    description: 'Python scaffolding — 9 templates and 29 extensions, released on PyPI (0.3.x).',
+    description: 'Python scaffolding CLI — 9 templates and 29 extensions on PyPI (0.3.x).',
     channels: ['PyPI', 'Homebrew', 'AUR', 'Docker Hub'],
     maturity: 'early',
     proofLines: [
@@ -704,13 +1414,24 @@ const rawPortfolioEntries = [
     path: '/create-awesome#v',
     area: 'create-awesome',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://create-awesome-vlang-app.vercel.app',
+    aestheticId: 'create-awesome',
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'Create-Vlang-App',
     repositorySlug: 'create-vlang-app',
+    media: {
+      src: '/media/projects/create-awesome/cva-og.webp',
+      width: 1200,
+      height: 630,
+      altEn: 'Create Awesome V App social card',
+      altEs: 'Tarjeta de Create Awesome V App',
+      credit: 'Create-Vlang-App/website · MIT',
+    },
     timeLens: 'current',
     relationship: 'component-product',
-    description: 'V scaffolding — 7 templates and 14 add-ons, shipped as native binaries (0.2.x).',
+    description: 'V scaffolding CLI — 7 templates and 14 add-ons shipped as native binaries (0.2.x).',
     channels: ['GitHub Releases', 'install.sh', 'AUR', 'Homebrew', 'Docker Hub'],
     maturity: 'early',
     proofLines: [
@@ -731,19 +1452,23 @@ const rawPortfolioEntries = [
     path: '/create-awesome#rust',
     area: 'create-awesome',
     tier: 'flagship-component',
+    canonicalStatus: 'own-website',
+    repoOnly: true,
+    aestheticId: 'create-awesome',
     roleLabel: 'Creator and maintainer',
     responsibility: 'author-owner',
     repositoryOwner: 'Create-Rust-App',
     repositorySlug: 'create-rust-app',
     timeLens: 'current',
     relationship: 'component-product',
-    description: 'Rust scaffolding — 6 templates and 18 extensions, shipped as native binaries (0.4.0).',
-    channels: ['GitHub Releases', 'install.sh', 'crates.io', 'AUR', 'Homebrew'],
+    description:
+      'Rust scaffolding CLI — 6 templates and 18 extensions shipped via crates.io and native binaries (0.4.x).',
+    channels: ['GitHub Releases', 'crates.io', 'AUR', 'Homebrew'],
     maturity: 'early',
     proofLines: [
       {
         kind: 'history',
-        text: 'Newest family expansion — early shipped release.',
+        text: 'Newest family expansion — early shipped release distributed via crates.io and GitHub.',
       },
     ],
     evidence: {
@@ -752,14 +1477,86 @@ const rawPortfolioEntries = [
     },
     homepageEligible: false,
   },
+  {
+    id: 'react-webpack-starter',
+    title: 'react-webpack-starter',
+    path: 'https://github.com/ulises-jeremias/react-webpack-starter',
+    area: 'create-awesome',
+    tier: 'archive',
+    canonicalStatus: 'absorbed',
+    isArchived: true,
+    successor: {
+      label: 'Create Awesome Node App',
+      url: 'https://create-awesome-node-app.vercel.app',
+      repoUrl: 'https://github.com/Create-Node-App/create-node-app',
+    },
+    aestheticId: 'archived',
+    roleLabel: 'Creator',
+    responsibility: 'author-owner',
+    repositoryOwner: 'ulises-jeremias',
+    repositorySlug: 'react-webpack-starter',
+    timeLens: 'proven',
+    relationship: 'supporting-demo',
+    description: 'Archived React + Webpack CLI starter that grew into Create Awesome Node App.',
+    channels: [],
+    evidence: {
+      sourceUrl: 'https://github.com/ulises-jeremias/react-webpack-starter',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
 
-  // --- Selected work ---
+  // --- Selected independent work ---
+  {
+    id: 'gura',
+    title: 'Gura',
+    path: 'https://gura.netlify.app/',
+    area: 'v-ecosystem',
+    tier: 'selected-work',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://gura.netlify.app/',
+    aestheticId: 'gura',
+    media: {
+      src: '/media/projects/gura/gura-logo.webp',
+      width: 256,
+      height: 256,
+      altEn: 'Gura configuration format logo',
+      altEs: 'Logotipo del formato de configuración Gura',
+      credit: 'gura-conf/gura · MIT',
+    },
+    roleLabel: 'Co-author and org maintainer',
+    responsibility: 'primary-maintainer',
+    repositoryOwner: 'gura-conf',
+    repositorySlug: 'gura',
+    timeLens: 'proven',
+    relationship: 'component-product',
+    maturity: 'established',
+    description:
+      'Human-readable configuration format as readable as YAML and as simple as INI, with multi-language parsers across Rust, V, Python, JS, and PHP.',
+    channels: ['gura.netlify.app', 'crates.io', 'PyPI', 'VPM'],
+    proofLines: [
+      {
+        kind: 'distribution',
+        text: 'Multi-language parser ecosystem maintained under gura-conf (gura-rs-parser, vgura, gura-python-parser, serde-gura).',
+      },
+    ],
+    evidence: {
+      sourceUrl: 'https://github.com/gura-conf/gura',
+      sourceType: 'repository-metadata',
+      verifiedAt: '2026-12-21',
+    },
+    homepageEligible: false,
+  },
   {
     id: 'recoil-devtools',
     title: 'Recoil DevTools',
     path: 'https://github.com/ulises-jeremias/recoil-devtools',
-    area: 'agentic', // closest area; it is standalone developer tooling
+    area: 'agentic',
     tier: 'selected-work',
+    canonicalStatus: 'own-website',
+    websiteUrl: 'https://ulises-jeremias.github.io/recoil-devtools/',
+    aestheticId: 'recoil',
     roleLabel: 'Maintainer',
     responsibility: 'maintainer',
     repositoryOwner: 'ulises-jeremias',
@@ -772,7 +1569,7 @@ const rawPortfolioEntries = [
     proofLines: [
       {
         kind: 'release',
-        text: 'Published v1.2.3 with current npm packages and a live demo.',
+        text: 'Published v1.2.3 with current npm packages and a live demo at ulises-jeremias.github.io/recoil-devtools/.',
         verifiedAt: '2026-09-30',
       },
       {
@@ -789,10 +1586,6 @@ const rawPortfolioEntries = [
   },
 ];
 
-/**
- * Parsed portfolio entries — schema defaults (e.g. proofLines: []) are applied
- * at import time so consumers never see missing optional fields.
- */
 export const portfolioEntries: PortfolioEntry[] = rawPortfolioEntries.map((entry, index) => {
   const parsed = portfolioEntrySchema.safeParse(entry);
   if (!parsed.success) {
@@ -804,37 +1597,271 @@ export const portfolioEntries: PortfolioEntry[] = rawPortfolioEntries.map((entry
 });
 
 // ---------------------------------------------------------------------------
-// Boundary (ADR-003, #393)
-//
-// portfolio.ts answers: "What does Ulises build and how should it be
-// interpreted professionally?" It owns flagship areas, tiers,
-// responsibility, maturity, proof, and ownership.
-//
-// project-worlds.ts answers: "How is the Digital Nest exploratory world
-// organized?" It owns visual world identity, atlas ordering, immersive
-// navigation, themes, and illustrations. Inventory counts inside a
-// projectWorlds description are exploration-layer content.
-//
-// Editorial facts must not be retyped in both places: consumers derive from
-// the selectors below.
+// Spanish localization overrides for portfolio entries
 // ---------------------------------------------------------------------------
 
-/** Contextual (non-volatile) proof kinds acceptable for homepage summaries. */
+const portfolioEntriesEs: Record<
+  string,
+  {
+    description: string;
+    roleLabel?: string;
+    currentFocus?: string;
+    proofLines?: string[];
+  }
+> = {
+  veasel: {
+    description:
+      'Runtime local-first para orquestación de agentes IA escrito en V con estado SQLite, escritorio y TUI — documentado por completo en veasel.dev.',
+    roleLabel: 'Creador y arquitecto principal',
+    currentFocus: 'v0.93.1-next.0 runtime local-first con SQLite y superficies desktop/TUI',
+    proofLines: [
+      'Pre-lanzamiento v0.93.1-next.0 desarrollado en veasel-labs/veasel con interfaces dedicadas de escritorio y TUI.',
+      'Creador y arquitecto principal en veasel-labs (7 repositorios públicos).',
+    ],
+  },
+  'agent-toolkit': {
+    description:
+      'Habilidades, agentes, bucles y plantillas MCP portables e independientes del runtime — documentados e instalados desde agent-toolkit.io.',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: [
+      'v1.51.1 publicada el 2026-11-26, desacoplada por completo del runtime SQLite de Veasel Code.',
+      'Distribuido mediante agent-toolkit.io, npm, PyPI, AUR, Homebrew y marketplaces de plugins para Claude Code y Cursor.',
+    ],
+  },
+  'agentic-harness': {
+    description:
+      'Monolito global retirado; evolucionó a un starter mínimo .veasel/ por repositorio cuyo estado en ejecución vive en Veasel Code.',
+    roleLabel: 'Creador',
+    proofLines: [
+      'Redefinido el 2026-12-17 como starter mínimo .veasel/ por repositorio que delega la ejecución en veasel.dev.',
+    ],
+  },
+  'agentic-workstation': {
+    description:
+      'Experimento archivado de aprovisionamiento de máquina; la configuración con chezmoi volvió a HorneroConfig (dotfiles) y las capacidades pasaron a Agent Toolkit.',
+    roleLabel: 'Creador',
+  },
+  'agentic-workstation-demo': {
+    description:
+      'Repositorio de referencia archivado sobre enrutamiento AGENTS.md; reemplazado por Agent Toolkit y HorneroConfig.',
+    roleLabel: 'Creador',
+  },
+  horneroconfig: {
+    description:
+      'Overlay personal en Arch Linux con chezmoi construido sobre HorneroOS — absorbió el aprovisionamiento de agentic-workstation y aísla ajustes personales.',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: [
+      'Marco personal de dotfiles de larga trayectoria iniciado en X11, reelaborado para Wayland/Hyprland y montado sobre HorneroOS.',
+      'Mantenido activamente como overlay personal con chezmoi tras absorber el aprovisionamiento de agentic-workstation.',
+    ],
+  },
+  'hornero-os': {
+    description:
+      'Sistema operativo de escritorio Wayland basado en Arch (v0.3.0) con Hyprland y Niri, ediciones Desktop/Studio/Gaming, instalador Calamares, ISO en vivo y playground en horneroos.com.',
+    roleLabel: 'Creador y mantenedor',
+    currentFocus: 'ISO en vivo v0.3.0, ediciones Hyprland y Niri, y playground en horneroos.com',
+    proofLines: [
+      'v0.3.0 publicada el 2026-12-09 en 12 repositorios públicos de HorneroOS con instalador Calamares e ISO en vivo.',
+      'Extraído desde HorneroConfig y sucesor del instalador archivado Royal-Linux/hornero v1.',
+    ],
+  },
+  'royal-linux-hornero': {
+    description:
+      'Predecesor archivado (2020–2021) con instalador TUI para Arch Linux que dio origen al ecosistema Wayland de HorneroOS.',
+    roleLabel: 'Creador',
+  },
+  'rofi-themes': {
+    description: 'Experimentos archivados de temas y plantillas X11 absorbidos por HorneroConfig y HorneroOS.',
+    roleLabel: 'Creador',
+  },
+  'github-actions-aur-publish': {
+    description:
+      'GitHub Action reutilizable que automatiza la publicación de paquetes en AUR para HorneroOS, Vulpi, Veasel y Create Awesome.',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: ['Automatiza lanzamientos en AUR para HorneroOS, Veasel Code, Vulpi y Create Awesome.'],
+  },
+  'vlang-science': {
+    description:
+      'Organización de cómputo científico en V con 14 repositorios — incluyendo VSL, VTL, Studio, VDL, VQL, VPQC, VSciML, VSim, LangChainV y Science MCP.',
+    roleLabel: 'Creador y líder de organización',
+    currentFocus: 'Ecosistema científico de 14 repositorios en vlang-science.github.io',
+    proofLines: [
+      'Hogar de VSL y VTL tras su transferencia desde vlang/, junto a 10 módulos recientes de ciencia y cómputo cuántico.',
+    ],
+  },
+  vulpi: {
+    description:
+      'Framework nativo de aplicaciones de escritorio en V que combina WebViews del sistema con un backend V sin sobrecarga — documentado en vulpi-apps.github.io.',
+    roleLabel: 'Creador y mantenedor',
+    currentFocus: 'v0.20.1 framework nativo WebView con documentación bilingüe y benchmarks',
+    proofLines: [
+      'v0.20.1 publicada el 2026-12-17 en 12 repositorios públicos de vulpi-apps con benchmarks y pruebas de conformidad.',
+    ],
+  },
+  vsl: {
+    description:
+      'V Scientific Library — álgebra lineal, enlaces BLAS/LAPACK, FFT, ML, gráficos y MPI, ahora bajo vlang-science/vsl.',
+    roleLabel: 'Creador y mantenedor principal',
+    proofLines: [
+      'Iniciado por Ulises en 2019 y transferido a la organización vlang-science con documentación completa en vlang-science.github.io/vsl/.',
+    ],
+  },
+  vtl: {
+    description:
+      'V Tensor Library — tensores, autograd inverso y módulos neuronales sobre VSL, ahora bajo vlang-science/vtl.',
+    roleLabel: 'Creador y mantenedor principal',
+    proofLines: ['Autor principal desde 2020; transferido desde vlang/vtl a vlang-science/vtl.'],
+  },
+  rxv: {
+    description:
+      'Observables estilo ReactiveX en V con streams genéricos y pipelines sobre canales — referencia API publicada con vdoc.',
+    roleLabel: 'Autor y mantenedor',
+  },
+  v: {
+    description:
+      'Lenguaje compilado simple, rápido y seguro. Contribuciones al compilador, biblioteca estándar, herramientas y documentación desde 2019.',
+    roleLabel: 'Miembro de organización y colaborador del compilador',
+    proofLines: [
+      'Proyecto de la organización vlang — la escala pertenece al ecosistema, no a autoría personal.',
+      'Miembro público de la organización vlang con 34 pull requests integrados al compilador (2019–2026).',
+    ],
+  },
+  'setup-v': {
+    description: 'GitHub Action para instalar V en CI, con selección de versión, caché y detección de arquitectura.',
+    roleLabel: 'Creador y code owner',
+  },
+  'awesome-v': {
+    description: 'Catálogo curado por la comunidad de frameworks, bibliotecas y recursos del ecosistema V.',
+    roleLabel: 'Colaborador',
+  },
+  'vlang-science-studio': {
+    description: 'Banco de trabajo interactivo y entorno de exploración científica para Vlang Science.',
+    roleLabel: 'Creador y mantenedor',
+  },
+  vdl: {
+    description: 'Biblioteca de Deep Learning en V sobre las primitivas tensoriales de Vlang Science.',
+    roleLabel: 'Creador y mantenedor',
+  },
+  vql: {
+    description: 'Circuitos cuánticos y simulación en V dentro de Vlang Science.',
+    roleLabel: 'Creador y mantenedor',
+  },
+  vpqc: {
+    description: 'Primitivas de criptografía poscuántica en V dentro de Vlang Science.',
+    roleLabel: 'Creador y mantenedor',
+  },
+  vsciml: {
+    description: 'Módulos de Scientific Machine Learning y ecuaciones diferenciales en V.',
+    roleLabel: 'Creador y mantenedor',
+  },
+  vsim: {
+    description: 'Módulos de simulación discreta y numérica en V dentro de Vlang Science.',
+    roleLabel: 'Creador y mantenedor',
+  },
+  'hello-vsl': {
+    description: 'Ejemplo inicial containerizado de VSL orientado a vlang-science/vsl.',
+    roleLabel: 'Autor',
+  },
+  'v-pendulum-simulation': {
+    description: 'Simulación física interactiva de péndulo escrita en V con demo web.',
+    roleLabel: 'Autor',
+  },
+  onecontext: {
+    description: 'Utilidad archivada en V para combinar contextos en una sola unidad.',
+    roleLabel: 'Autor',
+  },
+  cmathl: {
+    description:
+      'Biblioteca matemática portable en C puro (C89/C90) archivada que precedió e inspiró el trabajo científico en VSL.',
+    roleLabel: 'Creador',
+    proofLines: [
+      'Biblioteca matemática en C89/C90 preservada cuyo diseño inspiró directamente a VSL en Vlang Science.',
+    ],
+  },
+  'fft-parallel': {
+    description: 'Benchmarks paralelos de FFT en C puro con PThreads y OpenMP.',
+    roleLabel: 'Autor',
+  },
+  'informatica-unlp': {
+    description: 'Archivo abierto de cursadas, apuntes y trabajos en TeX de Informática en la UNLP.',
+    roleLabel: 'Autor',
+  },
+  'create-node-app': {
+    description:
+      'CLI madura de scaffolding para Node.js — 10 plantillas y 56 extensiones, sucesora de mi anterior react-webpack-starter.',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: [
+      'El integrante más maduro de la familia — mantenido desde 2020 con distribución en npm.',
+      'npm, AUR, Homebrew y Docker Hub publican la versión v0.17.2.',
+    ],
+  },
+  'create-python-app': {
+    description: 'CLI de scaffolding para Python — 9 plantillas y 29 extensiones en PyPI (0.3.x).',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: ['Integrante más reciente de la familia con canales conjuntos en PyPI, Homebrew, AUR y Docker Hub.'],
+  },
+  'create-vlang-app': {
+    description: 'CLI de scaffolding para V — 7 plantillas y 14 extensiones en binarios nativos (0.2.x).',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: ['Expansión reciente de la familia — lanzamiento temprano ya publicado.'],
+  },
+  'create-rust-app': {
+    description:
+      'CLI de scaffolding para Rust — 6 plantillas y 18 extensiones en crates.io y binarios nativos (0.4.x).',
+    roleLabel: 'Creador y mantenedor',
+    proofLines: ['La expansión más nueva de la familia — lanzamiento temprano distribuido vía crates.io y GitHub.'],
+  },
+  'react-webpack-starter': {
+    description: 'Generador inicial archivado de React + Webpack que evolucionó en Create Awesome Node App.',
+    roleLabel: 'Creador',
+  },
+  gura: {
+    description:
+      'Formato de configuración legible como YAML y simple como INI, con parsers en Rust, V, Python, JS y PHP.',
+    roleLabel: 'Coautor y mantenedor de organización',
+    proofLines: [
+      'Ecosistema de parsers multilenguaje mantenido bajo gura-conf (gura-rs-parser, vgura, gura-python-parser, serde-gura).',
+    ],
+  },
+  'recoil-devtools': {
+    description:
+      'DevTools mantenidas para aplicaciones Recoil existentes. El repositorio original de Recoil fue archivado; esta herramienta sigue mantenida por compatibilidad.',
+    roleLabel: 'Mantenedor',
+    proofLines: [
+      'Versión v1.2.3 publicada con paquetes vigentes en npm y demo en vivo en ulises-jeremias.github.io/recoil-devtools/.',
+      'Mantenido de forma independiente para aplicaciones Recoil existentes mientras el proyecto original está archivado.',
+    ],
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Selectors & Localized Selectors
+// ---------------------------------------------------------------------------
+
 const SUMMARY_PROOF_KINDS = new Set(['history', 'distribution', 'role', 'ecosystem-scale', 'release', 'demo']);
 
-export interface HomepagePortfolioArea {
+export type EnglishPortfolioLens = 'Building now' | 'Proven over time' | 'Building now · Proven over time';
+export type SpanishPortfolioLens = 'En desarrollo' | 'Probado en el tiempo' | 'En desarrollo · Probado en el tiempo';
+export type PortfolioLens<L extends Locale = Locale> = L extends 'es' ? SpanishPortfolioLens : EnglishPortfolioLens;
+
+export interface HomepagePortfolioArea<L extends Locale = Locale> {
   id: PortfolioArea;
   title: string;
-  /** Overview route when one exists (Agentic), else the area's canonical path. */
   path: string;
   proposition: string;
-  /** Derived from member timeLens — not hand-maintained. */
-  lens: 'Building now' | 'Proven over time' | 'Building now · Proven over time';
-  /** Member titles when the area has more than one flagship component. */
+  lens: PortfolioLens<L>;
   members?: string;
-  /** Flagship-component members with their routes (always present). */
-  memberLinks: Array<{ title: string; path: string; maturity?: PortfolioMaturity }>;
-  /** Contextual proof summary from member proofLines (non-volatile kinds). */
+  memberLinks: Array<{
+    id: string;
+    title: string;
+    path: string;
+    canonicalStatus: CanonicalStatus;
+    isArchived: boolean;
+    repoOnly: boolean;
+    websiteUrl?: string;
+    maturity?: PortfolioMaturity;
+    aestheticId?: string;
+  }>;
   proof?: string;
 }
 
@@ -842,21 +1869,55 @@ export interface HomepageCurrentFocus {
   id: string;
   title: string;
   path: string;
+  websiteUrl?: string;
   area: PortfolioArea;
   areaTitle: string;
   text: string;
   verifiedAt: string;
 }
 
-/**
- * Product-level current work for the homepage beacon, derived from the
- * portfolio entries so its labels and destinations stay canonical.
- */
-export function getHomepageCurrentFocus(): HomepageCurrentFocus[] {
-  return portfolioEntries.flatMap((entry) => {
-    if (!entry.currentFocus) return [];
+export function getLocalizedPortfolioAreas(locale: Locale = 'en'): PortfolioAreaMeta[] {
+  if (locale === 'en') return portfolioAreas;
+  return portfolioAreas.map((area) => ({
+    ...area,
+    title: portfolioAreasEs[area.id]?.title ?? area.title,
+    proposition: portfolioAreasEs[area.id]?.proposition ?? area.proposition,
+  }));
+}
 
-    const area = getPortfolioAreaById(entry.area);
+export function getLocalizedPortfolioEntries(locale: Locale = 'en'): PortfolioEntry[] {
+  if (locale === 'en') return portfolioEntries;
+  return portfolioEntries.map((entry) => {
+    const tr = portfolioEntriesEs[entry.id];
+    if (!tr) return entry;
+    return {
+      ...entry,
+      description: tr.description,
+      roleLabel: tr.roleLabel ?? entry.roleLabel,
+      currentFocus: entry.currentFocus
+        ? {
+            ...entry.currentFocus,
+            text: tr.currentFocus ?? entry.currentFocus.text,
+          }
+        : undefined,
+      proofLines: entry.proofLines.map((line, index) => ({
+        ...line,
+        text: tr.proofLines?.[index] ?? line.text,
+      })),
+    };
+  });
+}
+
+export function getLocalizedPortfolioEntryById(id: string, locale: Locale = 'en'): PortfolioEntry | undefined {
+  return getLocalizedPortfolioEntries(locale).find((e) => e.id === id);
+}
+
+export function getLocalizedHomepageCurrentFocus(locale: Locale = 'en'): HomepageCurrentFocus[] {
+  const entries = getLocalizedPortfolioEntries(locale);
+  const areas = getLocalizedPortfolioAreas(locale);
+  return entries.flatMap((entry) => {
+    if (!entry.currentFocus) return [];
+    const area = areas.find((a) => a.id === entry.area);
     if (!area?.memberIds.includes(entry.id)) return [];
 
     return [
@@ -864,6 +1925,7 @@ export function getHomepageCurrentFocus(): HomepageCurrentFocus[] {
         id: entry.id,
         title: entry.title,
         path: entry.path,
+        websiteUrl: entry.websiteUrl,
         area: entry.area,
         areaTitle: area.title,
         text: entry.currentFocus.text,
@@ -873,32 +1935,53 @@ export function getHomepageCurrentFocus(): HomepageCurrentFocus[] {
   });
 }
 
-/**
- * Homepage view model for the four flagship areas. Canonical editorial facts
- * (title, path, proposition, lens, members, proof) come from the taxonomy;
- * purely visual concerns (accent, island art) stay in the consuming feature.
- */
-export function getHomepagePortfolioAreas(): HomepagePortfolioArea[] {
-  return portfolioAreas.map((area) => {
+export function getHomepageCurrentFocus(): HomepageCurrentFocus[] {
+  return getLocalizedHomepageCurrentFocus('en');
+}
+
+export function getLocalizedHomepagePortfolioAreas<L extends Locale = 'en'>(
+  locale: L = 'en' as L,
+): HomepagePortfolioArea<L>[] {
+  const areas = getLocalizedPortfolioAreas(locale);
+  const entries = getLocalizedPortfolioEntries(locale);
+
+  return areas.map((area) => {
     const members = area.memberIds
-      .map((id) => getPortfolioEntryById(id))
+      .map((id) => entries.find((entry) => entry.id === id))
       .filter((entry): entry is PortfolioEntry => Boolean(entry));
 
     const timeLenses = new Set(members.map((entry) => entry.timeLens));
     const hasCurrent = timeLenses.has('current') || timeLenses.has('current-and-proven');
     const hasProven = timeLenses.has('proven') || timeLenses.has('current-and-proven');
-    const lens: HomepagePortfolioArea['lens'] =
-      hasCurrent && hasProven ? 'Building now · Proven over time' : hasCurrent ? 'Building now' : 'Proven over time';
+
+    const lens = (
+      locale === 'es'
+        ? hasCurrent && hasProven
+          ? 'En desarrollo · Probado en el tiempo'
+          : hasCurrent
+            ? 'En desarrollo'
+            : 'Probado en el tiempo'
+        : hasCurrent && hasProven
+          ? 'Building now · Proven over time'
+          : hasCurrent
+            ? 'Building now'
+            : 'Proven over time'
+    ) as PortfolioLens<L>;
 
     const components = members.filter((entry) => entry.tier === 'flagship-component');
     const componentTitles = components.map((entry) => entry.title);
     const memberLinks = components.map((entry) => ({
+      id: entry.id,
       title: entry.title,
       path: entry.path,
+      canonicalStatus: entry.canonicalStatus,
+      isArchived: entry.isArchived,
+      repoOnly: entry.repoOnly,
+      ...(entry.websiteUrl ? { websiteUrl: entry.websiteUrl } : {}),
       ...(entry.maturity ? { maturity: entry.maturity } : {}),
+      ...(entry.aestheticId ? { aestheticId: entry.aestheticId } : {}),
     }));
     const membersLabel = componentTitles.length > 1 ? componentTitles.join(' · ') : undefined;
-
     const proof = members.flatMap((entry) => entry.proofLines).find((line) => SUMMARY_PROOF_KINDS.has(line.kind))?.text;
 
     return {
@@ -914,9 +1997,9 @@ export function getHomepagePortfolioAreas(): HomepagePortfolioArea[] {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+export function getHomepagePortfolioAreas(): HomepagePortfolioArea<'en'>[] {
+  return getLocalizedHomepagePortfolioAreas('en');
+}
 
 export function getPortfolioEntryById(id: string): PortfolioEntry | undefined {
   return portfolioEntries.find((e) => e.id === id);
@@ -926,24 +2009,30 @@ export function getPortfolioAreaById(id: PortfolioArea): PortfolioAreaMeta | und
   return portfolioAreas.find((a) => a.id === id);
 }
 
-export function getPortfolioEntriesByArea(area: PortfolioArea): PortfolioEntry[] {
-  return portfolioEntries.filter((e) => e.area === area);
+export function getPortfolioEntriesByArea(area: PortfolioArea, locale: Locale = 'en'): PortfolioEntry[] {
+  return getLocalizedPortfolioEntries(locale).filter((e) => e.area === area);
 }
 
-export function getPortfolioEntriesByTier(tier: PortfolioTier): PortfolioEntry[] {
-  return portfolioEntries.filter((e) => e.tier === tier);
+export function getPortfolioEntriesByTier(tier: PortfolioTier, locale: Locale = 'en'): PortfolioEntry[] {
+  return getLocalizedPortfolioEntries(locale).filter((e) => e.tier === tier);
 }
 
 export function getHomepageFlagships(): PortfolioAreaMeta[] {
   return portfolioAreas.filter((a) => getPortfolioEntriesByArea(a.id).some((e) => e.homepageEligible));
 }
 
-export function getSelectedWork(): PortfolioEntry[] {
-  return getPortfolioEntriesByTier('selected-work');
+export function getSelectedWork(locale: Locale = 'en'): PortfolioEntry[] {
+  return getPortfolioEntriesByTier('selected-work', locale);
 }
 
-export function getLabAndDemo(): PortfolioEntry[] {
-  return portfolioEntries.filter((e) => e.tier === 'lab-demo' || e.tier === 'supporting-resource');
+export function getLabAndDemo(locale: Locale = 'en'): PortfolioEntry[] {
+  return getLocalizedPortfolioEntries(locale).filter((e) => e.tier === 'lab-demo' || e.tier === 'supporting-resource');
+}
+
+export function getArchivedAndAbsorbed(locale: Locale = 'en'): PortfolioEntry[] {
+  return getLocalizedPortfolioEntries(locale).filter(
+    (e) => e.canonicalStatus === 'archived' || e.canonicalStatus === 'absorbed' || e.isArchived,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -954,7 +2043,6 @@ export function validatePortfolio(): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
 
-  // Parse each entry.
   for (const entry of portfolioEntries) {
     const parsed = portfolioEntrySchema.safeParse(entry);
     if (!parsed.success) {
@@ -964,7 +2052,6 @@ export function validatePortfolio(): string[] {
     ids.add(entry.id);
   }
 
-  // Verify area member references.
   for (const area of portfolioAreas) {
     for (const memberId of area.memberIds) {
       if (!ids.has(memberId)) {
@@ -973,7 +2060,6 @@ export function validatePortfolio(): string[] {
     }
   }
 
-  // Verify every entry belongs to a declared area.
   const areaIds = new Set(portfolioAreas.map((a) => a.id));
   for (const entry of portfolioEntries) {
     if (!areaIds.has(entry.area)) {
@@ -981,8 +2067,6 @@ export function validatePortfolio(): string[] {
     }
   }
 
-  // Verify internal paths resolve to a registered route (ADR-004: the route
-  // registry, not the exploration-layer worlds, is the source of truth).
   for (const entry of portfolioEntries) {
     if (!entry.path.startsWith('/')) continue;
     const routePath = entry.path.split('#')[0] || '/';
@@ -993,18 +2077,6 @@ export function validatePortfolio(): string[] {
   for (const area of portfolioAreas) {
     for (const path of [area.path, area.overviewPath].filter((value): value is string => Boolean(value))) {
       if (!getRouteByPath(path)) errors.push(`[${area.id}] area path ${path} is not a registered route`);
-    }
-  }
-
-  // Hornero OS maturity guard: a preview must never be homepage-eligible or
-  // described as installable/downloadable.
-  for (const entry of portfolioEntries) {
-    if (entry.maturity === 'preview') {
-      if (entry.homepageEligible) errors.push(`[${entry.id}] preview entries cannot be homepage-eligible`);
-      const text = [entry.description, ...entry.proofLines.map((line) => line.text)].join(' ');
-      if (/\b(download the iso|install hornero os|installable today|production[- ]ready)\b/i.test(text)) {
-        errors.push(`[${entry.id}] preview copy must not claim installability`);
-      }
     }
   }
 

@@ -1,4 +1,6 @@
 ---
+import { getLocaleFromPath, type Locale } from '@/i18n';
+
 type OrbitStage = {
   id: string;
   mapLabel: string;
@@ -8,9 +10,12 @@ type OrbitStage = {
 
 type Props = {
   stages: OrbitStage[];
+  locale?: Locale;
 };
 
-const { stages } = Astro.props;
+const { stages, locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const isEs = resolvedLocale === 'es';
 const positions = [
   { x: 8, y: 12, side: 'left' },
   { x: 262, y: 12, side: 'right' },
@@ -29,14 +34,17 @@ const traces = [
 
 <figure class="about-orbit" aria-labelledby="about-orbit-title">
   <figcaption class="about-orbit__caption">
-    <span id="about-orbit-title">A builder’s systems orbit</span>
-    <span>five disciplines · one shared thread</span>
+    <span id="about-orbit-title">{isEs ? 'Órbita de sistemas' : 'A builder’s systems orbit'}</span>
+    <span>{isEs ? 'cinco disciplinas · un hilo común' : 'five disciplines · one shared thread'}</span>
   </figcaption>
   <svg class="about-orbit__svg" viewBox="0 0 400 450" aria-labelledby="about-orbit-svg-title about-orbit-svg-desc">
-    <title id="about-orbit-svg-title">Five connected systems-building disciplines</title>
+    <title id="about-orbit-svg-title">
+      {isEs ? 'Cinco disciplinas conectadas de construcción de sistemas' : 'Five connected systems-building disciplines'}
+    </title>
     <desc id="about-orbit-svg-desc">
-      Developer tooling, V and scientific computing, application composition, Linux systems, and agentic workflows orbit
-      a shared developer-experience workbench. Each station links to its section below.
+      {isEs
+        ? 'Herramientas de desarrollo, computación científica en V, composición de aplicaciones, sistemas Linux y flujos agénticos orbitan una mesa compartida de experiencia de desarrollo. Cada estación enlaza con su sección abajo.'
+        : 'Developer tooling, V and scientific computing, application composition, Linux systems, and agentic workflows orbit a shared developer-experience workbench. Each station links to its section below.'}
     </desc>
     <defs>
       <pattern id="about-orbit-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -63,10 +71,10 @@ const traces = [
     <circle cx="200" cy="228" r="40" fill="url(#about-orbit-core)" class="about-orbit__core-glow" />
     <path d="M 183 209 H 217 L 226 218 V 238 L 217 247 H 183 L 174 238 V 218 Z" class="about-orbit__core" />
     <text x="200" y="224" class="about-orbit__core-label" text-anchor="middle">
-      DEVELOPER
+      {isEs ? 'EXPERIENCIA' : 'DEVELOPER'}
     </text>
     <text x="200" y="237" class="about-orbit__core-label" text-anchor="middle">
-      EXPERIENCE
+      {isEs ? 'DEV / DX' : 'EXPERIENCE'}
     </text>
 
     {stages.map((stage, index) => {
@@ -90,13 +98,17 @@ const traces = [
       );
     })}
     <text x="12" y="447" class="about-orbit__annotation">
-      WORKBENCH / LA PLATA
+      {isEs ? 'MESA DE TRABAJO / LA PLATA' : 'WORKBENCH / LA PLATA'}
     </text>
     <text x="388" y="447" text-anchor="end" class="about-orbit__annotation">
-      SYSTEMS MAP · 05
+      {isEs ? 'MAPA DE SISTEMAS · 05' : 'SYSTEMS MAP · 05'}
     </text>
   </svg>
-  <p class="about-orbit__note">Different domains, connected by one principle: make every layer easier to work with.</p>
+  <p class="about-orbit__note">
+    {isEs
+      ? 'Distintos dominios unidos por un principio: hacer cada capa más fácil de trabajar.'
+      : 'Different domains, connected by one principle: make every layer easier to work with.'}
+  </p>
 </figure>
 
 <style>

@@ -1,60 +1,13 @@
-import { inventoryCounts, inventoryStrip } from '@/features/agent-toolkit/data/inventory.js';
-import type {
-  DoctorCheck,
-  LayerMeta,
-  ProvisioningStep,
-  WorkstationIdentity,
-  WorkstationProfile,
-} from '../types/index.js';
+import type { Locale } from '@/i18n/types.js';
+import type { LayerMeta, WorkstationIdentity } from '../types/index.js';
 
-/** Canonical chezmoi profiles from agentic-workstation `home/.chezmoidata/profiles.yaml` (HEAD). */
-export const workstationProfiles: WorkstationProfile[] = [
-  {
-    id: 'technical',
-    description: 'Full developer stack (node, python, docker, AI, productivity skills).',
-    groups: ['core', 'node', 'python', 'docker', 'ai', 'skills_productivity', 'swarm'],
-  },
-  {
-    id: 'non-technical',
-    description: 'Productivity + AI only, no language runtimes.',
-    groups: ['core', 'ai', 'skills_productivity', 'swarm'],
-  },
-  {
-    id: 'ai',
-    description: 'AI agents and productivity tooling, no language runtimes.',
-    groups: ['core', 'ai', 'skills_productivity', 'swarm'],
-  },
-  {
-    id: 'node',
-    description: 'Node.js developer stack.',
-    groups: ['core', 'node', 'skills_productivity'],
-  },
-  {
-    id: 'python',
-    description: 'Python / data developer stack.',
-    groups: ['core', 'python', 'skills_productivity'],
-  },
-  {
-    id: 'data',
-    description: 'Data engineering stack (python + AI + productivity skills).',
-    groups: ['core', 'python', 'ai', 'skills_productivity', 'swarm'],
-  },
-  {
-    id: 'infra',
-    description: 'Infrastructure stack (docker + node + python).',
-    groups: ['core', 'docker', 'node', 'python', 'skills_productivity'],
-  },
-  {
-    id: 'minimal',
-    description: 'Core CLI baseline only. Nothing else.',
-    groups: ['core'],
-  },
-  {
-    id: 'custom',
-    description: 'Answer every group question yourself.',
-    groups: [],
-  },
-];
+export const workstationUrls = {
+  archivedRepo: 'https://github.com/ulises-jeremias/agentic-workstation',
+  archivedDemoRepo: 'https://github.com/ulises-jeremias/agentic-workstation-demo',
+  dotfilesRepo: 'https://github.com/ulises-jeremias/dotfiles',
+  agentToolkitSite: 'https://www.agent-toolkit.io',
+  agentToolkitRepo: 'https://github.com/ulises-jeremias/agent-toolkit',
+} as const;
 
 export const workstationIdentity: WorkstationIdentity = {
   midnight: '#020617',
@@ -63,166 +16,214 @@ export const workstationIdentity: WorkstationIdentity = {
   lime: '#84CC16',
 };
 
+/** Consumed by personal-dx-relationships.test.ts and the historical lineage diagram. */
 export const workstationLayers: LayerMeta[] = [
   {
     id: 'hornero',
     index: 0,
-    label: 'DESKTOP · OPTIONAL PATH',
+    label: 'DESKTOP · SUCCESSOR',
     title: 'HorneroConfig',
-    subtitle: 'desktop · dotfiles',
-    mapping: 'HorneroConfig / desktop (optional Personal DX surface)',
+    subtitle: 'dotfiles · active overlay',
+    mapping: 'HorneroConfig / desktop (absorbed machine provisioning)',
     accent: '#22D3EE',
     description:
-      'Optional personal Linux configuration in the Personal DX graph — not a required predecessor of the workstation. HorneroConfig manages user-level configuration and optional media, while HorneroOS owns product defaults and desktop operations.',
+      'Active chezmoi overlay on HorneroOS (ulises-jeremias/dotfiles) that absorbed agentic-workstation host provisioning.',
     responsibilities: [
       'Personal Arch Linux configuration managed with chezmoi',
-      'User-level applications, preferences, and optional wallpaper media',
-      'HorneroOS owns the Quickshell UI, appearance packs, and system operations',
+      'Absorbed machine provisioning & host setup scripts',
     ],
-    delivers: ['User-level configuration', 'Optional wallpaper media', 'Reviewed chezmoi source changes'],
+    delivers: ['ulises-jeremias/dotfiles', 'HorneroOS personal overlay'],
     repo: 'ulises-jeremias/dotfiles',
   },
   {
     id: 'workstation',
     index: 1,
-    label: 'MACHINE · PROVISIONING',
-    title: 'Workstation',
-    subtitle: 'machine · provisioning',
-    mapping: 'Workstation / machine',
+    label: 'MACHINE · ARCHIVED (2026-12-03)',
+    title: 'Agentic Workstation',
+    subtitle: 'archived · absorbed',
+    mapping: 'Workstation / archived machine layer',
     accent: '#A78BFA',
     description:
-      'Thin agentic-workstation. Provisions the machine via chezmoi: packages, shell, secrets, LLM policy, and thin dots-* helpers. Delegates all capabilities to agent-toolkit — ships no embedded skills.',
+      'Archived thin agentic-workstation experiment. Provisioning merged back into HorneroConfig (dotfiles) and capabilities moved to Agent Toolkit.',
     responsibilities: [
-      'chezmoi apply: packages, shell, LLM policy (env.d)',
-      'Profile-driven install (technical, non-technical, ai, node, python, data, infra, minimal, custom)',
-      'dots-* thin helpers (doctor, skills, loop, devcompanion)',
-      'dev-companion/runner — workstation-only provider-policy runner (kept)',
+      'Historical chezmoi machine profiles (archived 2026-12-03)',
+      'Thin dots-* delegation experiment',
     ],
-    delivers: [
-      '~/.local/bin/dots-* (thin, delegate)',
-      '~/.local/share/agentic-workstation/dev-companion/runner',
-      '~/.config/agentic-workstation (LLM policy)',
-    ],
+    delivers: ['Archived read-only reference', 'Succeeded by dotfiles + Agent Toolkit'],
     repo: 'ulises-jeremias/agentic-workstation',
   },
   {
     id: 'toolkit',
     index: 2,
-    label: 'PLATFORM · EXECUTION',
-    title: 'Toolkit',
-    subtitle: 'capabilities · runtime',
-    mapping: 'Toolkit / capabilities + runtime',
+    label: 'CAPABILITIES · SUCCESSOR',
+    title: 'Agent Toolkit',
+    subtitle: 'portable capabilities · active',
+    mapping: 'Toolkit / capabilities + distribution',
     accent: '#84CC16',
-    description: `Installed, not owned. agent-toolkit provides ${inventoryStrip()}, plugins, and the workspace, memory, loop, devcompanion, and swarm runtimes as a native V binary. The workstation provisions it; the Toolkit executes.`,
+    description:
+      'Active canonical platform (agent-toolkit.io) for portable skills, agents, loops, and MCP plugins across assistants.',
     responsibilities: [
-      `${inventoryCounts.skills} skills (${inventoryCounts.skillDomains} domains) + ${inventoryCounts.agents} agent personas`,
-      `${inventoryCounts.loops} loop templates + workspace/memory/project CLIs`,
-      'MCP templates + compiled plugins (Agent Plugins 1.0)',
-      'Symlink sync via dots-skills (delegated)',
+      'Portable SKILL.md catalog & agent personas',
+      'Cross-assistant installation without host-specific provisioning',
     ],
-    delivers: [
-      'agent-toolkit install → deploys its embedded catalog per detected tool',
-      '~/.claude/skills/, ~/.config/opencode/skills/ …',
-      'Plugins: /plugin marketplace add agent-toolkit',
-    ],
+    delivers: ['https://www.agent-toolkit.io', 'ulises-jeremias/agent-toolkit'],
     repo: 'ulises-jeremias/agent-toolkit',
   },
   {
     id: 'harness',
     index: 3,
-    label: 'WORKSPACE · PERSISTENT CONTEXT',
+    label: 'WORKSPACE · EVOLVED',
     title: 'Agentic Harness',
-    subtitle: 'workspace · persistent context',
-    mapping: 'Harness / persistent workspace context',
+    subtitle: '.veasel/ starter · Veasel Code',
+    mapping: 'Harness / minimal .veasel/ starter',
     accent: '#22D3EE',
     description:
-      'Persistent AI workspace layer — memory, personas, packs, indexed repos, and loop history. It drives the Toolkit CLIs and is not a second runtime. Canonical repo: ulises-jeremias/agentic-harness.',
-    responsibilities: [
-      'knowledge/ — persistent memory across sessions',
-      'personas/ + packs/ — scope + client context bundles',
-      'Loop runs: trace.jsonl, state, isolation worktrees',
-      'workspace-context: persona constraints + pack loading',
-    ],
-    delivers: ['knowledge/ · personas/ · packs/', 'loops/<name>/runs/*/report.md', 'devcompanion queue artifacts'],
+      'Evolved into a minimal per-repo .veasel/ starter template routing execution state to Veasel Code (veasel.dev).',
+    responsibilities: ['Per-repo AGENTS.md and .veasel/ starter'],
+    delivers: ['https://www.veasel.dev', 'ulises-jeremias/agentic-harness'],
     repo: 'ulises-jeremias/agentic-harness',
   },
 ];
 
-export const provisioningSteps: ProvisioningStep[] = [
-  {
-    step: 'Chezmoi apply',
-    command: 'chezmoi init --apply ulises-jeremias/agentic-workstation',
-    description: 'Bootstraps machine provisioning. Applies home/ source state (shell, packages, configs) idempotently.',
-    note: 'Profiles: technical · non-technical · ai · node · python · data · infra · minimal · custom (home/.chezmoidata/profiles.yaml)',
-  },
-  {
-    step: 'Toolchain',
-    command: 'dots-skills install-toolkit && agent-toolkit doctor',
-    description:
-      'Installs the agent-toolkit native V binary (Homebrew, AUR agent-toolkit-bin, GitHub Release, or the PyPI launcher) and deploys capabilities to every detected AI tool.',
-    note: 'Also via run_once_after_50-install-agent-toolkit.sh.tmpl + run_onchange_45-install-ai-agents.sh.tmpl (delegated)',
-  },
-  {
-    step: 'Swarm prerequisites',
-    command: 'dots-doctor && agent-toolkit swarm doctor',
-    description:
-      'Profile-driven swarm provisioning (install_group_swarm). Installs tmux + Herdr (brew → mise → curl) + herdr integration install opencode idempotently.',
-    note: 'Uses isolated tmux socket agent-toolkit-swarm-<run-id>; never overwrites ~/.tmux.conf',
-  },
-  {
-    step: 'Secrets & LLM policy',
-    command: 'dots-devcompanion llm-status',
-    description:
-      'Host-level LLM policy enforcement lives in the workstation (env.d + dots-devcompanion) and fails closed per engagement. The Toolkit maps model profiles to providers; the workstation decides which providers a machine may use. Wire it before queuing background jobs.',
-    note: 'Engagement policy: DOTS_AI_DEVCOMPANION_LLM_ALLOWLIST + DOTS_AI_DEVCOMPANION_LLM_STRICT=1',
-  },
-];
+export interface WorkstationRetrospectiveCopy {
+  bannerHeading: string;
+  bannerBody: string;
+  eyebrow: string;
+  title: string;
+  problem: string;
+  lede: string;
+  provenanceNote: string;
+  whatHappenedHeading: string;
+  lessons: readonly { title: string; detail: string }[];
+  successorsHeading: string;
+  successors: readonly { title: string; role: string; href: string; external: boolean; cta: string }[];
+  demoNote: string;
+  dockLabel: string;
+  dockPrimary: string;
+  dockToolkit: string;
+  dockArchived: string;
+}
 
-export const doctorChecks: DoctorCheck[] = [
-  {
-    name: 'OS & chezmoi snapshot',
-    command: 'dots-doctor',
-    description:
-      'Pretty OS, df, chezmoi version/source-path, harness workspace path hint, env.d summary, gh auth state, skill bundle count.',
-    when: 'Always — human-readable snapshot (default mode)',
-  },
-  {
-    name: 'Swarm health',
-    command: 'dots-doctor --json | jq',
-    description:
-      'Profile-aware swarm validation: tmux -V, herdr --version, herdr integration list --json, agent-toolkit swarm doctor.',
-    when: 'When install_group_swarm=true → tmux missing = FAIL, herdr missing = WARN (tmux fallback)',
-  },
-  {
-    name: 'Machine report',
-    command: 'dots-doctor --issue',
-    description: 'Markdown-friendly report (no colors) for GitHub / Slack tickets. Same snapshot, paste-ready.',
-    when: 'Support tickets, CI --no-snapshot for narrow parsing',
-  },
-  {
-    name: 'Skill drift',
-    command: 'dots-doctor drift',
-    description:
-      'Compares registry versions vs deployed skill.json. Delegates to scripts/check-skill-drift.py (thin-workstation passthrough).',
-    when: 'After toolkit upgrades; thin-workstation validate-skills.sh delegates to toolkit when empty',
-  },
-  {
-    name: 'LLM policy gate',
-    command: 'dots-devcompanion llm-status',
-    description: 'Verifies active provider allowlist/strict before queuing devcompanion jobs — never invokes model.',
-    when: 'Before queueing any background job for client engagements',
-  },
-];
-
-export const thinWorkstationVerification = {
-  statement:
-    'Thin workstation delegates all capabilities to agent-toolkit — installed via dots-skills install-toolkit (Homebrew, AUR agent-toolkit-bin, GitHub Release, or the PyPI launcher over the native V binary). The SKILL.md catalog is provided by the toolkit at runtime. Workstation-only runner logic (dev-companion/runner) is retained for host-level LLM policy. Agentic Harness (ulises-jeremias/agentic-harness) provides persistent workspace context — it is not the Toolkit.',
-  references: [
-    'docs/ARCHITECTURE.md',
-    'docs/AGENT_TOOLKIT.md',
-    'home/dot_local/share/agentic-workstation/skills/README.md',
+const en: WorkstationRetrospectiveCopy = {
+  bannerHeading: 'Archived · Absorbed into HorneroConfig & Agent Toolkit',
+  bannerBody:
+    'ulises-jeremias/agentic-workstation was archived on 2026-12-03. Host provisioning merged back into HorneroConfig (ulises-jeremias/dotfiles) and agent capabilities live in Agent Toolkit (agent-toolkit.io).',
+  eyebrow: 'Retrospective · Archived Experiment',
+  title: 'Agentic Workstation',
+  problem:
+    'I originally split thin machine provisioning away from my personal dotfiles to test whether a standalone chezmoi repo should bootstrap AI tools and host policy separately.',
+  lede: 'Maintaining two separate chezmoi repositories created unnecessary friction. Folding host setup back into HorneroConfig while keeping all portable AI capabilities in Agent Toolkit gave each repository one clear boundary.',
+  provenanceNote:
+    'Archived repository (2026-12-03) — retained as a portfolio case study with direct links to its active successors.',
+  whatHappenedHeading: 'Why it was archived & absorbed',
+  lessons: [
+    {
+      title: 'One personal chezmoi source beats two',
+      detail:
+        'Splitting host packages and desktop config across dotfiles and agentic-workstation duplicated bootstrap logic. Consolidating into ulises-jeremias/dotfiles over HorneroOS removed the split.',
+    },
+    {
+      title: 'Capabilities belong in Agent Toolkit',
+      detail:
+        'Skills, agent personas, loops, and MCP plugins should install anywhere via agent-toolkit.io without depending on a specific machine-provisioning repository.',
+    },
+    {
+      title: 'Demo repository also archived',
+      detail:
+        'The companion example repo agentic-workstation-demo (archived 2026-12-03) remains preserved read-only alongside this retrospective.',
+    },
   ],
-  noEmbedded: ['skills/*', 'loops/*', 'mcp/*', 'prompts/*', 'agents/*', 'packs/teams'],
-  kept: ['dev-companion/runner', 'scopes/', 'telemetry/', 'pacman-hooks/'],
-  installPath: 'dots-skills install-toolkit',
+  successorsHeading: 'Where the work lives today',
+  successors: [
+    {
+      title: 'HorneroConfig (dotfiles)',
+      role: 'Absorbed host provisioning & personal Arch/HorneroOS chezmoi overlay',
+      href: 'https://github.com/ulises-jeremias/dotfiles',
+      external: true,
+      cta: 'Open dotfiles on GitHub',
+    },
+    {
+      title: 'HorneroConfig Case Study',
+      role: 'Portfolio portal for ulises-jeremias/dotfiles and its HorneroOS integration',
+      href: '/dotfiles',
+      external: false,
+      cta: 'Read HorneroConfig portal',
+    },
+    {
+      title: 'Agent Toolkit',
+      role: 'Active home for portable skills, agents, loops, and MCP tooling',
+      href: 'https://www.agent-toolkit.io',
+      external: true,
+      cta: 'Visit agent-toolkit.io',
+    },
+  ],
+  demoNote: 'Companion repository agentic-workstation-demo is also archived and preserved read-only on GitHub.',
+  dockLabel: 'Get started with active successors',
+  dockPrimary: 'dotfiles (GitHub)',
+  dockToolkit: 'agent-toolkit.io',
+  dockArchived: 'Archived repo',
 };
+
+const es: WorkstationRetrospectiveCopy = {
+  bannerHeading: 'Archivado · Absorbido en HorneroConfig y Agent Toolkit',
+  bannerBody:
+    'ulises-jeremias/agentic-workstation fue archivado el 2026-12-03. El aprovisionamiento del equipo volvió a HorneroConfig (ulises-jeremias/dotfiles) y las capacidades agénticas viven en Agent Toolkit (agent-toolkit.io).',
+  eyebrow: 'Retrospectiva · Experimento Archivado',
+  title: 'Agentic Workstation',
+  problem:
+    'Originalmente separé el aprovisionamiento del equipo respecto de mis dotfiles personales para probar si un repositorio chezmoi independiente debía configurar herramientas de IA y políticas del host.',
+  lede: 'Mantener dos repositorios chezmoi separados generaba fricción innecesaria. Devolver la configuración del equipo a HorneroConfig y dejar todas las capacidades portables en Agent Toolkit definió límites mucho más claros.',
+  provenanceNote:
+    'Repositorio archivado (2026-12-03) — preservado como caso de estudio del portafolio con enlaces directos a sus sucesores activos.',
+  whatHappenedHeading: 'Por qué se archivó y absorbió',
+  lessons: [
+    {
+      title: 'Una sola fuente chezmoi supera a dos',
+      detail:
+        'Dividir paquetes del host y configuración de escritorio entre dotfiles y agentic-workstation duplicaba el arranque. Unificar todo en ulises-jeremias/dotfiles sobre HorneroOS eliminó esa duplicación.',
+    },
+    {
+      title: 'Las capacidades viven en Agent Toolkit',
+      detail:
+        'Las habilidades, personas, bucles y plantillas MCP deben instalarse en cualquier entorno desde agent-toolkit.io sin depender de un repositorio específico de aprovisionamiento.',
+    },
+    {
+      title: 'Repositorio demo también archivado',
+      detail:
+        'El repositorio de ejemplo agentic-workstation-demo (archivado el 2026-12-03) permanece en solo lectura junto a esta retrospectiva.',
+    },
+  ],
+  successorsHeading: 'Dónde vive este trabajo hoy',
+  successors: [
+    {
+      title: 'HorneroConfig (dotfiles)',
+      role: 'Absorbió el aprovisionamiento del equipo y el overlay personal sobre HorneroOS',
+      href: 'https://github.com/ulises-jeremias/dotfiles',
+      external: true,
+      cta: 'Abrir dotfiles en GitHub',
+    },
+    {
+      title: 'Caso de estudio HorneroConfig',
+      role: 'Portal del portafolio para ulises-jeremias/dotfiles y su relación con HorneroOS',
+      href: '/dotfiles',
+      external: false,
+      cta: 'Ver portal HorneroConfig',
+    },
+    {
+      title: 'Agent Toolkit',
+      role: 'Hogar activo de habilidades, agentes, bucles y MCP portables',
+      href: 'https://www.agent-toolkit.io',
+      external: true,
+      cta: 'Visitar agent-toolkit.io',
+    },
+  ],
+  demoNote: 'El repositorio complementario agentic-workstation-demo también fue archivado en solo lectura en GitHub.',
+  dockLabel: 'Continuar hacia los sucesores activos',
+  dockPrimary: 'dotfiles (GitHub)',
+  dockToolkit: 'agent-toolkit.io',
+  dockArchived: 'Repo archivado',
+};
+
+export function getLocalizedWorkstationCopy(locale: Locale = 'en'): WorkstationRetrospectiveCopy {
+  return locale === 'es' ? es : en;
+}

@@ -4,24 +4,32 @@
  * Portfolio first: this sits after the work and evidence, never in the hero.
  */
 import { profile } from '@/data/profile.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const sponsorHref = localizePath('/sponsor', resolvedLocale);
 ---
 
 <aside class="support-band" data-reveal aria-labelledby="support-band-title">
   <div class="support-band__copy">
     <h2 id="support-band-title" class="support-band__title">
-      Support the work
+      {dict.home.supportTitle}
     </h2>
-    <p>
-      Everything here is open source and maintained in public. Sponsor it on GitHub, or partner on integrations,
-      infrastructure, or Linux hardware testing — disclosed, and never in exchange for a recommendation.
-    </p>
+    <p>{dict.home.supportBody}</p>
   </div>
   <div class="support-band__actions">
-    <a class="support-band__cta" href="/sponsor">
-      Sponsor &amp; partner
+    <a class="support-band__cta" href={sponsorHref}>
+      {dict.home.supportCta}
     </a>
     <a class="support-band__link" href={profile.links.sponsors} target="_blank" rel="noopener noreferrer">
-      GitHub Sponsors ↗<span class="sr-only"> (opens in new tab)</span>
+      {dict.shell.footerGitHubSponsors} ↗<span class="sr-only"> {dict.shell.opensInNewTab}</span>
     </a>
   </div>
 </aside>
@@ -84,6 +92,9 @@ import { profile } from '@/data/profile.js';
   }
 
   .support-band__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-min, 2.75rem);
     color: var(--nest-cyan);
     font-size: 0.9rem;
   }

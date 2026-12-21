@@ -1,289 +1,247 @@
 ---
 import FlagshipProvenance from '@/shared/components/FlagshipProvenance.astro';
-import { SceneInspector, WorldDock } from '@/shared/components/visual';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
+import { WorldDock } from '@/shared/components/visual';
 import '@/shared/components/visual/visual.css';
-import VLanguageScene from './scenes/VLanguageScene.astro';
-import VSLScene from './scenes/VSLScene.astro';
-import VTLAutoGradScene from './scenes/VTLAutoGradScene.astro';
-import RxVStreamScene from './scenes/RxVStreamScene.astro';
-import SetupVScene from './scenes/SetupVScene.astro';
-import AwesomeVScene from './scenes/AwesomeVScene.astro';
-import { licenseEntries, SETUP_V_PIN, vProjects } from '../data/index.js';
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import VCards from './VCards.astro';
+import {
+  getLocalizedVContent,
+  getLocalizedVLicenseEntries,
+  SETUP_V_PIN,
+  vEcosystemUrls,
+  vlangScienceModules,
+  vulpiMedia,
+} from '../data/index.js';
 
-const stationHeadingIds = {
-  v: 'v-scene-v-title',
-  vsl: 'v-scene-vsl-title',
-  vtl: 'v-scene-vtl-title',
-  rxv: 'v-scene-rxv-title',
-  'setup-v': 'v-scene-setup-title',
-  'awesome-v': 'v-scene-awesome-title',
-} as const;
+export interface Props {
+  locale?: Locale;
+}
 
-const stations = vProjects.map((project) => ({
-  id: project.id,
-  label: project.title,
-  title: project.title,
-  headingId: stationHeadingIds[project.id],
-  body: project.description,
-  role: project.role,
-  repo: project.repo,
-  href: project.href,
-  contributingHref: project.contributingHref,
-  issuesHref: project.issuesHref,
-  license: project.license,
-  chips: project.highlights.slice(0, 3),
-}));
-
-const defaultStation = stations[0]!;
-const stationsJson = JSON.stringify(stations);
+const { locale = 'en' } = Astro.props as Props;
+const copy = getLocalizedVContent(locale);
+const licenses = getLocalizedVLicenseEntries(locale);
 ---
 
-<section class="v-lab" aria-labelledby="v-lab-title" data-v-lab data-stations={stationsJson}>
+<section class="v-lab" aria-labelledby="v-lab-title" data-v-lab data-project-aesthetic="vlang-science">
   <header class="v-lab__header">
     <div class="v-lab__header-copy">
-      <p class="v-lab__eyebrow">V Ecosystem · computational lab</p>
-      <h1 id="v-lab-title">V Ecosystem</h1>
-      <p class="v-lab__lede">
-        Six lab stations cover my work across the V ecosystem — the compiler core, scientific computing, tensors and
-        autograd, reactive streams, CI tooling, and the community catalog. Each station pairs a working diagram with the
-        verified role, repository, and license behind it.
-      </p>
+      <p class="v-lab__eyebrow">{copy.eyebrow}</p>
+      <h1 id="v-lab-title">{copy.title}</h1>
+      <p class="v-lab__lede">{copy.lede}</p>
+      <FlagshipProvenance entryId="v" note={copy.provenanceNote} locale={locale} />
     </div>
-    <aside class="v-lab__architecture" aria-labelledby="v-architecture-title" data-v-architecture>
-      <div class="v-lab__architecture-head">
-        <p class="v-lab__architecture-kicker">One documented foundation path</p>
-        <button type="button" class="v-lab__trace-button" data-v-architecture-run hidden>
-          Trace the dependency
-        </button>
+
+    <aside class="v-lab__portal-summary" aria-label={copy.portalSummaryAria}>
+      <div class="v-lab__portal-pill">
+        <span>Vlang Science</span>
+        <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
+        <a href={vEcosystemUrls.vlangScienceSite} target="_blank" rel="noopener noreferrer">
+          vlang-science.github.io ↗
+        </a>
       </div>
-      <h2 id="v-architecture-title">VTL builds on VSL</h2>
-      <p class="v-lab__architecture-lede">
-        A tensor and autograd library builds on VSL's scientific computing. VSL's default path is pure V.
-      </p>
-      <div class="v-lab__topology" data-v-architecture-topology>
-        <div class="v-lab__topology-node" style="--trace-order: 0">
-          <span class="v-lab__node-index">01 · MODEL</span>
-          <strong>VTL</strong>
-          <small>Tensors · autograd</small>
-        </div>
-        <div class="v-lab__topology-edge" style="--trace-order: 0" aria-label="VTL builds on VSL">
-          <span>builds on</span>
-          <i aria-hidden="true"></i>
-        </div>
-        <div class="v-lab__topology-node" style="--trace-order: 1">
-          <span class="v-lab__node-index">02 · MATH</span>
-          <strong>VSL</strong>
-          <small>Scientific computing</small>
-        </div>
-        <div class="v-lab__topology-edge" style="--trace-order: 1" aria-label="VSL defaults to pure V">
-          <span>pure-V default</span>
-          <i aria-hidden="true"></i>
-        </div>
-        <div class="v-lab__topology-node" style="--trace-order: 2">
-          <span class="v-lab__node-index">03 · LANGUAGE</span>
-          <strong>V</strong>
-          <small>Compiler · stdlib</small>
-        </div>
+      <div class="v-lab__portal-pill">
+        <span>Vulpi</span>
+        <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
+        <a href={vEcosystemUrls.vulpiSite} target="_blank" rel="noopener noreferrer">
+          vulpi-apps.github.io ↗
+        </a>
       </div>
-      <div class="v-lab__sideband" role="group" aria-label="Parallel V project stations">
-        <p>
-          Parallel stations <span>separate project roles</span>
-        </p>
-        <div class="v-lab__sideband-list">
-          <a href="#rxv" data-v-quick-station="rxv">
-            <strong>RxV</strong>
-            <small>Reactive streams</small>
-          </a>
-          <a href="#setup-v" data-v-quick-station="setup-v">
-            <strong>setup-v</strong>
-            <small>CI installation</small>
-          </a>
-          <a href="#awesome-v" data-v-quick-station="awesome-v">
-            <strong>Awesome V</strong>
-            <small>Community catalog</small>
-          </a>
-        </div>
+      <div class="v-lab__portal-pill">
+        <span>RxV</span>
+        <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
+        <a href={vEcosystemUrls.rxvSite} target="_blank" rel="noopener noreferrer">
+          ulises-jeremias.github.io/rxv ↗
+        </a>
       </div>
-      <p class="v-lab__architecture-note" data-v-architecture-status aria-live="polite">
-        Architecture sketch · source-backed relationships, not live telemetry.
-      </p>
     </aside>
-    <div class="v-lab__header-evidence">
-      <FlagshipProvenance
-        entryId="v"
-        note="Vlang projects are maintained by Ulises, not owned personally; scale belongs to the ecosystem, not one repository."
-      />
-      <figure class="v-lab__ecosystem-map">
-        <svg viewBox="0 0 480 112" role="img" aria-labelledby="v-lab-map-title v-lab-map-description">
-          <title id="v-lab-map-title">Selected V ecosystem projects</title>
-          <desc id="v-lab-map-description">
-            Three separate project areas: VSL for scientific computing, VTL for tensors and autograd, and RxV for
-            reactive streams. The lines group projects in one ecosystem and do not indicate dependencies.
-          </desc>
-          <path d="M58 35H422" fill="none" stroke="var(--v-map-line, #40506d)" stroke-width="1"></path>
-          <g class="v-lab__map-station v-lab__map-station--science" data-v-map-station="vsl" aria-hidden="true">
-            <circle cx="80" cy="35" r="7"></circle>
-            <path d="M80 44V62"></path>
-          </g>
-          <g class="v-lab__map-station v-lab__map-station--tensor" data-v-map-station="vtl" aria-hidden="true">
-            <circle cx="240" cy="35" r="7"></circle>
-            <path d="M240 44V62"></path>
-          </g>
-          <g class="v-lab__map-station v-lab__map-station--reactive" data-v-map-station="rxv" aria-hidden="true">
-            <circle cx="400" cy="35" r="7"></circle>
-            <path d="M400 44V62"></path>
-          </g>
-        </svg>
-        <figcaption>
-          <span>
-            <strong>VSL</strong>
-            <small>Scientific computing</small>
-          </span>
-          <span>
-            <strong>VTL</strong>
-            <small>Tensors · autograd</small>
-          </span>
-          <span>
-            <strong>RxV</strong>
-            <small>Reactive channels</small>
-          </span>
-        </figcaption>
-      </figure>
-    </div>
   </header>
 
-  <nav class="v-lab__index" aria-label="Lab stations">
-    <ol class="v-lab__index-list">
-      {stations.map((station) => (
-        <li>
-          <a class="v-lab__index-link" href={`#${station.id}`}>
-            <strong>{station.title}</strong>
-            <span class="v-lab__index-role">{station.role}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
-
-  <div class="v-lab__stations" data-v-station-selector hidden>
-    {stations.map((station) => (
-      <button type="button" class="vf-node" id={`v-station-${station.id}`} data-v-station={station.id}>
-        {station.label}
-      </button>
-    ))}
-  </div>
-
-  <div class="vf-scene v-lab__scene">
-    <div class="vf-stage v-lab__stage">
-      {stations.map((station) => (
-        <section class="v-lab__panel" id={station.id} aria-labelledby={station.headingId} data-v-panel={station.id}>
-          {station.id === 'v' ? <VLanguageScene /> : null}
-          {station.id === 'vsl' ? <VSLScene /> : null}
-          {station.id === 'vtl' ? <VTLAutoGradScene /> : null}
-          {station.id === 'rxv' ? <RxVStreamScene /> : null}
-          {station.id === 'setup-v' ? <SetupVScene /> : null}
-          {station.id === 'awesome-v' ? <AwesomeVScene chips={station.chips} /> : null}
-          <div class="v-lab__station-summary" data-v-station-summary>
-            <p>{station.body}</p>
-            <p class="v-lab__station-role">{station.role}</p>
-            <p class="v-lab__station-source">
-              <code>{station.repo}</code> · {station.license}
-            </p>
-            <ul class="v-lab__chips" aria-label={`${station.title} highlights`}>
-              {station.chips.map((chip) => (
-                <li>
-                  <code>{chip}</code>
-                </li>
-              ))}
-            </ul>
-            <a
-              class="v-lab__repo-link"
-              data-v-station-repo
-              href={station.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open {station.repo} ↗
-            </a>
-            <div class="v-lab__contribution-links" role="group" aria-label={`${station.title} contribution paths`}>
-              <a href={station.contributingHref} target="_blank" rel="noopener noreferrer">
-                Contribution guide ↗
-              </a>
-              <a href={station.issuesHref} target="_blank" rel="noopener noreferrer">
-                Open issues ↗
-              </a>
-            </div>
-          </div>
-        </section>
-      ))}
+  <section class="v-lab__section" id="vlang-science" aria-labelledby="vlang-science-title">
+    <div class="v-lab__section-head">
+      <div>
+        <p class="v-lab__eyebrow">{copy.vlangScienceEyebrow}</p>
+        <div class="v-lab__title-row">
+          <h2 id="vlang-science-title">{copy.vlangScienceTitle}</h2>
+          <ProjectStatusBadge status="own-website" locale={locale} />
+        </div>
+        <p class="v-lab__section-lead">{copy.vlangScienceLead}</p>
+      </div>
+      <div class="v-lab__actions">
+        <a
+          class="v-lab__btn v-lab__btn--primary"
+          href={vEcosystemUrls.vlangScienceSite}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.vlangScienceSiteCta} ↗
+        </a>
+        <a class="v-lab__btn" href={vEcosystemUrls.vlangScienceOrg} target="_blank" rel="noopener noreferrer">
+          github.com/vlang-science ↗
+        </a>
+      </div>
     </div>
 
-    <SceneInspector eyebrow="Station" title={defaultStation.title} id="v-lab-inspector">
-      <p data-v-inspector-body>{defaultStation.body}</p>
-      <Fragment slot="meta">
-        <div data-v-inspector-meta>
-          <span data-v-inspector-role>{defaultStation.role}</span>
-          <span>
-            <code data-v-inspector-repo>{defaultStation.repo}</code>·{' '}
-            <span data-v-inspector-license>{defaultStation.license}</span>
-          </span>
-          <ul class="v-lab__chips" data-v-inspector-chips aria-label="Highlights">
-            {defaultStation.chips.map((chip) => (
-              <li>
-                <code>{chip}</code>
-              </li>
-            ))}
-          </ul>
-          <a
-            class="v-lab__repo-link"
-            data-v-inspector-link
-            href={defaultStation.href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open {defaultStation.repo} ↗
-          </a>
-          <div class="v-lab__contribution-links" role="group" aria-label="Contribution paths">
-            <a
-              data-v-inspector-contributing
-              href={defaultStation.contributingHref}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Contribution guide ↗
+    <ul class="v-lab__science-grid">
+      {vlangScienceModules.map((mod) => (
+        <li class="v-lab__science-card" style={`--mod-accent: ${mod.accent}`}>
+          <div class="v-lab__science-head">
+            {mod.logo && (
+              <img
+                src={mod.logo}
+                width="44"
+                height="44"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                class="v-lab__science-logo"
+              />
+            )}
+            <div>
+              <h3>{mod.name}</h3>
+              {mod.credit && <span class="v-lab__credit">{mod.credit}</span>}
+            </div>
+          </div>
+          <p>{locale === 'es' ? mod.summaryEs : mod.summaryEn}</p>
+          <div class="v-lab__science-links">
+            <a href={mod.docsUrl} target="_blank" rel="noopener noreferrer">
+              {copy.cardSiteCta} ↗
             </a>
-            <a data-v-inspector-issues href={defaultStation.issuesHref} target="_blank" rel="noopener noreferrer">
-              Open issues ↗
+            <a href={mod.repoUrl} target="_blank" rel="noopener noreferrer">
+              Repo ↗
             </a>
           </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="v-lab__section v-lab__vulpi" id="vulpi" aria-labelledby="vulpi-title" data-project-aesthetic="vulpi">
+    <div class="v-lab__section-head">
+      <div>
+        <p class="v-lab__eyebrow v-lab__eyebrow--vulpi">{copy.vulpiEyebrow}</p>
+        <div class="v-lab__title-row">
+          <h2 id="vulpi-title">{copy.vulpiTitle}</h2>
+          <ProjectStatusBadge status="own-website" locale={locale} />
         </div>
-      </Fragment>
-    </SceneInspector>
+        <p class="v-lab__section-lead">{copy.vulpiLead}</p>
+      </div>
+      <div class="v-lab__actions">
+        <a
+          class="v-lab__btn v-lab__btn--vulpi"
+          href={vEcosystemUrls.vulpiSite}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.vulpiSiteCta} ↗
+        </a>
+        <a class="v-lab__btn" href={vEcosystemUrls.vulpiRepo} target="_blank" rel="noopener noreferrer">
+          {copy.vulpiRepoCta} ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="v-lab__vulpi-media">
+      <figure>
+        <img
+          src={vulpiMedia.hero.src}
+          width={vulpiMedia.hero.width}
+          height={vulpiMedia.hero.height}
+          alt={copy.vulpiHeroAlt}
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>{vulpiMedia.hero.credit}</figcaption>
+      </figure>
+      <figure>
+        <img
+          src={vulpiMedia.architecture.src}
+          width={vulpiMedia.architecture.width}
+          height={vulpiMedia.architecture.height}
+          alt={copy.vulpiArchAlt}
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>{vulpiMedia.architecture.credit}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="v-lab__dual">
+    <section class="v-lab__panel-card" id="rxv" aria-labelledby="rxv-title">
+      <p class="v-lab__eyebrow">{copy.rxvEyebrow}</p>
+      <div class="v-lab__title-row">
+        <h2 id="rxv-title">{copy.rxvTitle}</h2>
+        <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
+      </div>
+      <p>{copy.rxvLead}</p>
+      <div class="v-lab__actions">
+        <a
+          class="v-lab__btn v-lab__btn--primary"
+          href={vEcosystemUrls.rxvSite}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.rxvSiteCta} ↗
+        </a>
+        <a class="v-lab__btn" href={vEcosystemUrls.rxvRepo} target="_blank" rel="noopener noreferrer">
+          {copy.rxvRepoCta} ↗
+        </a>
+      </div>
+    </section>
+
+    <section class="v-lab__panel-card v-lab__panel-card--archived" id="cmathl" aria-labelledby="cmathl-title">
+      <p class="v-lab__eyebrow">{copy.cmathlEyebrow}</p>
+      <div class="v-lab__title-row">
+        <h2 id="cmathl-title">{copy.cmathlTitle}</h2>
+        <ProjectStatusBadge
+          status="archived"
+          successor={{ label: 'VSL', url: 'https://vlang-science.github.io/vsl/' }}
+          locale={locale}
+          compact={true}
+        />
+      </div>
+      <p>{copy.cmathlLead}</p>
+      <div class="v-lab__actions">
+        <a class="v-lab__btn" href={vEcosystemUrls.cmathlSite} target="_blank" rel="noopener noreferrer">
+          {copy.cmathlDocsCta} ↗
+        </a>
+        <a class="v-lab__btn" href="https://vlang-science.github.io/vsl/" target="_blank" rel="noopener noreferrer">
+          {copy.cmathlSuccessorCta} ↗
+        </a>
+      </div>
+    </section>
   </div>
 
-  <p class="visually-hidden" role="status" aria-atomic="true" data-v-station-status></p>
+  <section class="v-lab__section" id="v-upstream" aria-labelledby="v-upstream-title">
+    <p class="v-lab__eyebrow">{copy.upstreamEyebrow}</p>
+    <h2 id="v-upstream-title">{copy.upstreamTitle}</h2>
+    <p class="v-lab__section-lead">{copy.upstreamLead}</p>
+    <VCards locale={locale} />
+  </section>
 
-  <WorldDock label="Install & explore">
-    <a class="vf-dock__primary" href="https://github.com/vlang/v" target="_blank" rel="noopener noreferrer">
-      vlang/v
+  <WorldDock label={copy.dockLabel}>
+    <a class="vf-dock__primary" href={vEcosystemUrls.vlangScienceSite} target="_blank" rel="noopener noreferrer">
+      Vlang Science ↗
     </a>
-    <a href="https://github.com/vlang/vsl" target="_blank" rel="noopener noreferrer">
-      VSL
+    <a href={vEcosystemUrls.vulpiSite} target="_blank" rel="noopener noreferrer">
+      Vulpi ↗
     </a>
-    <a href="https://github.com/vlang/vtl" target="_blank" rel="noopener noreferrer">
-      VTL
+    <a href={vEcosystemUrls.rxvSite} target="_blank" rel="noopener noreferrer">
+      RxV ↗
     </a>
-    <a href="https://github.com/ulises-jeremias/rxv" target="_blank" rel="noopener noreferrer">
-      RxV
+    <a href={vEcosystemUrls.vlangSite} target="_blank" rel="noopener noreferrer">
+      vlang.io ↗
     </a>
-    <a href="/community">Community</a>
-    <code class="vf-dock__code">v install vsl · v install vtl · uses: {SETUP_V_PIN}</code>
+    <a href={localizePath('/community', locale)}>{copy.communityLabel}</a>
+    <code class="vf-dock__code">uses: {SETUP_V_PIN}</code>
   </WorldDock>
 
   <section class="v-lab__licenses">
-    <h2>Licenses</h2>
+    <h2>{copy.licensesTitle}</h2>
     <ul>
-      {licenseEntries.map((entry) => (
+      {licenses.map((entry) => (
         <li>
           <strong>{entry.component}</strong> · {entry.license}
           {entry.notes ? ` — ${entry.notes}` : ''}
@@ -295,1058 +253,295 @@ const stationsJson = JSON.stringify(stations);
 
 <style>
   .v-lab {
+    --echo-accent: #55b9ff;
+    --echo-secondary: #0d9488;
+    --echo-surface: color-mix(in srgb, #0d9488 7%, #080d1a);
+
     width: min(100% - 2 * var(--section-padding-x, 1.5rem), 78rem);
     margin: 0 auto;
+    display: grid;
+    gap: clamp(2rem, 4.5vw, 3.25rem);
     padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 5vw, 3.5rem);
     padding-inline: clamp(0.75rem, 2vw, 1.5rem);
     border-inline: 1px solid color-mix(in srgb, var(--nest-blue) 20%, transparent);
-    background:
-      linear-gradient(90deg, color-mix(in srgb, var(--nest-blue) 5%, transparent), transparent 24%),
-      repeating-linear-gradient(
-        165deg,
-        transparent 0,
-        transparent 5rem,
-        color-mix(in srgb, var(--nest-blue) 4%, transparent) 5rem,
-        color-mix(in srgb, var(--nest-blue) 4%, transparent) calc(5rem + 1px)
-      );
+    background: color-mix(in srgb, var(--nest-midnight-950) 88%, transparent);
   }
 
   .v-lab__header {
     display: grid;
-    gap: 1.25rem;
-    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(0.75rem, 3vw, 2rem);
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
     border-block: 1px solid color-mix(in srgb, var(--nest-blue) 34%, transparent);
-    border-inline-start: 2px solid var(--nest-blue);
+    border-inline-start: 3px solid var(--nest-blue);
     background: linear-gradient(90deg, color-mix(in srgb, var(--nest-blue) 8%, transparent), transparent 70%);
   }
 
-  @media (min-width: 820px) {
+  @media (min-width: 900px) {
     .v-lab__header {
-      grid-template-columns: minmax(0, 1.05fr) minmax(21rem, 0.95fr);
-      grid-template-areas:
-        'copy instrument'
-        'evidence instrument';
-      align-items: start;
-      column-gap: clamp(1rem, 3vw, 2.5rem);
-    }
-
-    .v-lab__header-copy {
-      grid-area: copy;
-    }
-
-    .v-lab__architecture {
-      grid-area: instrument;
-    }
-
-    .v-lab__header-evidence {
-      grid-area: evidence;
-    }
-  }
-
-  .v-lab__header-evidence {
-    display: grid;
-    align-content: start;
-    gap: 0.85rem;
-  }
-
-  .v-lab__architecture {
-    min-inline-size: 0;
-    padding: clamp(1rem, 2vw, 1.4rem);
-    border: 1px solid color-mix(in srgb, var(--nest-cyan) 40%, transparent);
-    border-inline-start: 2px solid var(--nest-cyan);
-    background: color-mix(in srgb, var(--nest-midnight-950) 82%, transparent);
-  }
-
-  .v-lab__architecture-kicker,
-  .v-lab__node-index {
-    margin: 0;
-    color: var(--nest-cyan);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .v-lab__architecture h2 {
-    margin: 0.7rem 0 0;
-    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
-  }
-
-  .v-lab__architecture-lede {
-    margin: 0.45rem 0 1.15rem;
-    color: var(--color-text-muted);
-    font-size: 0.88rem;
-    line-height: 1.5;
-  }
-
-  .v-lab__trace-button {
-    min-block-size: 2.75rem;
-    padding: 0.4rem 0.65rem;
-    border: 1px solid color-mix(in srgb, var(--nest-cyan) 56%, transparent);
-    color: var(--nest-paper);
-    background: color-mix(in srgb, var(--nest-cyan) 9%, var(--nest-midnight-950));
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    cursor: pointer;
-    clip-path: var(--clip-corner-sm);
-  }
-
-  .v-lab__trace-button:focus-visible {
-    outline: 2px solid var(--nest-paper);
-  }
-
-  .v-lab__trace-button[hidden] {
-    display: none;
-  }
-
-  .v-lab__topology {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.75rem 0;
-    border-block: 1px solid color-mix(in srgb, var(--nest-cyan) 22%, transparent);
-  }
-
-  .v-lab__topology-node {
-    display: grid;
-    min-inline-size: 0;
-    min-block-size: 6rem;
-    align-content: center;
-    gap: 0.28rem;
-    padding: 0.55rem;
-    border: 1px solid color-mix(in srgb, var(--nest-blue) 40%, transparent);
-  }
-
-  .v-lab__topology-node strong {
-    color: var(--nest-paper);
-    font-family: var(--font-display, var(--font-mono));
-    font-size: clamp(0.95rem, 1.7vw, 1.2rem);
-    letter-spacing: 0.04em;
-  }
-
-  .v-lab__topology-node small {
-    color: var(--color-text-muted);
-    font-size: 0.68rem;
-  }
-
-  .v-lab__node-index {
-    font-size: 0.56rem;
-  }
-
-  .v-lab__topology-edge {
-    display: grid;
-    justify-items: center;
-    gap: 0.45rem;
-    color: var(--nest-sunset-orange);
-    font-family: var(--font-mono);
-    font-size: 0.55rem;
-  }
-
-  .v-lab__topology-edge i {
-    display: block;
-    inline-size: 1.6rem;
-    block-size: 1px;
-    background: var(--nest-sunset-orange);
-  }
-
-  .v-lab__topology-edge i::after {
-    float: right;
-    inline-size: 0.32rem;
-    block-size: 0.32rem;
-    margin-block-start: -0.13rem;
-    border-block-start: 1px solid var(--nest-sunset-orange);
-    border-inline-end: 1px solid var(--nest-sunset-orange);
-    content: '';
-    transform: rotate(45deg);
-  }
-
-  .v-lab__topology[data-tracing='true'] .v-lab__topology-node {
-    animation: v-topology-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--trace-order) * 380ms) both;
-  }
-
-  .v-lab__topology[data-tracing='true'] .v-lab__topology-edge i {
-    animation: v-topology-flow 380ms ease-out calc(180ms + var(--trace-order) * 380ms) both;
-  }
-
-  @keyframes v-topology-arrive {
-    0% {
-      border-color: color-mix(in srgb, var(--nest-cyan) 25%, transparent);
-      transform: translateY(0.2rem);
-    }
-
-    65% {
-      transform: translateY(-0.2rem);
-    }
-
-    100% {
-      border-color: color-mix(in srgb, var(--nest-cyan) 72%, transparent);
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes v-topology-flow {
-    from {
-      scale: 0 1;
-    }
-
-    to {
-      scale: 1 1;
-    }
-  }
-
-  .v-lab__architecture-note {
-    margin: 0.7rem 0 0;
-    color: var(--color-text-faint);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-  }
-
-  .v-lab__sideband {
-    margin-block-start: 0.8rem;
-    padding-block-start: 0.7rem;
-    border-block-start: 1px solid color-mix(in srgb, var(--nest-violet) 32%, transparent);
-  }
-
-  .v-lab__sideband > p {
-    margin: 0 0 0.5rem;
-    color: var(--nest-paper);
-    font-family: var(--font-mono);
-    font-size: 0.63rem;
-  }
-
-  .v-lab__sideband > p span {
-    color: var(--color-text-faint);
-  }
-
-  .v-lab__sideband-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.4rem;
-  }
-
-  .v-lab__sideband-list a {
-    display: grid;
-    align-content: center;
-    gap: 0.15rem;
-    min-inline-size: 0;
-    min-block-size: 2.75rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid color-mix(in srgb, var(--nest-violet) 40%, transparent);
-    color: var(--nest-paper);
-  }
-
-  .v-lab__sideband-list a:is(:hover, :focus-visible),
-  .v-lab__sideband-list a[aria-current='location'] {
-    border-color: var(--nest-violet);
-  }
-
-  .v-lab__sideband-list a:focus-visible {
-    outline: 2px solid var(--nest-paper);
-    outline-offset: 3px;
-  }
-
-  .v-lab__sideband-list strong {
-    font-family: var(--font-mono);
-    font-size: 0.69rem;
-    font-weight: 500;
-  }
-
-  .v-lab__sideband-list small {
-    color: var(--color-text-muted);
-    font-size: 0.6rem;
-  }
-
-  @media (max-width: 560px) {
-    .v-lab__topology {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.35rem;
-    }
-
-    .v-lab__topology-node {
-      min-block-size: 4.5rem;
-      grid-template-columns: 5.2rem minmax(0, 1fr);
-      column-gap: 0.55rem;
-    }
-
-    .v-lab__node-index {
-      grid-row: span 2;
-      align-self: center;
-    }
-
-    .v-lab__topology-node strong,
-    .v-lab__topology-node small {
-      grid-column: 2;
-    }
-
-    .v-lab__topology-edge {
-      grid-template-columns: 1fr;
-      gap: 0.2rem;
-      justify-items: center;
-      padding-block: 0.1rem;
-    }
-
-    .v-lab__topology-edge i {
-      inline-size: 1px;
-      block-size: 0.75rem;
-    }
-
-    .v-lab__topology-edge i::after {
-      float: none;
-      display: block;
-      inline-size: 0.32rem;
-      block-size: 0.32rem;
-      margin: 0.55rem 0 0 -0.13rem;
-      transform: rotate(135deg);
-    }
-
-    .v-lab__sideband-list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .v-lab__sideband-list a {
-      grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
       align-items: center;
-      gap: 0.65rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .v-lab__topology[data-tracing='true'] .v-lab__topology-node,
-    .v-lab__topology[data-tracing='true'] .v-lab__topology-edge i {
-      animation: none;
     }
   }
 
   .v-lab__eyebrow {
     margin: 0 0 0.35rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--world-accent-tertiary, var(--nest-sunset-orange));
   }
 
+  .v-lab__eyebrow--vulpi {
+    color: #ff7a45;
+  }
+
   .v-lab__header h1 {
     margin: 0;
-    font-size: clamp(1.6rem, 3.5vw, 2.35rem);
+    font-size: clamp(1.8rem, 4vw, 2.75rem);
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    color: var(--color-text);
   }
 
-  .v-lab__lede {
-    margin: 0.45rem 0 0;
+  .v-lab__lede,
+  .v-lab__section-lead {
+    margin: 0.5rem 0 0;
     color: var(--color-text-muted);
-    max-inline-size: 64ch;
-    line-height: 1.55;
+    max-inline-size: 66ch;
+    line-height: 1.6;
   }
 
-  .v-lab__ecosystem-map {
-    max-inline-size: 31rem;
-    margin: 0.9rem 0 0;
-    padding: 0.55rem 0.7rem 0.45rem;
-    border-block: 1px solid color-mix(in srgb, var(--world-accent, #5b9bd5) 28%, transparent);
-    background: color-mix(in srgb, var(--nest-midnight-900, #0b1020) 62%, transparent);
-  }
-
-  .v-lab__ecosystem-map svg {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    overflow: visible;
-  }
-
-  .v-lab__map-station circle {
-    fill: var(--nest-midnight-950, #040212);
-    stroke: currentColor;
-    stroke-width: 2;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      fill 180ms ease,
-      stroke-width 180ms ease,
-      transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .v-lab__map-station path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1;
-    transition:
-      opacity 180ms ease,
-      stroke-width 180ms ease;
-  }
-
-  .v-lab__map-station.is-current circle {
-    fill: color-mix(in srgb, currentColor 40%, var(--nest-midnight-950, #040212));
-    stroke-width: 2.6;
-    transform: scale(1.18);
-    animation: v-lab-node-arrive 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .v-lab__map-station.is-current path {
-    stroke-width: 1.5;
-  }
-
-  .v-lab__map-station.is-current {
-    filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 68%, transparent));
-  }
-
-  @keyframes v-lab-node-arrive {
-    0% {
-      transform: scale(0.78);
-      filter: brightness(0.85);
-    }
-
-    58% {
-      transform: scale(1.32);
-      filter: brightness(1.5);
-    }
-
-    100% {
-      transform: scale(1.18);
-      filter: brightness(1);
-    }
-  }
-
-  .v-lab__map-station--science {
-    color: var(--nest-cyan, #1cefff);
-  }
-
-  .v-lab__map-station--tensor {
-    color: var(--nest-violet, #a05cff);
-  }
-
-  .v-lab__map-station--reactive {
-    color: var(--nest-sunset-orange, #ff9a4d);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .v-lab__map-station circle,
-    .v-lab__map-station path {
-      transition: none;
-    }
-
-    .v-lab__map-station.is-current circle {
-      transform: none;
-      animation: none;
-    }
-  }
-
-  .v-lab__ecosystem-map figcaption {
+  .v-lab__portal-summary {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-top: 0.15rem;
+    gap: 0.7rem;
+    padding: 1rem;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #55b9ff) 32%, transparent);
+    background: var(--world-surface-tint);
+  }
+
+  .v-lab__portal-pill {
+    display: grid;
+    gap: 0.25rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--echo-accent, #55b9ff) 24%, transparent);
+  }
+
+  .v-lab__portal-pill:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .v-lab__portal-pill span:first-child {
+    font-weight: 700;
+    color: var(--nest-paper);
+  }
+
+  .v-lab__portal-pill a {
+    color: var(--echo-accent, #55b9ff);
     font-family: var(--font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.04em;
-    color: var(--color-text-faint);
+    font-size: 0.78rem;
   }
 
-  .v-lab__ecosystem-map figcaption span {
+  .v-lab__section {
     display: grid;
-    gap: 0.12rem;
+    gap: 1.15rem;
   }
 
-  .v-lab__ecosystem-map figcaption strong {
-    color: var(--world-accent, #5b9bd5);
-    font-weight: 400;
+  .v-lab__section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
   }
 
-  .v-lab__ecosystem-map figcaption small {
-    font-size: 0.62rem;
-    line-height: 1.35;
+  .v-lab__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
   }
 
-  .v-lab__index {
-    margin: 1.25rem 0 0;
-    padding: 0.85rem 1rem;
-    border-block: 1px solid color-mix(in srgb, var(--nest-cyan) 28%, transparent);
-    border-inline-start: 2px solid color-mix(in srgb, var(--nest-cyan) 58%, transparent);
-    background: color-mix(in srgb, var(--nest-midnight-950) 74%, transparent);
+  .v-lab h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+    color: var(--nest-paper);
   }
 
-  /* The enhanced selector replaces the static index once JavaScript is ready. */
-  .v-lab[data-v-enhanced] .v-lab__index {
-    display: none;
+  .v-lab__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
   }
 
-  .v-lab__index-list {
-    list-style: none;
+  .v-lab__btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.5rem 0.95rem;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #55b9ff) 48%, transparent);
+    color: var(--nest-paper);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .v-lab__btn--primary {
+    background: var(--world-accent);
+    color: var(--color-text-on-accent, #040212);
+    border-color: var(--world-accent);
+  }
+
+  .v-lab__btn--vulpi {
+    background: #ff7a45;
+    border-color: #ff7a45;
+    color: #080b10;
+  }
+
+  .v-lab__science-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.9rem;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 0.3rem 1.25rem;
+    list-style: none;
   }
 
-  .v-lab__index::before {
+  .v-lab__science-card {
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+    padding: 0.95rem 1.05rem;
+    border: 1px solid color-mix(in srgb, var(--mod-accent, #0d9488) 38%, transparent);
+    border-block-start: 3px solid var(--mod-accent, #0d9488);
+    background: var(--echo-surface, #080d1a);
+  }
+
+  .v-lab__science-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .v-lab__science-logo {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 6px;
+    background: #f8fafc;
+    padding: 3px;
+  }
+
+  .v-lab__science-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--nest-paper);
+  }
+
+  .v-lab__credit {
     display: block;
-    margin-bottom: 0.55rem;
-    content: 'Station index / choose an instrument';
-    color: var(--nest-cyan);
     font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: var(--echo-accent, #55b9ff);
   }
 
-  @media (min-width: 760px) {
-    .v-lab__index-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .v-lab__index-link {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem;
-    min-height: 44px;
-    align-content: center;
-    color: var(--color-text);
-    text-decoration: none;
-    border-block-end: 1px solid color-mix(in srgb, var(--world-accent, #5b9bd5) 18%, transparent);
-  }
-
-  .v-lab__index-link:hover strong,
-  .v-lab__index-link:focus-visible strong {
-    color: var(--world-accent, #5b9bd5);
-  }
-
-  .v-lab__index-link:focus-visible {
-    outline: 2px solid var(--color-focus-ring);
-    outline-offset: 2px;
-  }
-
-  .v-lab__index-role {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-  }
-
-  .v-lab__stations {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 1rem 0 0.85rem;
-  }
-
-  .v-lab__stations[hidden] {
-    display: none;
-  }
-
-  .v-lab__stations .vf-node[aria-selected='true'] {
-    border-color: var(--world-accent, #5b9bd5);
-    color: var(--nest-paper, #f8fafc);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--world-accent, #5b9bd5) 35%, transparent);
-  }
-
-  .v-lab__stage {
-    padding: 0.65rem;
-    min-height: 24rem;
-    border-color: color-mix(in srgb, var(--nest-blue) 58%, transparent);
-    background:
-      linear-gradient(90deg, color-mix(in srgb, var(--nest-blue) 4%, transparent) 1px, transparent 1px),
-      linear-gradient(color-mix(in srgb, var(--nest-cyan) 3%, transparent) 1px, transparent 1px),
-      radial-gradient(
-        ellipse 90% 70% at 50% 0%,
-        color-mix(in srgb, var(--nest-blue) 19%, transparent),
-        transparent 72%
-      ),
-      var(--nest-midnight-950);
-    background-size:
-      2rem 2rem,
-      2rem 2rem,
-      auto,
-      auto;
-  }
-
-  .v-lab__scene {
-    margin-top: 1.5rem;
-  }
-
-  .v-lab__scene > :global(.vf-inspector) {
-    min-height: 100%;
-    border-inline-start: 2px solid color-mix(in srgb, var(--nest-sunset-orange) 62%, transparent);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--nest-sunset-orange) 8%, transparent), transparent 38%);
-  }
-
-  .v-lab__panel {
-    scroll-margin-block-start: calc(var(--header-height, 64px) + 1rem);
-  }
-
-  @media (width < 860px) {
-    .v-lab__panel {
-      scroll-margin-block-start: calc(var(--header-height, 64px) + 3rem);
-    }
-  }
-
-  .v-lab[data-v-enhanced] .v-lab__panel {
-    min-height: 20rem;
-  }
-
-  .v-lab[data-v-enhanced] .v-lab__station-summary {
-    display: none;
-  }
-
-  .v-lab:not([data-v-enhanced]) .v-lab__stage {
-    grid-column: 1 / -1;
-  }
-
-  .v-lab:not([data-v-enhanced]) .v-lab__panel + .v-lab__panel {
-    margin-block-start: 1rem;
-    padding-block-start: 1rem;
-    border-block-start: 1px solid color-mix(in srgb, var(--world-accent, #5b9bd5) 28%, transparent);
-  }
-
-  .v-lab:not([data-v-enhanced]) :global(#v-lab-inspector) {
-    display: none;
-  }
-
-  .v-lab__station-summary {
-    display: grid;
-    gap: 0.45rem;
-    margin-block-start: 0.8rem;
-    padding: 0.85rem;
-    border: 1px solid color-mix(in srgb, var(--world-accent, #5b9bd5) 28%, transparent);
-    background: color-mix(in srgb, var(--nest-midnight-950, #020617) 82%, transparent);
+  .v-lab__science-card p {
+    margin: 0;
     color: var(--color-text-muted);
     font-size: 0.86rem;
     line-height: 1.5;
   }
 
-  .v-lab__station-summary p {
-    margin: 0;
+  .v-lab__science-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: auto;
   }
 
-  .v-lab__station-role,
-  .v-lab__station-source {
+  .v-lab__science-links a {
+    color: var(--echo-accent, #55b9ff);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
   }
 
-  .v-lab__station-summary > a {
-    justify-self: start;
-    color: var(--world-accent, #5b9bd5);
-    font-weight: 700;
-    text-underline-offset: 3px;
+  .v-lab__vulpi {
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+    border: 1px solid color-mix(in srgb, #ff7a45 40%, transparent);
+    border-inline-start: 3px solid #ff7a45;
+    background: color-mix(in srgb, #ff7a45 6%, #080b10);
   }
 
-  .v-lab__repo-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  .v-lab__contribution-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-  }
-
-  .v-lab__contribution-links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--color-text-muted);
-    text-underline-offset: 3px;
-  }
-
-  .v-lab__contribution-links a:hover,
-  .v-lab__contribution-links a:focus-visible {
-    color: var(--world-accent, #5b9bd5);
-  }
-
-  .v-lab__panel :global(.eco__wrap),
-  .v-lab__panel :global(.vsl__diagram),
-  .v-lab__panel :global(.vtl__diagram),
-  .v-lab__panel :global(.rxv__diagram),
-  .v-lab__panel :global(.setup__diagram) {
-    margin: 0;
-  }
-
-  .v-lab__panel :global(.eco__grid),
-  .v-lab__panel :global(.vsl__grid),
-  .v-lab__panel :global(.vtl__grid),
-  .v-lab__panel :global(.rxv__grid),
-  .v-lab__panel :global(.setup__grid) {
-    display: block;
-  }
-
-  .v-lab__panel :global(svg) {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 12px;
-  }
-
-  .v-lab__chips {
-    list-style: none;
-    margin: 0.35rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-
-  .v-lab__chips code {
-    padding: 0.12rem 0.35rem;
-    border: 1px solid var(--color-border);
-  }
-
-  #v-lab-inspector [data-v-inspector-meta] {
+  .v-lab__vulpi-media {
     display: grid;
-    gap: 0.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
   }
 
-  #v-lab-inspector [data-v-inspector-role] {
+  .v-lab__vulpi-media figure {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, #ff7a45 34%, transparent);
+    background: #080b10;
+  }
+
+  .v-lab__vulpi-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .v-lab__vulpi-media figcaption {
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-faint);
+  }
+
+  .v-lab__dual {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+
+  .v-lab__panel-card {
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #55b9ff) 32%, transparent);
+    background: var(--world-surface-tint);
+  }
+
+  .v-lab__panel-card--archived {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--nest-text-faint) 48%, transparent);
+    background: color-mix(in srgb, var(--nest-midnight-900) 84%, transparent);
+  }
+
+  .v-lab__panel-card p:not(.v-lab__eyebrow) {
+    margin: 0;
     color: var(--color-text-muted);
-  }
-
-  #v-lab-inspector [data-v-inspector-link] {
-    color: var(--world-accent, #5b9bd5);
-    font-weight: 700;
-    text-decoration: none;
-    margin-top: 0.2rem;
-  }
-
-  #v-lab-inspector [data-v-inspector-link]:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .v-lab__licenses {
-    margin-top: 1.5rem;
-    padding: 1rem 1.15rem;
-    border-block: 1px solid color-mix(in srgb, var(--nest-violet) 28%, transparent);
-    border-inline-start: 2px solid color-mix(in srgb, var(--nest-violet) 62%, transparent);
-    font-size: 0.86rem;
-    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
   }
 
   .v-lab :global(.vf-dock__primary) {
     background: var(--world-accent);
-    color: var(--color-text-on-accent);
-  }
-
-  @media (width < 620px) {
-    .v-lab__stage {
-      min-height: 0;
-    }
-
-    .v-lab[data-v-enhanced] .v-lab__panel {
-      min-height: 0;
-    }
-
-    .v-lab__panel :global(svg:not(.vsl-instrument__plot)) {
-      display: none;
-    }
+    color: var(--color-text-on-accent, var(--nest-midnight-900));
   }
 
   .v-lab__licenses h2 {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text);
+    font-size: 1.15rem;
+    margin-bottom: 0.65rem;
   }
 
   .v-lab__licenses ul {
-    margin: 0.65rem 0 0;
-    padding: 0 0 0 1.1rem;
-    display: grid;
-    gap: 0.35rem;
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
   }
 </style>
-
-<script is:inline>
-  function clearChildren(el) {
-    while (el.firstChild) el.removeChild(el.firstChild);
-  }
-
-  function setChips(list, chips) {
-    clearChildren(list);
-    for (const chip of chips) {
-      const li = document.createElement('li');
-      const code = document.createElement('code');
-      code.textContent = chip;
-      li.appendChild(code);
-      list.appendChild(li);
-    }
-  }
-
-  function loadSceneEvidence(panel) {
-    panel.querySelectorAll('source[data-deferred-srcset]').forEach((source) => {
-      const srcset = source.dataset.deferredSrcset;
-      if (srcset) source.srcset = srcset;
-      const sizes = source.dataset.deferredSizes;
-      if (sizes) source.sizes = sizes;
-      source.removeAttribute('data-deferred-srcset');
-      source.removeAttribute('data-deferred-sizes');
-    });
-
-    panel.querySelectorAll('img[data-deferred-src]').forEach((image) => {
-      const src = image.dataset.deferredSrc;
-      if (src) image.src = src;
-      image.removeAttribute('data-deferred-src');
-    });
-  }
-
-  function bindLab(root) {
-    if (root.hasAttribute('data-v-enhanced')) return;
-
-    const stations = JSON.parse(root.dataset.stations || '[]');
-    const selector = root.querySelector('[data-v-station-selector]');
-    const titleEl = root.querySelector('#v-lab-inspector .vf-inspector__title');
-    const bodyEl = root.querySelector('[data-v-inspector-body]');
-    const roleEl = root.querySelector('[data-v-inspector-role]');
-    const repoEl = root.querySelector('[data-v-inspector-repo]');
-    const licenseEl = root.querySelector('[data-v-inspector-license]');
-    const chipsEl = root.querySelector('[data-v-inspector-chips]');
-    const linkEl = root.querySelector('[data-v-inspector-link]');
-    const contributingEl = root.querySelector('[data-v-inspector-contributing]');
-    const issuesEl = root.querySelector('[data-v-inspector-issues]');
-    const statusEl = root.querySelector('[data-v-station-status]');
-    const traceButton = root.querySelector('[data-v-architecture-run]');
-    const topology = root.querySelector('[data-v-architecture-topology]');
-    const architectureStatus = root.querySelector('[data-v-architecture-status]');
-    const tabs = [...root.querySelectorAll('[data-v-station]')];
-    const panels = [...root.querySelectorAll('[data-v-panel]')];
-    const stationIds = new Set(stations.map((station) => station.id));
-    const firstStation = stations[0];
-
-    if (!firstStation) return;
-
-    const completeController =
-      stations.length > 0 &&
-      stations.length === tabs.length &&
-      stations.length === panels.length &&
-      stationIds.size === stations.length &&
-      Boolean(
-        selector &&
-        titleEl &&
-        bodyEl &&
-        roleEl &&
-        repoEl &&
-        licenseEl &&
-        chipsEl &&
-        linkEl &&
-        contributingEl &&
-        issuesEl,
-      ) &&
-      stations.every(
-        (station) =>
-          tabs.some((tab) => tab.dataset.vStation === station.id) &&
-          panels.some((panel) => panel.id === station.id && panel.dataset.vPanel === station.id),
-      );
-
-    if (
-      !completeController ||
-      !selector ||
-      !titleEl ||
-      !bodyEl ||
-      !roleEl ||
-      !repoEl ||
-      !licenseEl ||
-      !chipsEl ||
-      !linkEl ||
-      !contributingEl ||
-      !issuesEl
-    ) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const hashStation = () => {
-      if (!location.hash) return '';
-      try {
-        return decodeURIComponent(location.hash.slice(1));
-      } catch {
-        return '';
-      }
-    };
-
-    let selectedStationId = '';
-
-    const select = (id, focusTab = false, announce = false) => {
-      const station = stations.find((s) => s.id === id);
-      if (!station) return false;
-
-      tabs.forEach((btn) => {
-        const on = btn.dataset.vStation === id;
-        btn.setAttribute('aria-selected', on ? 'true' : 'false');
-        btn.tabIndex = on ? 0 : -1;
-        if (on && focusTab) btn.focus();
-      });
-
-      panels.forEach((panel) => {
-        panel.hidden = panel.dataset.vPanel !== id;
-        if (!panel.hidden) loadSceneEvidence(panel);
-      });
-      root.querySelectorAll('[data-v-quick-station]').forEach((button) => {
-        if (button.dataset.vQuickStation === id) button.setAttribute('aria-current', 'location');
-        else button.removeAttribute('aria-current');
-      });
-      root.querySelectorAll('[data-v-map-station]').forEach((node) => {
-        node.classList.toggle('is-current', node.dataset.vMapStation === id);
-      });
-
-      if (titleEl) titleEl.textContent = station.title;
-      if (bodyEl) bodyEl.textContent = station.body;
-      if (roleEl) roleEl.textContent = station.role;
-      if (repoEl) repoEl.textContent = station.repo;
-      if (licenseEl) licenseEl.textContent = station.license;
-      if (chipsEl) setChips(chipsEl, station.chips);
-      if (linkEl) {
-        linkEl.href = station.href;
-        linkEl.textContent = `Open ${station.repo} ↗`;
-      }
-      if (contributingEl) contributingEl.href = station.contributingHref;
-      if (issuesEl) issuesEl.href = station.issuesHref;
-      if (announce && statusEl) statusEl.textContent = `Station selected: ${station.title} — ${station.role}.`;
-      selectedStationId = id;
-      return true;
-    };
-
-    const pushStation = (id) => {
-      if (location.hash === `#${id}`) return;
-      history.pushState({ vStation: id }, '', `${location.pathname}${location.search}#${id}`);
-    };
-
-    const selectFromUser = (id, focusTab = false) => {
-      const requested = hashStation();
-      if (selectedStationId === id && (!requested || requested === id)) return;
-      if (!select(id, focusTab, true)) return;
-      pushStation(id);
-    };
-
-    const syncFromLocation = () => {
-      const requested = hashStation();
-      if (!requested) {
-        select(firstStation.id);
-        return;
-      }
-      if (stationIds.has(requested)) select(requested);
-    };
-
-    const restoreStaticDocument = () => {
-      controller.abort();
-      root.removeAttribute('data-v-enhanced');
-      selector.hidden = true;
-      selector.removeAttribute('role');
-      selector.removeAttribute('aria-label');
-      selector.removeAttribute('aria-orientation');
-      tabs.forEach((tab) => {
-        tab.removeAttribute('role');
-        tab.removeAttribute('aria-selected');
-        tab.removeAttribute('aria-controls');
-        tab.removeAttribute('tabindex');
-      });
-      panels.forEach((panel) => {
-        loadSceneEvidence(panel);
-        panel.hidden = false;
-        panel.removeAttribute('role');
-        const station = stations.find((item) => item.id === panel.id);
-        if (station) panel.setAttribute('aria-labelledby', station.headingId);
-      });
-    };
-
-    try {
-      selector.setAttribute('role', 'tablist');
-      selector.setAttribute('aria-label', 'Lab stations');
-      selector.setAttribute('aria-orientation', 'horizontal');
-
-      tabs.forEach((btn, index) => {
-        const id = btn.dataset.vStation || '';
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-selected', 'false');
-        btn.setAttribute('aria-controls', id);
-        btn.tabIndex = -1;
-        btn.addEventListener('click', () => selectFromUser(id), { signal: controller.signal });
-        btn.addEventListener(
-          'keydown',
-          (event) => {
-            if (
-              event.key !== 'ArrowRight' &&
-              event.key !== 'ArrowLeft' &&
-              event.key !== 'Home' &&
-              event.key !== 'End'
-            ) {
-              return;
-            }
-            event.preventDefault();
-            let next = index;
-            if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-            if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-            if (event.key === 'Home') next = 0;
-            if (event.key === 'End') next = tabs.length - 1;
-            const target = tabs[next];
-            if (target) selectFromUser(target.dataset.vStation || '', true);
-          },
-          { signal: controller.signal },
-        );
-      });
-
-      root.querySelectorAll('[data-v-quick-station]').forEach((button) => {
-        const id = button.dataset.vQuickStation || '';
-        if (!stationIds.has(id)) return;
-        button.addEventListener(
-          'click',
-          (event) => {
-            event.preventDefault();
-            selectFromUser(id);
-          },
-          { signal: controller.signal },
-        );
-      });
-
-      panels.forEach((panel) => {
-        panel.setAttribute('role', 'tabpanel');
-        panel.setAttribute('aria-labelledby', `v-station-${panel.id}`);
-      });
-
-      addEventListener('hashchange', syncFromLocation, { signal: controller.signal });
-      addEventListener('popstate', syncFromLocation, { signal: controller.signal });
-
-      const requested = hashStation();
-      const initialStation = stationIds.has(requested) ? requested : firstStation.id;
-      if (!select(initialStation)) throw new Error('Unable to select the initial V station.');
-
-      if (traceButton && topology && architectureStatus) {
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-        let traceTimer = 0;
-        traceButton.addEventListener(
-          'click',
-          () => {
-            window.clearTimeout(traceTimer);
-            topology.removeAttribute('data-tracing');
-            if (reducedMotion.matches) {
-              architectureStatus.textContent =
-                'VTL builds on VSL; VSL defaults to pure V. Motion is disabled by your system preference.';
-              return;
-            }
-            topology.setAttribute('data-tracing', 'true');
-            architectureStatus.textContent = 'Tracing VTL → VSL → V: tensors, scientific computing, language.';
-            traceTimer = window.setTimeout(() => {
-              topology.removeAttribute('data-tracing');
-              architectureStatus.textContent = 'Trace complete · VTL is backed by VSL, whose default path is pure V.';
-            }, 1600);
-          },
-          { signal: controller.signal },
-        );
-        traceButton.hidden = false;
-      }
-
-      selector.hidden = false;
-      root.setAttribute('data-v-enhanced', 'true');
-    } catch (error) {
-      restoreStaticDocument();
-      console.error('V Lab enhancement failed; restored the complete static document.', error);
-    }
-  }
-
-  document.querySelectorAll('[data-v-lab]').forEach(bindLab);
-</script>

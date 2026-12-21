@@ -1,0 +1,43 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { AgenticOverview } from '@/features/agent-toolkit';
+import { getCanonicalUrl, getRouteMeta, localizePath } from '@/data/routes';
+
+const locale = 'es';
+const currentPath = localizePath('/agentic', locale);
+const meta = getRouteMeta('/agentic', locale)!;
+
+const itemListJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Arquitectura de Ingeniería Agéntica',
+  inLanguage: locale,
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Veasel Code', url: 'https://www.veasel.dev' },
+    { '@type': 'ListItem', position: 2, name: 'Agent Toolkit', url: getCanonicalUrl('/es/agent-toolkit') },
+    { '@type': 'ListItem', position: 3, name: 'Agentic Harness', url: getCanonicalUrl('/es/agentic-harness') },
+    {
+      '@type': 'ListItem',
+      position: 4,
+      name: 'Agentic Workstation (archivado)',
+      url: getCanonicalUrl('/es/agentic-workstation'),
+    },
+  ],
+};
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  world="Agentic"
+  theme="toolkit"
+  headerAccent="var(--nest-cyan)"
+  title={meta.title}
+  description={meta.description}
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  jsonLd={itemListJsonLd}
+  immersive
+>
+  <AgenticOverview locale={locale} />
+</SectionLayout>

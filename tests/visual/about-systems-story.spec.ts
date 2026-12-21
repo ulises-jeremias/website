@@ -15,7 +15,7 @@ test.describe('About systems-builder story', () => {
       await expect(orbit.getByText('A builder’s systems orbit')).toBeVisible();
       await expect(nodes).toHaveCount(5);
       expect(await nodes.evaluateAll((items) => items.every((item) => !item.hasAttribute('aria-label')))).toBe(true);
-      for (const name of ['DEV TOOLING', 'V + SCIENCE', 'APP COMPOSE', 'LINUX SYSTEMS', 'AGENTIC FLOW']) {
+      for (const name of ['DEV TOOLING', 'V + SCIENCE', 'APP COMPOSE', 'HORNERO OS', 'VEASEL CODE']) {
         await expect(orbit.getByRole('link', { name })).toBeVisible();
       }
 
@@ -39,7 +39,7 @@ test.describe('About systems-builder story', () => {
     const orbit = page.locator('.about-orbit');
     await expect(orbit.locator('.about-orbit__trace').first()).toHaveCSS('animation-name', 'about-orbit-trace');
     await expect(orbit.locator('.about-orbit__halo')).toHaveCSS('animation-name', 'about-orbit-rotate');
-    const linuxStop = orbit.getByRole('link', { name: 'LINUX SYSTEMS' });
+    const linuxStop = orbit.getByRole('link', { name: 'HORNERO OS' });
     await linuxStop.focus();
     await expect(linuxStop).toBeFocused();
     await expect(linuxStop).toHaveAttribute('href', '#trajectory-linux');
@@ -67,10 +67,10 @@ test.describe('About systems-builder story', () => {
       await expect(stops).toHaveCount(5);
       await expect(path.getByRole('link')).toHaveText([
         'Developer tooling',
-        'V + scientific computing',
+        'Vlang Science & Vulpi',
         'App composition',
         'Linux systems',
-        'Agentic workflows',
+        'Veasel Code & agents',
       ]);
       const nodeColors = await path
         .locator('.about-path__node')
@@ -97,7 +97,7 @@ test.describe('About systems-builder story', () => {
   test('keeps role groups, provenance, principles, and contact in static page content', async ({ page }) => {
     await page.goto('/about');
 
-    await expect(page.getByRole('heading', { level: 2, name: 'Roles and provenance' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Roles & organizations' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Work', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Open source', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3, name: 'Community', exact: true })).toBeVisible();

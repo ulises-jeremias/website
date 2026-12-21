@@ -1,0 +1,72 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BlogReadingTools from './BlogReadingTools.astro';
+import { formatBlogDate } from '../lib/format-date';
+import { localizePath, t, type Locale } from '@/i18n';
+import '@/styles/blog.css';
+import '@/styles/blog-reading.css';
+
+export interface Props {
+  locale?: Locale;
+  post?: CollectionEntry<'blog'>;
+  Content?: Awaited<ReturnType<typeof import('astro:content').render>>['Content'] | null;
+}
+
+const { locale = 'en', post, Content } = Astro.props;
+const isEs = locale === 'es';
+const dict = t(locale);
+const hasPost = Boolean(post && Content);
+const blogHref = localizePath('/blog', locale);
+---
+
+<div class="blog-page">
+  <div class="blog-page__inner">
+    <nav class="blog-page__nav" aria-label={dict.blog.title}>
+      <a href={blogHref}>← {dict.blog.title}</a>
+      <span class="blog-page__nav-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+
+    {hasPost && post && Content ? (
+      <article itemscope itemtype="https://schema.org/BlogPosting">
+        <h1 class="blog-page__title" itemprop="headline">
+          {post.data.title}
+        </h1>
+        <p class="blog-post__meta">
+          <time datetime={post.data.pubDate.toISOString()} itemprop="datePublished">
+            {dict.blog.publishedOn}: {formatBlogDate(post.data.pubDate, 'long', locale)}
+          </time>
+          {post.data.updatedDate && (
+            <>
+              <span aria-hidden="true"> · </span>
+              <time datetime={post.data.updatedDate.toISOString()} itemprop="dateModified">
+                {dict.blog.updatedOn}: {formatBlogDate(post.data.updatedDate, 'long', locale)}
+              </time>
+            </>
+          )}
+        </p>
+        <meta itemprop="description" content={post.data.description} />
+        <div class="blog-post__content blog-prose" itemprop="articleBody">
+          <Content />
+        </div>
+        <BlogReadingTools />
+      </article>
+    ) : (
+      <article>
+        <h1 class="blog-page__title">{isEs ? 'Nota no encontrada' : 'Note not found'}</h1>
+        <p>
+          {isEs
+            ? 'Esta nota todavía no fue publicada. El escritorio editorial está listo para próximas notas de campo.'
+            : 'This note has not been published yet. The writing desk is ready for future field notes.'}
+        </p>
+        <p>
+          <a class="blog-page__recovery" href={blogHref}>
+            {dict.blog.backToBlog}
+          </a>
+        </p>
+      </article>
+    )}
+  </div>
+</div>

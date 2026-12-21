@@ -14,37 +14,49 @@ function escapeXml(value: string): string {
   });
 }
 
-function blogPath(id: string): string {
-  return `/blog/${id
+function blogPath(id: string, lang: 'en' | 'es' = 'en'): string {
+  const encoded = id
     .split('/')
     .map((segment) => encodeURIComponent(segment))
-    .join('/')}`;
+    .join('/');
+  return lang === 'es' ? `/es/blog/${encoded}` : `/blog/${encoded}`;
 }
 
 export async function GET() {
   const site = getSiteUrl();
-  const routes = getFooterRoutes()
-    .map((route) => route.path)
-    .filter((path) => !path.includes('['));
+  const routes = Array.from(
+    new Set(
+      [...getFooterRoutes('en'), ...getFooterRoutes('es')]
+        .map((route) => route.path)
+        .filter((path) => !path.includes('[')),
+    ),
+  );
 
   let blogEntries: Array<{ loc: string; lastmod: string }> = [];
-  let hasPublishedPosts = false;
+  let hasEnPosts = false;
+  let hasEsPosts = false;
   try {
     const posts = await getCollection('blog');
     const published = posts.filter((post) => !post.data.draft);
-    hasPublishedPosts = published.length > 0;
+    hasEnPosts = published.some((post) => (post.data.lang ?? 'en') === 'en');
+    hasEsPosts = published.some((post) => post.data.lang === 'es');
     blogEntries = published.map((post) => ({
-      loc: getCanonicalUrl(blogPath(post.id), site),
+      loc: getCanonicalUrl(blogPath(post.id, post.data.lang === 'es' ? 'es' : 'en'), site),
       lastmod: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
     }));
   } catch {
     blogEntries = [];
-    hasPublishedPosts = false;
+    hasEnPosts = false;
+    hasEsPosts = false;
   }
 
-  // The empty Writing index is noindexed (#396) — exclude it from the sitemap
-  // until content exists so search engines never see a noindexed sitemap URL.
-  const sitemapRoutes = hasPublishedPosts ? routes : routes.filter((path) => path !== '/blog');
+  // The empty Writing index is noindexed (#396) — exclude per-locale blog indexes
+  // until published posts exist in that locale so search engines never see a noindexed sitemap URL.
+  const sitemapRoutes = routes.filter((path) => {
+    if (path === '/blog') return hasEnPosts;
+    if (path === '/es/blog') return hasEsPosts;
+    return true;
+  });
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -15,7 +15,15 @@
     "/agentic-harness/",
     "/hornero-os/",
     "/sponsor/",
-    "/__lighthouse/404/"
+    "/__lighthouse/404/",
+    "/es/",
+    "/es/projects/",
+    "/es/hornero-os/",
+    "/es/v/",
+    "/es/agentic/",
+    "/es/about/",
+    "/es/open-source/",
+    "/es/sponsor/"
   ],
   "categories": {
     "accessibility": {

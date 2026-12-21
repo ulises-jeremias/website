@@ -1,4 +1,5 @@
 ---
+import { getLocaleFromPath, localizePath, type Locale } from '@/i18n';
 import { formatBlogDate } from '../lib/format-date';
 
 interface Props {
@@ -6,15 +7,16 @@ interface Props {
   title: string;
   description: string;
   pubDate: Date;
+  locale?: Locale;
 }
 
-const { slug, title, description, pubDate } = Astro.props as Props;
-
-const formattedDate = formatBlogDate(pubDate);
+const { slug, title, description, pubDate, locale } = Astro.props as Props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const formattedDate = formatBlogDate(pubDate, 'long', resolvedLocale);
 ---
 
 <article class="blog-card">
-  <a href={`/blog/${slug}/`} class="blog-card__link">
+  <a href={localizePath(`/blog/${slug}/`, resolvedLocale)} class="blog-card__link">
     <h2 class="blog-card__title">{title}</h2>
     <p class="blog-card__description">{description}</p>
     <time class="blog-card__date" datetime={pubDate.toISOString()}>

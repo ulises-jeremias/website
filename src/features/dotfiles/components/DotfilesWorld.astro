@@ -1,6 +1,7 @@
 ---
 import FlagshipProvenance from '@/shared/components/FlagshipProvenance.astro';
 import SupportNote from '@/shared/components/SupportNote.astro';
+import ProjectStatusBadge from '@/shared/components/ProjectStatusBadge.astro';
 import { SceneInspector, WorldDock } from '@/shared/components/visual';
 import '@/shared/components/visual/visual.css';
 import DotfilesNarrative from './DotfilesNarrative.astro';
@@ -8,11 +9,24 @@ import LayersDiagram from './LayersDiagram.astro';
 import ScreenshotGallery from './ScreenshotGallery.astro';
 import SmartColorsPipeline from './SmartColorsPipeline.astro';
 import HorneroExtractionBridge from '@/shared/components/HorneroExtractionBridge.astro';
-import { horneroRepositoryUrls, horneroSystemRepositories } from '@/data/hornero-transition.js';
-import { attributionEntries, dotfilesLayers, verifiedFacts } from '../data/index.js';
+import { getLocalizedHorneroSystemRepositories, horneroRepositoryUrls } from '@/data/hornero-transition.js';
+import type { Locale } from '@/i18n/types.js';
+import { t, localizePath } from '@/i18n/utils.js';
+import {
+  dotfilesHeaderMedia,
+  getLocalizedAttributionEntries,
+  getLocalizedDotfilesLayers,
+  verifiedFacts,
+} from '../data/index.js';
 
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const localizedLayers = getLocalizedDotfilesLayers(locale);
 const layersJson = JSON.stringify(
-  dotfilesLayers.map((l) => ({
+  localizedLayers.map((l) => ({
     id: l.id,
     label: l.label,
     description: l.description,
@@ -20,117 +34,238 @@ const layersJson = JSON.stringify(
   })),
 );
 
-const defaultLayer = dotfilesLayers[0]!;
-const orderedLayers = [...dotfilesLayers].reverse();
+const defaultLayer = localizedLayers[0]!;
+const orderedLayers = [...localizedLayers].reverse();
+const systemRepositories = getLocalizedHorneroSystemRepositories(locale);
+const localizedAttribution = getLocalizedAttributionEntries(locale);
+
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'HorneroConfig · overlay personal con chezmoi',
+        rail: ['FUENTE CHEZMOI', 'REVISAR DIFF', 'APLICAR POR ELECCIÓN'],
+        railAria: 'Flujo de revisión de configuración',
+        problem:
+          'La configuración personal de Linux se degrada cuando cuesta inspeccionarla, repetirla o separarla de los valores base del sistema.',
+        ledePrefix:
+          'HorneroConfig es mi fuente personal con chezmoi para una estación Arch Linux sobre HorneroOS (ulises-jeremias/dotfiles). Gestiona aplicaciones de usuario, preferencias personales y absorbió el aprovisionamiento de agentic-workstation, mientras los valores base del sistema viven en ',
+        ledeLink: 'HorneroOS',
+        ledeSuffix: '.',
+        provenanceNote:
+          'Overlay personal con chezmoi que absorbió el aprovisionamiento de agentic-workstation (2026-12-03).',
+        headerBannerAlt: 'Banner de presentación del repositorio ulises-jeremias/dotfiles HorneroConfig',
+        absorbedNoticeTitle: 'Absorbió el aprovisionamiento de agentic-workstation',
+        absorbedNoticeBody:
+          'Al archivar ulises-jeremias/agentic-workstation el 2026-12-03, la configuración de máquina con chezmoi volvió a este repositorio para mantener una única fuente personal sobre HorneroOS.',
+        absorbedLink: 'Ver retrospectiva de Agentic Workstation',
+        dockLabel: 'Inspeccionar repositorio y HorneroOS',
+        horneroSiteCta: 'HorneroOS (capturas Wayland)',
+        copyBtn: 'Copiar comando de revisión',
+        reviewHint: 'Revisá los cambios propuestos antes de aplicar esta fuente.',
+        methodsTitle: 'Métodos, límites y documentación',
+        archEyebrow: 'Arquitectura',
+        archTitle: 'Pila de capas',
+        chooseLayer: 'Elegí una capa de HorneroConfig',
+        noscriptFallback: 'La selección interactiva no está disponible. Pila completa de capas:',
+        inspectorEyebrow: 'Capa',
+        attributionTitle: 'Atribución y licencias',
+        reviewCommandAria: 'Comando de revisión de HorneroConfig',
+        applyDiffText: 'aplicar solo tras revisar el diff',
+        horneroctlText: 'las operaciones del sistema vienen de',
+        inspectText: 'revisá la',
+        cliGuideText: 'guía actual del CLI',
+        securityGuidelines: 'Pautas de seguridad',
+        securityPolicy: 'Política de seguridad',
+        testingStrategy: 'Estrategia de pruebas',
+        productAcceptance: 'Aceptación del producto',
+        relatedAria: 'Mundos relacionados',
+        communityLink: t('es').nav.community,
+        workstationLink: 'Workstation (archivado)',
+        copyOk: 'Comando copiado.',
+        copyErr: 'No se pudo copiar.',
+      }
+    : {
+        eyebrow: 'HorneroConfig · personal chezmoi overlay',
+        rail: ['CHEZMOI SOURCE', 'REVIEW DIFF', 'APPLY BY CHOICE'],
+        railAria: 'Configuration review flow',
+        problem:
+          'Personal Linux configuration drifts when it is hard to inspect, repeat, or keep separate from system defaults.',
+        ledePrefix:
+          'HorneroConfig is the personal chezmoi source for an Arch Linux workstation. It manages user-level applications, preferences, and absorbed agentic-workstation provisioning, while product defaults, appearance packs, the Quickshell shell, and live ISOs live in ',
+        ledeLink: 'HorneroOS',
+        ledeSuffix: '.',
+        provenanceNote:
+          'A personal chezmoi overlay for HorneroOS that absorbed agentic-workstation provisioning (2026-12-03).',
+        headerBannerAlt: 'ulises-jeremias/dotfiles HorneroConfig repository header banner',
+        absorbedNoticeTitle: 'Absorbed agentic-workstation provisioning',
+        absorbedNoticeBody:
+          'When ulises-jeremias/agentic-workstation was archived on 2026-12-03, host machine provisioning merged back into this dotfiles repository so one chezmoi source owns my personal overlay on HorneroOS.',
+        absorbedLink: 'Read Agentic Workstation retrospective',
+        dockLabel: 'Review configuration & live Wayland site',
+        horneroSiteCta: 'HorneroOS (Wayland captures)',
+        copyBtn: 'Copy review command',
+        reviewHint: 'Review the proposed changes before applying this source.',
+        methodsTitle: 'Other methods & docs',
+        archEyebrow: 'Architecture',
+        archTitle: 'Layer stack',
+        chooseLayer: 'Choose a HorneroConfig layer',
+        noscriptFallback: 'Interactive selection is unavailable. Complete stack, from daily surface to foundation:',
+        inspectorEyebrow: 'Layer',
+        attributionTitle: 'Attribution & licenses',
+        reviewCommandAria: 'HorneroConfig review command',
+        applyDiffText: 'apply only after reviewing the diff',
+        horneroctlText: 'product operations come from',
+        inspectText: 'inspect the',
+        cliGuideText: 'current CLI guide',
+        securityGuidelines: 'Security guidelines',
+        securityPolicy: 'Security policy',
+        testingStrategy: 'Testing strategy',
+        productAcceptance: 'Product acceptance',
+        relatedAria: 'Related worlds',
+        communityLink: t('en').nav.community,
+        workstationLink: 'Workstation',
+        copyOk: 'Command copied.',
+        copyErr: 'Copy failed.',
+      };
 ---
 
-<section class="df-world" aria-labelledby="df-world-title" data-df-world data-layers={layersJson}>
+<section
+  class="df-world"
+  aria-labelledby="df-world-title"
+  data-df-world
+  data-layers={layersJson}
+  data-copy-ok={copy.copyOk}
+  data-copy-err={copy.copyErr}
+  data-project-aesthetic="dotfiles"
+>
   <header class="df-world__hero">
     <div class="df-world__hero-copy">
-      <p class="df-world__eyebrow">HorneroConfig · desktop</p>
-      <div class="df-world__hero-rail" aria-label="Configuration review flow">
-        <span>CHEZMOI SOURCE</span>
+      <p class="df-world__eyebrow">{copy.eyebrow}</p>
+      <div class="df-world__hero-rail" aria-label={copy.railAria}>
+        <span>{copy.rail[0]}</span>
         <span aria-hidden="true">→</span>
-        <span>REVIEW DIFF</span>
+        <span>{copy.rail[1]}</span>
         <span aria-hidden="true">→</span>
-        <span>APPLY BY CHOICE</span>
+        <span>{copy.rail[2]}</span>
       </div>
-      <h1 id="df-world-title">HorneroConfig</h1>
-      <p class="df-world__problem">
-        Personal Linux configuration drifts when it is hard to inspect, repeat, or keep separate from system defaults.
-      </p>
+      <div class="df-world__title-row">
+        <h1 id="df-world-title">HorneroConfig</h1>
+        <ProjectStatusBadge status="own-website" repoOnly={true} locale={locale} />
+      </div>
+      <p class="df-world__problem">{copy.problem}</p>
       <p class="df-world__lede">
-        HorneroConfig is the personal chezmoi source for an Arch Linux workstation. It manages user-level applications,
-        preferences, and optional wallpaper media. Product defaults, appearance packs, the Quickshell shell, and stable
-        system operations live in <a href="/hornero-os">Hornero OS</a> repositories.
+        {copy.ledePrefix}
+        <a href={localizePath('/hornero-os', locale)}>{copy.ledeLink}</a>
+        {copy.ledeSuffix}
       </p>
-      <FlagshipProvenance
-        entryId="horneroconfig"
-        note="A personal chezmoi configuration layer with explicit review, privacy, and ownership boundaries."
-      />
+      <FlagshipProvenance entryId="horneroconfig" note={copy.provenanceNote} locale={locale} />
       <p class="df-world__fact-line">
-        <span>personal config</span>
+        <span>ulises-jeremias/dotfiles</span>
         <span aria-hidden="true">·</span>
         <span>{verifiedFacts.systemCli}</span>
         <span aria-hidden="true">·</span>
         <span>chezmoi</span>
       </p>
     </div>
-    <SmartColorsPipeline />
+    <div class="df-world__hero-media">
+      <figure class="df-world__header-figure">
+        <img
+          src={dotfilesHeaderMedia.src}
+          width={dotfilesHeaderMedia.width}
+          height={dotfilesHeaderMedia.height}
+          alt={copy.headerBannerAlt}
+          decoding="async"
+          fetchpriority="high"
+        />
+        <figcaption>{dotfilesHeaderMedia.credit}</figcaption>
+      </figure>
+      <SmartColorsPipeline locale={locale} />
+    </div>
   </header>
+
+  <aside class="df-world__absorbed-callout" aria-label={copy.absorbedNoticeTitle}>
+    <h2>{copy.absorbedNoticeTitle}</h2>
+    <p>{copy.absorbedNoticeBody}</p>
+    <p class="df-world__absorbed-links">
+      <a href={localizePath('/agentic-workstation', locale)}>{copy.absorbedLink} →</a>
+      <a href={verifiedFacts.horneroOsUrl} target="_blank" rel="noopener noreferrer">
+        horneroos.com ↗
+      </a>
+    </p>
+  </aside>
 
   <HorneroExtractionBridge
     currentPage="dotfiles"
     compositionRepoUrl={horneroRepositoryUrls.composition}
-    repositories={horneroSystemRepositories}
+    repositories={systemRepositories}
+    locale={locale}
   />
 
-  <DotfilesNarrative />
+  <DotfilesNarrative locale={locale} />
 
-  <WorldDock label="Review configuration">
+  <WorldDock label={copy.dockLabel}>
     <a class="vf-dock__primary" href={verifiedFacts.repoUrl} target="_blank" rel="noopener noreferrer">
-      {' '}
-      GitHub{' '}
+      GitHub
+    </a>
+    <a href={verifiedFacts.horneroOsUrl} target="_blank" rel="noopener noreferrer">
+      {copy.horneroSiteCta} ↗
     </a>
     <a href={verifiedFacts.readmeUrl} target="_blank" rel="noopener noreferrer">
       README ↗
     </a>
     <a href={verifiedFacts.contributingUrl} target="_blank" rel="noopener noreferrer">
-      Contribution policy ↗
+      CONTRIBUTING ↗
     </a>
-    <button type="button" data-df-copy aria-label="Copy review command" hidden>
-      Copy review command
+    <button type="button" data-df-copy aria-label={copy.copyBtn} hidden>
+      {copy.copyBtn}
     </button>
     <code
       class="vf-dock__code"
       data-df-review-command
       tabindex="0"
       role="region"
-      aria-label="HorneroConfig review command"
+      aria-label={copy.reviewCommandAria}
       aria-describedby="df-review-command-hint"
     >
       {verifiedFacts.reviewCommand}
     </code>
     <span class="df-world__review-command-hint" id="df-review-command-hint">
-      Review the proposed changes before applying this source.
+      {copy.reviewHint}
     </span>
   </WorldDock>
   <p class="df-world__copy-status" role="status" aria-atomic="true" data-df-copy-status></p>
 
   <section class="df-world__methods">
-    <h2 class="df-world__label">Other methods &amp; docs</h2>
+    <h2 class="df-world__label">{copy.methodsTitle}</h2>
     <ul>
       <li>
-        <code>{verifiedFacts.applyCommand}</code> — apply only after reviewing the diff
+        <code>{verifiedFacts.applyCommand}</code> — {copy.applyDiffText}
       </li>
       <li>
-        <code>horneroctl --help</code> — product operations come from{' '}
+        <code>horneroctl --help</code> — {copy.horneroctlText}{' '}
         <a href={verifiedFacts.systemCliUrl} target="_blank" rel="noopener noreferrer">
           HorneroOS/hornero ↗
         </a>
-        ; inspect the{' '}
+        ; {copy.inspectText}{' '}
         <a href={verifiedFacts.horneroctlDocUrl} target="_blank" rel="noopener noreferrer">
-          current CLI guide ↗
+          {copy.cliGuideText} ↗
         </a>
-      </li>
-      <li>
-        Package installation does not run <code>chezmoi apply</code> automatically.
       </li>
       <li>
         <a href={verifiedFacts.securityGuidelinesUrl} target="_blank" rel="noopener noreferrer">
-          Security guidelines ↗
+          {copy.securityGuidelines} ↗
         </a>
         ·{' '}
         <a href={verifiedFacts.securityPolicyUrl} target="_blank" rel="noopener noreferrer">
-          Security policy ↗
+          {copy.securityPolicy} ↗
         </a>
         ·{' '}
         <a href={verifiedFacts.testingStrategyUrl} target="_blank" rel="noopener noreferrer">
-          Testing strategy ↗
+          {copy.testingStrategy} ↗
         </a>
         ·{' '}
         <a href={verifiedFacts.productAcceptanceUrl} target="_blank" rel="noopener noreferrer">
-          Product acceptance ↗
+          {copy.productAcceptance} ↗
         </a>
       </li>
     </ul>
@@ -138,14 +273,14 @@ const orderedLayers = [...dotfilesLayers].reverse();
 
   <div class="df-world__layers-block">
     <header class="df-world__layers-head">
-      <p class="df-world__eyebrow">Architecture</p>
-      <h2>Layer stack</h2>
+      <p class="df-world__eyebrow">{copy.archEyebrow}</p>
+      <h2>{copy.archTitle}</h2>
     </header>
     <div class="vf-scene">
       <div class="vf-stage df-world__layers-stage">
-        <LayersDiagram compact />
+        <LayersDiagram compact locale={locale} />
         <fieldset class="df-world__layer-controls" data-df-layer-controls disabled>
-          <legend>Choose a HorneroConfig layer</legend>
+          <legend>{copy.chooseLayer}</legend>
           <div class="df-world__layer-options">
             {orderedLayers.map((layer) => (
               <>
@@ -168,7 +303,7 @@ const orderedLayers = [...dotfilesLayers].reverse();
         </fieldset>
         <noscript>
           <div class="df-world__layer-fallback" data-df-layer-fallback>
-            <p>Interactive selection is unavailable. Complete stack, from daily surface to foundation:</p>
+            <p>{copy.noscriptFallback}</p>
             <ul>
               {orderedLayers.map((layer) => (
                 <li>
@@ -179,7 +314,7 @@ const orderedLayers = [...dotfilesLayers].reverse();
           </div>
         </noscript>
       </div>
-      <SceneInspector eyebrow="Layer" title={defaultLayer.label} id="df-layer-inspector" live={false}>
+      <SceneInspector eyebrow={copy.inspectorEyebrow} title={defaultLayer.label} id="df-layer-inspector" live={false}>
         <p data-layer-copy>{defaultLayer.description}</p>
         <Fragment slot="meta">
           <div data-layer-meta>
@@ -193,24 +328,12 @@ const orderedLayers = [...dotfilesLayers].reverse();
     <p class="df-world__layer-status" role="status" aria-atomic="true" data-df-layer-status></p>
   </div>
 
-  <ScreenshotGallery />
-
-  <aside class="df-world__prov" aria-label="Provenance">
-    <p>
-      <span>personal source</span>
-      <span aria-hidden="true">·</span>
-      <span>{verifiedFacts.systemCli}</span>
-      <span aria-hidden="true">·</span>
-      <span>
-        verified upstream {verifiedFacts.verifiedAt} @{verifiedFacts.sourceRevision}
-      </span>
-    </p>
-  </aside>
+  <ScreenshotGallery locale={locale} />
 
   <section class="df-world__attribution">
-    <h2 class="df-world__label">Attribution &amp; licenses</h2>
+    <h2 class="df-world__label">{copy.attributionTitle}</h2>
     <ul>
-      {attributionEntries.map((entry) => (
+      {localizedAttribution.map((entry) => (
         <li>
           <strong>{entry.component}</strong> · {entry.license} · {entry.source}
           <span> — {entry.notes}</span>
@@ -219,17 +342,17 @@ const orderedLayers = [...dotfilesLayers].reverse();
     </ul>
   </section>
 
-  <nav class="df-world__links" aria-label="Related worlds">
-    <a href="/hornero-os">Hornero OS</a>
-    <a href="/community">Community</a>
-    <a href="/agentic-workstation">Workstation</a>
-    <a href="/agent-toolkit">Toolkit</a>
+  <nav class="df-world__links" aria-label={copy.relatedAria}>
+    <a href={localizePath('/hornero-os', locale)}>HorneroOS</a>
+    <a href={localizePath('/community', locale)}>{copy.communityLink}</a>
+    <a href={localizePath('/agentic-workstation', locale)}>{copy.workstationLink}</a>
+    <a href={localizePath('/agent-toolkit', locale)}>Agent Toolkit</a>
     <a href={verifiedFacts.repoUrl} target="_blank" rel="noopener noreferrer">
       GitHub ↗
     </a>
   </nav>
 
-  <SupportNote area="hornero" />
+  <SupportNote area="hornero" locale={locale} />
 </section>
 
 <script>
@@ -264,7 +387,7 @@ const orderedLayers = [...dotfilesLayers].reverse();
       root.querySelectorAll<SVGGElement>('[data-layer-visual]').forEach((g) => {
         g.classList.toggle('is-selected', g.dataset.layerVisual === id);
       });
-      if (announce && status) status.textContent = `Layer selected: ${layer.label} — ${layer.description}.`;
+      if (announce && status) status.textContent = `${layer.label} — ${layer.description}.`;
     };
 
     radios.forEach((input) => {
@@ -300,13 +423,15 @@ const orderedLayers = [...dotfilesLayers].reverse();
       reviewCommand.scrollBy({ left: amount * direction, behavior: 'auto' });
     });
     if (copyButton) {
+      const copyOk = root.dataset.copyOk || 'Command copied.';
+      const copyErr = root.dataset.copyErr || 'Copy failed.';
       copyButton.addEventListener('click', async () => {
         const text = reviewCommand?.textContent || '';
         try {
           await navigator.clipboard.writeText(text);
-          if (copyStatus) copyStatus.textContent = 'Review command copied.';
+          if (copyStatus) copyStatus.textContent = copyOk;
         } catch {
-          if (copyStatus) copyStatus.textContent = 'Copy failed. Select and copy the command manually.';
+          if (copyStatus) copyStatus.textContent = copyErr;
         }
       });
       copyButton.hidden = false;
@@ -322,12 +447,15 @@ const orderedLayers = [...dotfilesLayers].reverse();
 
 <style>
   .df-world {
+    --echo-accent: #ffb0ca;
+    --echo-secondary: #f0bc95;
+    --echo-surface: color-mix(in srgb, #ffb0ca 6%, #191114);
     margin: 0 auto;
     padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 5vw, 3.5rem);
     padding-inline: clamp(0.85rem, 2vw, 1.5rem);
     width: min(100% - 2 * var(--section-padding-x, 1.5rem), 78rem);
-    border-inline: 1px solid color-mix(in srgb, var(--dotfiles-pink) 16%, transparent);
-    --vf-node-accent: var(--dotfiles-pink);
+    border-inline: 1px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 18%, transparent);
+    --vf-node-accent: var(--echo-accent, #ffb0ca);
   }
 
   .df-world__eyebrow {
@@ -336,29 +464,57 @@ const orderedLayers = [...dotfilesLayers].reverse();
     font-size: 0.75rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--dotfiles-pink);
+    color: var(--echo-accent, #ffb0ca);
   }
 
   .df-world__hero {
     display: grid;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+    border-block: 1px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 24%, transparent);
   }
 
   .df-world__hero > * {
     min-inline-size: 0;
   }
 
-  .df-world__hero {
-    position: relative;
-    padding-block: clamp(1.5rem, 4vw, 3.5rem);
-    border-block: 1px solid color-mix(in srgb, var(--dotfiles-pink) 22%, transparent);
-  }
-
   .df-world__hero-copy {
     padding-inline-start: clamp(0.75rem, 2vw, 1.5rem);
-    border-inline-start: 2px solid color-mix(in srgb, var(--dotfiles-pink) 68%, transparent);
+    border-inline-start: 2px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 68%, transparent);
     container-type: inline-size;
+  }
+
+  .df-world__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.9rem;
+  }
+
+  .df-world__hero-media {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .df-world__header-figure {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 35%, transparent);
+    background: var(--echo-surface, #191114);
+  }
+
+  .df-world__header-figure img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .df-world__header-figure figcaption {
+    padding: 0.45rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-faint);
   }
 
   .df-world__hero-rail {
@@ -367,7 +523,7 @@ const orderedLayers = [...dotfilesLayers].reverse();
     gap: 0.3rem 0.55rem;
     align-items: center;
     margin: 0 0 0.65rem;
-    color: color-mix(in srgb, var(--dotfiles-pink) 72%, var(--nest-paper));
+    color: color-mix(in srgb, var(--echo-accent, #ffb0ca) 78%, var(--nest-paper));
     font-family: var(--font-mono);
     font-size: 0.62rem;
     letter-spacing: 0.12em;
@@ -375,43 +531,29 @@ const orderedLayers = [...dotfilesLayers].reverse();
 
   .df-world__hero-rail span:not([aria-hidden='true']) {
     padding: 0.18rem 0.35rem;
-    border-block: 1px solid color-mix(in srgb, var(--dotfiles-pink) 38%, transparent);
-  }
-
-  @container (max-width: 26rem) {
-    .df-world__hero-rail {
-      gap: 0.25rem;
-      font-size: 0.55rem;
-      letter-spacing: 0.06em;
-    }
-
-    .df-world__hero-rail span:not([aria-hidden='true']) {
-      padding-inline: 0.2rem;
-    }
+    border-block: 1px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 38%, transparent);
   }
 
   @media (min-width: 960px) {
     .df-world__hero {
-      grid-template-columns: minmax(22rem, 0.85fr) minmax(0, 1.25fr);
-      align-items: end;
+      grid-template-columns: minmax(22rem, 0.88fr) minmax(0, 1.12fr);
+      align-items: start;
     }
   }
 
   .df-world h1 {
     margin: 0;
-    /* 13-character brand word — scale to the copy column so it never clips. */
-    font-size: clamp(1.6rem, 10.5cqw, 2.75rem);
+    font-size: clamp(1.6rem, 10cqw, 2.75rem);
     text-transform: uppercase;
     letter-spacing: 0.02em;
     line-height: 1.05;
-    /* The brand name is a single 13-character word; never fracture it. */
     overflow-wrap: normal;
     word-break: keep-all;
   }
 
   .df-world__problem {
     margin: 0.6rem 0 0;
-    max-inline-size: 44ch;
+    max-inline-size: 48ch;
     font-size: 0.95rem;
     line-height: 1.55;
     color: var(--color-text-muted, #d5c2c6);
@@ -420,9 +562,14 @@ const orderedLayers = [...dotfilesLayers].reverse();
   .df-world__lede {
     margin: 0.55rem 0 0;
     color: var(--color-text-muted, #d5c2c6);
-    max-inline-size: 36ch;
-    font-size: 1.02rem;
-    line-height: 1.45;
+    max-inline-size: 48ch;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .df-world__lede a {
+    color: var(--echo-secondary, #f0bc95);
+    font-weight: 600;
   }
 
   .df-world__fact-line {
@@ -436,7 +583,41 @@ const orderedLayers = [...dotfilesLayers].reverse();
     flex-wrap: wrap;
     gap: 0.45rem;
     padding-top: 0.75rem;
-    border-top: 1px solid color-mix(in srgb, var(--dotfiles-pink) 28%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 28%, transparent);
+  }
+
+  .df-world__absorbed-callout {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid color-mix(in srgb, var(--echo-secondary, #f0bc95) 42%, transparent);
+    border-inline-start: 3px solid var(--echo-secondary, #f0bc95);
+    background: var(--echo-surface, #191114);
+  }
+
+  .df-world__absorbed-callout h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    color: var(--echo-secondary, #f0bc95);
+  }
+
+  .df-world__absorbed-callout p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .df-world__absorbed-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.4rem;
+    margin-top: 0.65rem !important;
+  }
+
+  .df-world__absorbed-links a {
+    color: var(--echo-accent, #ffb0ca);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
   }
 
   .df-world__copy-status {
@@ -456,13 +637,13 @@ const orderedLayers = [...dotfilesLayers].reverse();
   }
 
   .df-world :global(.vf-dock__code:focus-visible) {
-    outline: 2px solid var(--dotfiles-pink);
+    outline: 2px solid var(--echo-accent, #ffb0ca);
     outline-offset: 3px;
   }
 
   .df-world__review-command-hint {
     flex: 1 1 100%;
-    color: var(--dotfiles-pink-soft);
+    color: var(--dotfiles-pink-soft, #e2bdc7);
     font-family: var(--font-mono);
     font-size: 0.68rem;
   }
@@ -477,8 +658,8 @@ const orderedLayers = [...dotfilesLayers].reverse();
   .df-world__methods {
     margin-top: 1.5rem;
     padding: 0.9rem 1rem;
-    border-block: 1px solid color-mix(in srgb, var(--dotfiles-pink) 22%, transparent);
-    background: color-mix(in srgb, var(--dotfiles-plum) 72%, transparent);
+    border-block: 1px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 22%, transparent);
+    background: color-mix(in srgb, var(--dotfiles-plum, #191114) 72%, transparent);
   }
 
   .df-world__label {
@@ -506,7 +687,7 @@ const orderedLayers = [...dotfilesLayers].reverse();
   .df-world__layers-head {
     margin: 1.75rem 0 0.65rem;
     padding-inline-start: 0.75rem;
-    border-inline-start: 2px solid color-mix(in srgb, var(--dotfiles-pink) 60%, transparent);
+    border-inline-start: 2px solid color-mix(in srgb, var(--echo-accent, #ffb0ca) 60%, transparent);
   }
 
   .df-world__layers-head h2 {
@@ -563,6 +744,11 @@ const orderedLayers = [...dotfilesLayers].reverse();
     box-shadow: 0 0 0 2px color-mix(in srgb, #ffb0ca 35%, transparent);
   }
 
+  .df-world__layer-radio:focus-visible + .vf-node {
+    outline: 2px solid #ffb0ca;
+    outline-offset: 2px;
+  }
+
   .df-world__layer-radio:checked + .vf-node {
     background: color-mix(in srgb, #ffb0ca 16%, transparent);
   }
@@ -577,11 +763,6 @@ const orderedLayers = [...dotfilesLayers].reverse();
     color: var(--color-text-muted, #d5c2c6);
     font-size: 0.82rem;
     line-height: 1.5;
-  }
-
-  .df-world__layer-fallback p,
-  .df-world__layer-fallback ul {
-    margin-block: 0.45rem 0;
   }
 
   .df-world__layer-status {
@@ -607,6 +788,23 @@ const orderedLayers = [...dotfilesLayers].reverse();
     line-height: 1.4;
   }
 
+  .df-world__links {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.1rem;
+    font-size: 0.86rem;
+  }
+
+  .df-world__links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: #ffb0ca;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
   @media (forced-colors: active) {
     .df-world__layer-radio:checked + .vf-node {
       border-color: Highlight;
@@ -616,34 +814,5 @@ const orderedLayers = [...dotfilesLayers].reverse();
       outline: 2px solid Highlight;
       outline-offset: 2px;
     }
-  }
-
-  .df-world__prov {
-    margin-top: 1.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: #c9a8b2;
-  }
-
-  .df-world__prov p {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .df-world__links {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.1rem;
-    font-size: 0.86rem;
-  }
-
-  .df-world__links a {
-    color: #ffb0ca;
-    font-weight: 700;
-    text-decoration: none;
   }
 </style>

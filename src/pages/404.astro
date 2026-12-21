@@ -1,36 +1,48 @@
 ---
 import SectionLayout from '@/layouts/SectionLayout.astro';
 import { getFooterRouteGroups, getNavLabel } from '@/data/routes';
+import { t } from '@/i18n';
 
-const atlasGroups = getFooterRouteGroups().map((group) => ({
+const locale = 'en';
+const dict = t(locale);
+const enGroups = getFooterRouteGroups('en').map((group) => ({
   ...group,
   routes: group.routes.filter((route) => route.path !== '/'),
 }));
+const esGroupRoutes = getFooterRouteGroups('es')
+  .flatMap((group) => group.routes)
+  .filter((route) => route.path !== '/es/');
+const atlasGroups = [
+  ...enGroups,
+  {
+    id: 'es-directory',
+    label: 'Español (/es/)',
+    routes: esGroupRoutes,
+  },
+];
 const atlasRouteCount = atlasGroups.reduce((count, group) => count + group.routes.length, 0);
 ---
 
 <SectionLayout
   title="404 — Signal lost"
-  description="World not found — return to Digital Nest"
+  description={dict.notFound.description}
   theme="home"
   world="404"
   currentPath="/404"
+  locale={locale}
   noIndex={true}
 >
   <section class="lost-world" aria-labelledby="lost-title">
     <header class="lost-world__header">
       <div>
-        <p class="lost-world__eyebrow">404 · Digital Nest recovery</p>
+        <p class="lost-world__eyebrow">{dict.notFound.code} · Digital Nest recovery</p>
         <p class="lost-world__signal" aria-hidden="true">
           COORDINATE UNRESOLVED
         </p>
         <h1 id="lost-title" class="lost-world__title">
-          This world is unlisted
+          {dict.notFound.title}
         </h1>
-        <p class="lost-world__lead">
-          There is no page at this address. The link may be outdated or mistyped; use the verified route index below to
-          continue.
-        </p>
+        <p class="lost-world__lead">{dict.notFound.description}</p>
       </div>
       <aside class="lost-world__console" aria-label="Recovery console">
         <p class="lost-world__console-kicker">Recovery console</p>
@@ -41,19 +53,22 @@ const atlasRouteCount = atlasGroups.reduce((count, group) => count + group.route
           </div>
           <div>
             <dt>Next action</dt>
-            <dd>Return home</dd>
+            <dd>{dict.notFound.homeCta}</dd>
           </div>
           <div>
-            <dt>Route source</dt>
-            <dd>Digital Nest index</dd>
+            <dt>Languages</dt>
+            <dd>EN (/) · ES (/es/)</dd>
           </div>
         </dl>
         <nav class="lost-world__actions" aria-label="Primary recovery">
           <a class="lost-world__cta lost-world__cta--primary" href="/">
-            Return to Digital Nest
+            {dict.notFound.homeCta}
+          </a>
+          <a class="lost-world__cta" href="/es/">
+            Versión en Español (/es/)
           </a>
           <a class="lost-world__cta" href="/projects">
-            Browse the work
+            {dict.notFound.projectsCta}
           </a>
         </nav>
       </aside>
@@ -62,11 +77,20 @@ const atlasRouteCount = atlasGroups.reduce((count, group) => count + group.route
     <nav class="lost-world__atlas" aria-labelledby="lost-atlas-title">
       <p class="lost-world__atlas-kicker">Verified destination index</p>
       <h2 id="lost-atlas-title" class="lost-world__atlas-title">
-        Jump to a known route
+        {dict.notFound.directoryHeading}
       </h2>
-      <div class="lost-world__finder" data-route-finder hidden role="search">
+      <div
+        class="lost-world__finder"
+        data-route-finder
+        data-acquired-template="Signal acquired: {label}. Press Enter to open it."
+        data-empty-status={dict.notFound.searchNoResults}
+        data-many-template={`{count} ${dict.notFound.searchMatchCount} — refine the signal to one route.`}
+        data-ready-template="Search is ready for {count} verified destinations."
+        hidden
+        role="search"
+      >
         <label class="lost-world__finder-label" for="lost-route-query">
-          Tune the lost signal
+          {dict.notFound.searchLabel}
         </label>
         <div class="lost-world__finder-field">
           <input
@@ -75,18 +99,18 @@ const atlasRouteCount = atlasGroups.reduce((count, group) => count + group.route
             type="search"
             autocomplete="off"
             aria-describedby="lost-route-help lost-route-status"
-            placeholder="Try Hornero OS or /create-awesome"
+            placeholder={dict.notFound.searchPlaceholder}
           />
           <span class="lost-world__finder-sweep" aria-hidden="true"></span>
         </div>
         <p id="lost-route-help" class="lost-world__finder-help">
-          Search route names or paths. Press Enter when one destination remains.
+          Search route names or paths (EN or /es/). Press Enter when one destination remains.
         </p>
         <p id="lost-route-status" class="lost-world__finder-status" role="status" aria-live="polite" aria-atomic="true">
           Search is ready for {atlasRouteCount} verified destinations.
         </p>
         <p class="lost-world__finder-empty" data-route-empty hidden>
-          No signal matches that query. Clear it to restore the full atlas.
+          {dict.notFound.searchNoResults}
         </p>
       </div>
       {atlasGroups.map((group) => (
@@ -100,7 +124,7 @@ const atlasRouteCount = atlasGroups.reduce((count, group) => count + group.route
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span>
-                    <strong>{getNavLabel(route)}</strong>
+                    <strong>{getNavLabel(route, group.id === 'es-directory' ? 'es' : 'en')}</strong>
                     <code>{route.path}</code>
                   </span>
                 </a>

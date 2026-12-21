@@ -4,11 +4,11 @@ test.describe('404 signal finder', () => {
   test('uses restrained feedback motion only when motion is allowed', async ({ page }) => {
     await page.goto('/404.html');
 
-    const query = page.getByRole('searchbox', { name: 'Tune the lost signal' });
+    const query = page.getByRole('searchbox', { name: 'Find a route' });
     const sweep = page.locator('.lost-world__finder-sweep');
     await query.focus();
     await expect(sweep).toHaveCSS('animation-name', 'lost-world-signal-sweep');
-    await query.fill('Hornero OS');
+    await query.fill('HorneroOS/hornero-os');
 
     const exactMatch = page.locator('[data-route-entry][data-exact-match="true"]');
     await expect(exactMatch).toHaveCount(1);
@@ -20,7 +20,7 @@ test.describe('404 signal finder', () => {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(sweep).toHaveCSS('animation-name', 'none');
-    await query.fill('HorneroConfig');
+    await query.fill('HorneroConfig/dotfiles');
     const reducedMatch = page.locator('[data-route-entry][data-exact-match="true"]');
     await expect(reducedMatch).toHaveCount(1);
     expect(await reducedMatch.evaluate((entry) => entry.getAnimations())).toHaveLength(0);
@@ -31,7 +31,7 @@ test.describe('404 signal finder', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/404.html');
 
-    const query = page.getByRole('searchbox', { name: 'Tune the lost signal' });
+    const query = page.getByRole('searchbox', { name: 'Find a route' });
     const status = page.locator('#lost-route-status');
     const entries = page.locator('[data-route-entry]');
     const dotfiles = page.locator('[data-route-entry] a[href="/dotfiles"]');
@@ -43,15 +43,15 @@ test.describe('404 signal finder', () => {
     expect(originalCount).toBeGreaterThan(0);
 
     await query.fill('hornero');
-    await expect(status).toHaveText('2 destinations remain. Refine the signal to one route.');
+    await expect(status).toHaveText(/4 matching routes/);
     await expect(dotfiles).toBeVisible();
     await expect(horneroOs).toBeVisible();
     await expect(page.locator('[data-route-entry] a[href="/v"]')).toBeHidden();
     await query.press('Enter');
     await expect(page).toHaveURL(/\/404\.html$/);
 
-    await query.fill('Hornero OS');
-    await expect(status).toHaveText('Signal acquired: Hornero OS. Press Enter to open it.');
+    await query.fill('HorneroOS/hornero-os');
+    await expect(status).toHaveText('Signal acquired: HorneroOS. Press Enter to open it.');
     await expect(horneroOs.locator('xpath=..')).toHaveAttribute('data-exact-match', 'true');
     expect(await horneroOs.locator('xpath=..').evaluate((entry) => entry.getAnimations())).toHaveLength(0);
     await query.press('Enter');
@@ -62,13 +62,13 @@ test.describe('404 signal finder', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/404.html');
 
-    const query = page.getByRole('searchbox', { name: 'Tune the lost signal' });
+    const query = page.getByRole('searchbox', { name: 'Find a route' });
     const entries = page.locator('[data-route-entry]');
     const status = page.locator('#lost-route-status');
     const originalCount = await entries.count();
 
     await query.fill('no-such-digital-nest-coordinate');
-    await expect(status).toHaveText('No destinations found. Clear the search to view every route.');
+    await expect(status).toHaveText('No matching routes found.');
     await expect(page.locator('[data-route-empty]')).toBeVisible();
     await expect(entries.filter({ visible: true })).toHaveCount(0);
 
@@ -84,7 +84,7 @@ test.describe('404 signal finder', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/404.html');
 
-    const query = page.getByRole('searchbox', { name: 'Tune the lost signal' });
+    const query = page.getByRole('searchbox', { name: 'Find a route' });
     await expect(query).toBeVisible();
     await query.fill('/create-awesome');
     await expect(page.locator('[data-route-entry] a[href="/create-awesome"]')).toBeVisible();

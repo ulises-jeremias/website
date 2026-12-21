@@ -15,64 +15,62 @@ async function readSource(path: string): Promise<string> {
 }
 
 describe('Synthwave Systems Atlas homepage', () => {
-  it('uses the immersive hero, flagship areas, evidence, and secondary exploration (#402)', async () => {
-    const homepage = await readSource('pages/index.astro');
+  it('uses the immersive hero, flagship areas, selected strip, evidence, and secondary exploration in EN and ES', async () => {
+    const [pageEn, pageEs, view] = await Promise.all([
+      readSource('pages/index.astro'),
+      readSource('pages/es/index.astro'),
+      readSource('features/home/components/HomePageView.astro'),
+    ]);
 
-    // The atlas is composed inside NestExplore (secondary exploration, #403).
-    expect(homepage).toContain("import NestExplore from '../features/home/components/NestExplore.astro'");
-    expect(homepage).toContain("import NestStatus from '../features/home/components/NestStatus.astro'");
-    expect(homepage).toContain("import AboutPanel from '../features/home/components/AboutPanel.astro'");
-    // The legacy six-project ledger is removed; FeaturedAreas is the primary surface.
-    expect(homepage).not.toContain('FeaturedProjectLedger');
-    // The hero no longer hosts the atlas — identity-first (#395).
-    expect(homepage).not.toContain('slot="atlas"');
-    expect(homepage).not.toMatch(/ProfileSection|CurrentlyBuilding|FeaturedWorlds|Strengths|OpenSourceProof|Contact/);
+    expect(pageEn).toContain('<HomePageView locale="en" />');
+    expect(pageEs).toContain('<HomePageView locale="es" />');
+    expect(view).toContain("import NestExplore from './NestExplore.astro'");
+    expect(view).toContain("import SelectedWorkStrip from './SelectedWorkStrip.astro'");
+    expect(view).toContain("import NestStatus from './NestStatus.astro'");
+    expect(view).toContain("import AboutPanel from './AboutPanel.astro'");
+    expect(view).not.toContain('FeaturedProjectLedger');
+    expect(view).not.toContain('slot="atlas"');
+    expect(view).not.toMatch(/ProfileSection|CurrentlyBuilding|FeaturedWorlds|Strengths|OpenSourceProof|Contact/);
+    // Zero extra <script> tags on Home.
+    expect(view).not.toContain('<script');
   });
 
   it('presents exactly four flagship areas as the first project-oriented section (#402)', async () => {
-    const homepage = await readSource('pages/index.astro');
+    const view = await readSource('features/home/components/HomePageView.astro');
     const data = await readSource('features/home/data/index.ts');
 
-    // FeaturedAreas renders immediately after the hero, before evidence panels
-    // and before the Digital Nest exploration (#403).
-    const heroIndex = homepage.indexOf('<Hero />');
-    const featuredIndex = homepage.indexOf('<FeaturedAreas />');
-    const evidenceIndex = homepage.indexOf('home-evidence');
-    const nestIndex = homepage.indexOf('<NestExplore />');
+    const heroIndex = view.indexOf('<Hero');
+    const featuredIndex = view.indexOf('<FeaturedAreas');
+    const selectedIndex = view.indexOf('<SelectedWorkStrip');
+    const evidenceIndex = view.indexOf('home-evidence');
+    const nestIndex = view.indexOf('<NestExplore');
     expect(featuredIndex).toBeGreaterThan(heroIndex);
-    expect(featuredIndex).toBeLessThan(evidenceIndex);
+    expect(selectedIndex).toBeGreaterThan(featuredIndex);
+    expect(evidenceIndex).toBeGreaterThan(selectedIndex);
     expect(nestIndex).toBeGreaterThan(evidenceIndex);
 
-    // Exactly four areas, derived from the portfolio taxonomy (#393) —
-    // not retyped: the home data imports the selector and maps visuals only.
     expect(data).toContain('getHomepagePortfolioAreas()');
     expect(data).not.toContain("proposition: 'Portable agentic capabilities");
-    const { getHomepagePortfolioAreas, portfolioAreas } = await import('@/data/portfolio');
-    const derived = getHomepagePortfolioAreas();
+    const { getLocalizedHomepagePortfolioAreas, portfolioAreas } = await import('@/data/portfolio');
+    const derived = getLocalizedHomepagePortfolioAreas('en');
     expect(derived).toHaveLength(4);
     expect(derived.map((area) => area.id)).toEqual(portfolioAreas.map((area) => area.id));
-    // Agentic entry carries the three stack members, not separate flagships.
     const agentic = derived.find((area) => area.id === 'agentic');
-    expect(agentic?.members).toBe('Agent Toolkit · Agentic Workstation · Agentic Harness');
-    // No stars/downloads popularity ranking.
+    expect(agentic?.members).toBe('Veasel Code · Agent Toolkit');
     expect(data).not.toMatch(/\d+\s+stars/i);
   });
 
   it('repositions Digital Nest as labeled secondary exploration with textual routes (#403)', async () => {
     const nest = await readSource('features/home/components/NestExplore.astro');
-    const homepage = await readSource('pages/index.astro');
+    const view = await readSource('features/home/components/HomePageView.astro');
 
-    // Labeled as an alternate visual map — not the primary taxonomy.
-    expect(nest).toContain('Explore the Digital Nest');
-    expect(nest).toContain('alternate visual map');
-    // Compact textual route list links every world.
+    expect(nest).toContain('nestExploreTitle');
+    expect(nest).toContain('nestExploreLead');
     expect(nest).toContain('nest-explore__routes');
     expect(nest).toContain('atlasWorlds.map');
-    // The atlas remains embedded (visual identity preserved).
-    expect(nest).toContain('<ProjectAtlas />');
-    // NestExplore appears after evidence panels in the homepage DOM.
-    const evidenceIndex = homepage.indexOf('home-evidence');
-    const nestIndex = homepage.indexOf('<NestExplore />');
+    expect(nest).toContain('<ProjectAtlas');
+    const evidenceIndex = view.indexOf('home-evidence');
+    const nestIndex = view.indexOf('<NestExplore');
     expect(nestIndex).toBeGreaterThan(evidenceIndex);
   });
 
@@ -80,8 +78,8 @@ describe('Synthwave Systems Atlas homepage', () => {
     const hero = await readSource('features/home/components/Hero.astro');
 
     expect(hero).toContain("from '@/data/profile");
-    expect(hero).toContain('heroKeywords');
-    expect(hero).toContain('<CurrentFocus />');
+    expect(hero).toContain('getHeroKeywords');
+    expect(hero).toContain('<CurrentFocus');
     expect(hero).toContain('<SynthwaveEnvironment');
     expect(hero).toMatch(/hero__name/);
     expect(hero).not.toMatch(/avatar\.png|placeholder-user/i);
@@ -90,41 +88,27 @@ describe('Synthwave Systems Atlas homepage', () => {
   it('derives the dated homepage focus beacon from canonical portfolio entries', async () => {
     const component = await readSource('features/home/components/CurrentFocus.astro');
     const data = await readSource('features/home/data/index.ts');
-    const { getHomepageCurrentFocus } = await import('@/data/portfolio');
+    const { getLocalizedHomepageCurrentFocus } = await import('@/data/portfolio');
 
     expect(data).toContain('getHomepageCurrentFocus()');
     expect(component).toContain('currentFocus.map');
     expect(component).toContain('<time datetime={item.verifiedAt}>');
-    expect(getHomepageCurrentFocus()).toEqual([
-      expect.objectContaining({
-        id: 'agent-toolkit',
-        path: '/agent-toolkit',
-        area: 'agentic',
-        text: 'Desktop workspace and session history',
-        verifiedAt: '2026-10-09',
-      }),
-      expect.objectContaining({
-        id: 'hornero-os',
-        path: '/hornero-os',
-        area: 'hornero',
-        text: 'Composition preview; no installable image yet',
-        verifiedAt: '2026-10-09',
-      }),
+    expect(getLocalizedHomepageCurrentFocus('en').map((item) => item.id)).toEqual([
+      'veasel',
+      'hornero-os',
+      'vlang-science',
+      'vulpi',
     ]);
   });
 
-  it('leads with developer-tooling positioning before Digital Nest exploration (#395)', async () => {
+  it('leads with personal portfolio positioning and localized CTAs before Digital Nest exploration (#395)', async () => {
     const hero = await readSource('features/home/components/Hero.astro');
 
-    // Positioning statement: concrete developer-tooling identity, not internal catalog.
-    expect(hero).toContain('I build developer tooling');
-    // Primary CTA leads to Work (/projects); secondary to GitHub.
-    expect(hero).toContain('href="/projects"');
-    expect(hero).toContain('Explore my work');
-    expect(hero).toContain('View on GitHub');
-    // CTA no longer anchors into the atlas — the atlas is secondary exploration.
+    expect(hero).toContain('dict.hero.pitch');
+    expect(hero).toContain("localizePath('/projects', resolvedLocale)");
+    expect(hero).toContain('dict.hero.primaryCta');
+    expect(hero).toContain('dict.hero.secondaryCta');
     expect(hero).not.toContain('href="#project-atlas"');
-    // No inventory counts or fake metrics in the hero.
     expect(hero).not.toMatch(/\d+\s+(skills|agents|loops|stars|downloads)/i);
   });
 
@@ -161,12 +145,9 @@ describe('Synthwave Systems Atlas homepage', () => {
   });
 
   it('includes the factual responsibility topology with a structured fallback', async () => {
-    const home = await readSource('pages/index.astro');
+    const home = await readSource('features/home/components/HomePageView.astro');
     const topology = await readSource('shared/components/ResponsibilityTopology.astro');
 
-    // The Personal DX topology is out of the top-level flagship classification (#402);
-    // responsibility boundaries live textually in /agentic. The component remains
-    // available for Personal DX stories.
     expect(home).not.toContain('ResponsibilityTopology');
     expect(topology).toContain('aria-hidden="true"');
     expect(topology).toContain('class="dx-topology__structured"');
@@ -208,15 +189,11 @@ describe('Synthwave Systems Atlas homepage', () => {
   });
 
   it('keeps the legacy six-project ledger out of the homepage hierarchy (#402)', async () => {
-    // The old featuredWorlds-based "Recent Projects" ledger reintroduced the
-    // flat world hierarchy below the four-area section. Decision (documented
-    // in #402): removed — Featured Work + Work page + Digital Nest cover it.
-    const homepage = await readSource('pages/index.astro');
-    expect(homepage).not.toContain('FeaturedProjectLedger');
+    const view = await readSource('features/home/components/HomePageView.astro');
+    expect(view).not.toContain('FeaturedProjectLedger');
     const data = await readSource('features/home/data/index.ts');
     expect(data).not.toContain('featuredProjectLedger');
-    // The four-area section remains the primary project surface.
-    expect(homepage).toContain('<FeaturedAreas />');
+    expect(view).toContain('<FeaturedAreas');
   });
 
   it('applies chrome-text and recomposes the atlas for mobile and reduced motion', async () => {

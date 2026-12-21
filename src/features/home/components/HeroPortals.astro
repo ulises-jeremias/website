@@ -1,8 +1,19 @@
 ---
-import { currentFocus, featuredAreas } from '../data/index.js';
+import { getCurrentFocus, getFeaturedAreas } from '../data/index.js';
 import Icon from '@/shared/components/Icon.astro';
 import type { PortfolioArea } from '@/data/portfolio.js';
 import type { IconName } from '@/shared/components/Icon.astro';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath } from '@/i18n/utils.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const featuredAreas = getFeaturedAreas(resolvedLocale);
+const currentFocus = getCurrentFocus(resolvedLocale);
 
 const accentTokens = {
   magenta: 'var(--nest-magenta)',
@@ -21,12 +32,17 @@ const portalIcons = {
 } satisfies Record<PortfolioArea, IconName>;
 
 const currentFocusAreas = new Set<string>(currentFocus.map((item) => item.area));
+const headingLabel = resolvedLocale === 'es' ? 'Destinos del portafolio' : 'Portfolio destinations';
+const countLabel = resolvedLocale === 'es' ? 'áreas' : 'areas';
+const navAria = resolvedLocale === 'es' ? 'Trabajo destacado' : 'Featured work';
 ---
 
-<nav class="hero-portals" aria-label="Featured work">
+<nav class="hero-portals" aria-label={navAria}>
   <p class="hero-portals__heading">
-    <span>Portfolio destinations</span>
-    <span class="hero-portals__count">{String(featuredAreas.length).padStart(2, '0')} areas</span>
+    <span>{headingLabel}</span>
+    <span class="hero-portals__count">
+      {String(featuredAreas.length).padStart(2, '0')} {countLabel}
+    </span>
   </p>
   <ol class="hero-portals__list">
     {featuredAreas.map((area) => (
@@ -37,7 +53,7 @@ const currentFocusAreas = new Set<string>(currentFocus.map((item) => item.area))
       >
         <a class="hero-portals__link" href={area.path} data-area={area.id}>
           <span class="hero-portals__icon" aria-hidden="true">
-            <Icon name={portalIcons[area.id]} size={20} />
+            <Icon name={portalIcons[area.id as PortfolioArea]} size={20} />
           </span>
           <span class="hero-portals__copy">
             <span class="hero-portals__lens">{area.lens}</span>

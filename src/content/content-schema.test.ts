@@ -18,6 +18,7 @@ const blogSchema = z.object({
   updatedDate: z.coerce.date().optional(),
   ogImage: z.string().startsWith('/').optional(),
   ogImageAlt: z.string().min(1).optional(),
+  lang: z.enum(['en', 'es']).default('en'),
   draft: z.boolean().default(false),
 });
 
@@ -33,6 +34,7 @@ describe('blog collection schema', () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.draft).toBe(false);
+      expect(result.data.lang).toBe('en');
       expect(result.data.pubDate).toBeInstanceOf(Date);
     }
   });
@@ -99,5 +101,14 @@ describe('blog collection schema', () => {
     if (result.success) {
       expect(result.data.updatedDate).toBeInstanceOf(Date);
     }
+  });
+
+  it('accepts es lang and rejects unsupported locales', () => {
+    const esResult = blogSchema.safeParse({ ...validEntry, lang: 'es' });
+    expect(esResult.success).toBe(true);
+    if (esResult.success) {
+      expect(esResult.data.lang).toBe('es');
+    }
+    expect(blogSchema.safeParse({ ...validEntry, lang: 'fr' }).success).toBe(false);
   });
 });

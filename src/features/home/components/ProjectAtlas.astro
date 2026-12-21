@@ -1,15 +1,18 @@
 ---
-import { atlasWorlds } from '../data/index.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath } from '@/i18n/utils.js';
+import { getAtlasWorlds } from '../data/index.js';
 import AtlasConnections from './AtlasConnections.astro';
 import ProjectWorld from './ProjectWorld.astro';
 
-/**
- * Reference homepage order (also encoded in project-worlds priorities):
- * Dotfiles → Toolkit → Workstation → V → Create Awesome → Community → Blog → Projects → OSS
- *
- * Offset classes create depth on desktop; they are neutralized on mobile
- * in favor of a vertical journey composition.
- */
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const atlasWorlds = getAtlasWorlds(resolvedLocale);
+
 const offsetClasses = ['atlas-world--rise', 'atlas-world--mid', 'atlas-world--drop'] as const;
 
 const scaleFor = (id: string): 'lg' | 'md' | 'sm' => {
@@ -17,6 +20,12 @@ const scaleFor = (id: string): 'lg' | 'md' | 'sm' => {
   if (id === 'blog' || id === 'open-source') return 'sm';
   return 'md';
 };
+
+const eyebrow = resolvedLocale === 'es' ? 'Mundos del Proyecto' : 'Project Worlds';
+const guide =
+  resolvedLocale === 'es'
+    ? 'Superficies de construcción primero → taller, notas, archivo y evidencia completan el mapa.'
+    : 'Build surfaces first → workshop, notes, archive, and evidence complete the route.';
 ---
 
 <section
@@ -29,7 +38,7 @@ const scaleFor = (id: string): 'lg' | 'md' | 'sm' => {
     <div class="project-atlas__label">
       <span class="project-atlas__label-rule" aria-hidden="true"></span>
       <p id="project-atlas-title" class="project-atlas__eyebrow text-glow-accent">
-        Project Worlds
+        {eyebrow}
       </p>
       <span class="project-atlas__label-rule project-atlas__label-rule--flip" aria-hidden="true"></span>
     </div>
@@ -37,7 +46,7 @@ const scaleFor = (id: string): 'lg' | 'md' | 'sm' => {
   </header>
 
   <p id="project-atlas-guide" class="project-atlas__guide">
-    Build surfaces first → workshop, notes, archive, and evidence complete the route.
+    {guide}
   </p>
 
   <div class="project-atlas__stage">

@@ -1,11 +1,22 @@
 ---
-import { nestStack, nestStatus } from '../data/index.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, t } from '@/i18n/utils.js';
+import { getNestStatus, nestStack } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const nestStatus = getNestStatus(resolvedLocale);
 ---
 
 <section class="nest-status neon-frame clip-corner" aria-labelledby="nest-status-title">
   <header class="nest-status__header">
     <h2 id="nest-status-title" class="nest-status__eyebrow text-glow-accent">
-      Digital Nest Status
+      {dict.home.statusTitle}
     </h2>
     <span class="nest-status__rule" aria-hidden="true"></span>
   </header>

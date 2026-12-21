@@ -8,25 +8,32 @@
  * and reads correctly with screen readers.
  */
 import type { PortfolioEntry } from '@/data/portfolio.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, t } from '@/i18n/utils.js';
 
 interface Props {
   entry: PortfolioEntry;
   /** Heading level for the accessible label; defaults to h3 semantics via aria-label only. */
   label?: string;
+  locale?: Locale;
 }
 
-const { entry, label = `Contextual proof for ${entry.title}` } = Astro.props as Props;
+const { entry, label, locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const resolvedLabel =
+  label ?? (resolvedLocale === 'es' ? `Evidencia contextual de ${entry.title}` : `Contextual proof for ${entry.title}`);
 const lines = entry.proofLines;
 ---
 
 {lines.length > 0 && (
-  <ul class="proof-strip" aria-label={label}>
+  <ul class="proof-strip" aria-label={resolvedLabel}>
     {lines.map((line) => (
       <li class="proof-strip__line" data-proof-kind={line.kind}>
         <span class="proof-strip__text">{line.text}</span>
         {line.verifiedAt && (
           <time class="proof-strip__date" datetime={line.verifiedAt}>
-            verified {line.verifiedAt}
+            {dict.portfolio.verifiedPrefix} {line.verifiedAt}
           </time>
         )}
       </li>

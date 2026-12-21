@@ -1,20 +1,52 @@
 ---
-import { narrativeSections, dotfilesMeta } from '../data/index.js';
+import type { Locale } from '@/i18n/types.js';
+import { dotfilesMeta, getLocalizedNarrativeSections } from '../data/index.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const sections = getLocalizedNarrativeSections(locale);
+const copy =
+  locale === 'es'
+    ? {
+        eyebrow: 'Historia del proyecto',
+        title: 'Construí el nido, no lo copies',
+        quote: 'Como el hornero, construí tu nido digital: sólido, claro y adaptado a tu flujo.',
+        ariaFacts: 'Hechos clave verificados en el repositorio',
+        facts: [
+          { num: 'diff', label: 'revisar antes de aplicar' },
+          { num: 'opt-in', label: 'sin aplicación automática' },
+          { num: 'aislado', label: 'HOME + XDG temporales en pruebas' },
+        ],
+      }
+    : {
+        eyebrow: 'Narrative',
+        title: 'Build the nest, don’t copy it',
+        quote: dotfilesMeta.quote,
+        ariaFacts: 'Key facts verified against upstream HEAD',
+        facts: [
+          { num: 'diff', label: 'review before apply' },
+          { num: 'opt-in', label: 'no automatic apply' },
+          { num: 'isolated', label: 'temporary HOME + XDG for tests' },
+        ],
+      };
 ---
 
 <section class="dotfiles-narrative" aria-labelledby="narrative-title">
   <header class="dotfiles-narrative__header">
-    <p class="dotfiles-narrative__eyebrow">Narrative</p>
+    <p class="dotfiles-narrative__eyebrow">{copy.eyebrow}</p>
     <h2 id="narrative-title" class="dotfiles-narrative__title">
-      Build the nest, don’t copy it
+      {copy.title}
     </h2>
     <blockquote class="dotfiles-narrative__quote">
-      <p>“{dotfilesMeta.quote}”</p>
+      <p>“{copy.quote}”</p>
     </blockquote>
   </header>
 
   <div class="dotfiles-narrative__grid">
-    {narrativeSections.map((section) => (
+    {sections.map((section) => (
       <article class="dotfiles-narrative__card" aria-labelledby={`narrative-${section.id}`}>
         <h3 id={`narrative-${section.id}`} class="dotfiles-narrative__card-title">
           {section.title}
@@ -26,19 +58,13 @@ import { narrativeSections, dotfilesMeta } from '../data/index.js';
     ))}
   </div>
 
-  <div class="dotfiles-narrative__facts" role="list" aria-label="Key facts verified against upstream HEAD">
-    <div class="dotfiles-narrative__fact" role="listitem">
-      <span class="dotfiles-narrative__fact-number">diff</span>
-      <span class="dotfiles-narrative__fact-label">review before apply</span>
-    </div>
-    <div class="dotfiles-narrative__fact" role="listitem">
-      <span class="dotfiles-narrative__fact-number">opt-in</span>
-      <span class="dotfiles-narrative__fact-label">no automatic apply</span>
-    </div>
-    <div class="dotfiles-narrative__fact" role="listitem">
-      <span class="dotfiles-narrative__fact-number">isolated</span>
-      <span class="dotfiles-narrative__fact-label">temporary HOME + XDG for tests</span>
-    </div>
+  <div class="dotfiles-narrative__facts" role="list" aria-label={copy.ariaFacts}>
+    {copy.facts.map((fact) => (
+      <div class="dotfiles-narrative__fact" role="listitem">
+        <span class="dotfiles-narrative__fact-number">{fact.num}</span>
+        <span class="dotfiles-narrative__fact-label">{fact.label}</span>
+      </div>
+    ))}
   </div>
 </section>
 

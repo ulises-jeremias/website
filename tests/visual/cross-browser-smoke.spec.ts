@@ -17,6 +17,21 @@ const routes = [
   '/hornero-os/',
   '/sponsor/',
   '/404.html',
+  '/es/',
+  '/es/about/',
+  '/es/agentic/',
+  '/es/dotfiles/',
+  '/es/agentic-workstation/',
+  '/es/agent-toolkit/',
+  '/es/v/',
+  '/es/create-awesome/',
+  '/es/community/',
+  '/es/blog/',
+  '/es/projects/',
+  '/es/open-source/',
+  '/es/agentic-harness/',
+  '/es/hornero-os/',
+  '/es/sponsor/',
 ];
 
 const viewports = [

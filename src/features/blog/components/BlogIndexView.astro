@@ -1,0 +1,154 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import EmptyDesk from './EmptyDesk.astro';
+import { formatBlogDate } from '../lib/format-date';
+import { localizePath, t, type Locale } from '@/i18n';
+import '@/styles/blog.css';
+
+export interface Props {
+  locale?: Locale;
+  posts: CollectionEntry<'blog'>[];
+}
+
+const { locale = 'en', posts } = Astro.props;
+const isEs = locale === 'es';
+const dict = t(locale);
+const hasPosts = posts.length > 0;
+---
+
+<div class="blog-page">
+  <div class="blog-page__inner">
+    <p class="blog-page__nav">
+      <a href={localizePath('/', locale)}>← Digital Nest</a>
+      <span class="blog-page__nav-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href="/rss.xml">RSS</a>
+    </p>
+    <header class="blog-page__masthead">
+      <div class="blog-page__masthead-copy">
+        <p class="blog-page__kicker">{dict.blog.eyebrow}</p>
+        <h1 class="blog-page__title">{dict.blog.title}</h1>
+        <p class="blog-page__lead">{dict.blog.lead}</p>
+      </div>
+      <aside
+        class="blog-page__contract"
+        aria-label={isEs ? 'Contrato de publicación del blog' : 'Field Notes publication contract'}
+      >
+        <p>{isEs ? 'Contrato editorial' : 'Publication contract'}</p>
+        <dl>
+          <div>
+            <dt>{isEs ? 'Temas' : 'Topics'}</dt>
+            <dd>{isEs ? 'agentes · DX · V · Linux · OSS' : 'agents · DX · V · Linux · OSS'}</dd>
+          </div>
+          <div>
+            <dt>{isEs ? 'Fuente' : 'Source'}</dt>
+            <dd>{isEs ? 'trabajo publicado' : 'shipped work'}</dd>
+          </div>
+          <div>
+            <dt>{isEs ? 'Estado' : 'Status'}</dt>
+            <dd>
+              {hasPosts
+                ? isEs
+                  ? `${posts.length} publicados`
+                  : `${posts.length} published`
+                : isEs
+                  ? 'escritorio abierto'
+                  : 'desk open'}
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </header>
+
+    {hasPosts ? (
+      <ul class="blog-list">
+        {posts.map((post) => (
+          <li class="blog-list__item">
+            <a class="blog-list__link" href={localizePath(`/blog/${post.id}/`, locale)}>
+              <h2 class="blog-list__title">{post.data.title}</h2>
+              <p class="blog-list__meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatBlogDate(post.data.pubDate, 'short', locale)}
+                </time>
+              </p>
+              <p class="blog-list__desc">{post.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="blog-empty">
+        <EmptyDesk locale={locale} />
+        <div class="blog-empty__copy">
+          <h2>{dict.blog.emptyTitle}</h2>
+          <p>{dict.blog.emptyBody}</p>
+          <details class="blog-path">
+            <summary>{isEs ? 'Rastrear el camino de publicación' : 'Trace the publication path'}</summary>
+            <div class="blog-path__body">
+              <p class="blog-path__eyebrow">
+                {isEs ? 'Ruta editorial · explicativa, no en vivo' : 'Editorial path · explanatory, not live'}
+              </p>
+              <div class="blog-path__track" aria-hidden="true">
+                <span></span>
+              </div>
+              <ol class="blog-path__steps">
+                <li>
+                  <span class="blog-path__index" aria-hidden="true">
+                    01
+                  </span>
+                  <strong>{isEs ? 'El trabajo se publica' : 'Work ships'}</strong>
+                  <span>
+                    {isEs
+                      ? 'Un sistema real queda listo para aprender de él.'
+                      : 'A real system is ready to learn from.'}
+                  </span>
+                </li>
+                <li>
+                  <span class="blog-path__index" aria-hidden="true">
+                    02
+                  </span>
+                  <strong>{isEs ? 'Se verifican las fuentes' : 'Sources check out'}</strong>
+                  <span>
+                    {isEs ? 'Cada afirmación y ejemplo tiene evidencia.' : 'Claims and examples have evidence.'}
+                  </span>
+                </li>
+                <li>
+                  <span class="blog-path__index" aria-hidden="true">
+                    03
+                  </span>
+                  <strong>{isEs ? 'Llega una nota' : 'A note lands'}</strong>
+                  <span>{isEs ? 'El artículo se suma a Notas de Campo.' : 'The write-up joins Field Notes.'}</span>
+                </li>
+              </ol>
+            </div>
+          </details>
+          <p class="blog-empty__elsewhere">
+            <a href="/rss.xml">{isEs ? 'Suscribite por RSS' : 'Subscribe via RSS'}</a>
+            {isEs ? ' para recibir la primera entrada cuando salga.' : ' to get the first entry when it ships.'}
+          </p>
+          <aside
+            class="blog-empty__routes"
+            aria-label={isEs ? 'Explorar trabajo actual' : 'Explore current work elsewhere'}
+          >
+            <p class="blog-empty__routes-title">{isEs ? 'Explorar el trabajo actual' : 'Explore the current work'}</p>
+            <ul>
+              <li>
+                <a href={localizePath('/projects', locale)}>{dict.nav.projects}</a>
+                <span>{isEs ? 'sistemas y estado actual' : 'systems and outcomes'}</span>
+              </li>
+              <li>
+                <a href={localizePath('/open-source', locale)}>{dict.nav.openSource}</a>
+                <span>{isEs ? 'contribuciones y procedencia' : 'contributions and provenance'}</span>
+              </li>
+              <li>
+                <a href={localizePath('/community', locale)}>{dict.nav.community}</a>
+                <span>{isEs ? 'preguntas y coordinación' : 'questions and coordination'}</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    )}
+  </div>
+</div>

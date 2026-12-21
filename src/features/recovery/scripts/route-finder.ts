@@ -37,7 +37,8 @@
 
         entry.setAttribute('data-exact-match', 'true');
         const label = link.querySelector('strong')?.textContent?.trim() ?? 'Destination';
-        liveRegion.textContent = `Signal acquired: ${label}. Press Enter to open it.`;
+        const acquiredTemplate = finder.dataset.acquiredTemplate ?? 'Signal acquired: {label}. Press Enter to open it.';
+        liveRegion.textContent = acquiredTemplate.replace('{label}', label);
 
         if (link.href !== lastAcquiredHref && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           entry.animate(
@@ -51,13 +52,17 @@
 
         lastAcquiredHref = link.href;
       } else if (needle && visibleEntries.length === 0) {
-        liveRegion.textContent = 'No destinations found. Clear the search to view every route.';
+        liveRegion.textContent =
+          finder.dataset.emptyStatus ?? 'No destinations found. Clear the search to view every route.';
         lastAcquiredHref = '';
       } else if (needle) {
-        liveRegion.textContent = `${visibleEntries.length} destinations remain. Refine the signal to one route.`;
+        const manyTemplate =
+          finder.dataset.manyTemplate ?? '{count} destinations remain. Refine the signal to one route.';
+        liveRegion.textContent = manyTemplate.replace('{count}', String(visibleEntries.length));
         lastAcquiredHref = '';
       } else {
-        liveRegion.textContent = `Search is ready for ${entries.length} verified destinations.`;
+        const readyTemplate = finder.dataset.readyTemplate ?? 'Search is ready for {count} verified destinations.';
+        liveRegion.textContent = readyTemplate.replace('{count}', String(entries.length));
         lastAcquiredHref = '';
       }
     };

@@ -1,8 +1,19 @@
 ---
-import { contributionOpportunities, interestFilters } from '../data/index.js';
+import { getLocalizedCommunityData } from '../data/index.js';
+import { getLocaleFromPath, t, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const isEs = resolvedLocale === 'es';
+const dict = t(resolvedLocale);
+const data = getLocalizedCommunityData(resolvedLocale);
 
 const opsJson = JSON.stringify(
-  contributionOpportunities.map((op) => ({
+  data.contributionOpportunities.map((op) => ({
     id: op.id,
     interests: op.interests,
   })),
@@ -18,18 +29,22 @@ const opsJson = JSON.stringify(
   data-ops={opsJson}
 >
   <header class="cm-explore__header">
-    <p class="cm-explore__eyebrow">Contribute</p>
+    <p class="cm-explore__eyebrow">{isEs ? 'Contribuir' : 'Contribute'}</p>
     <h2 id="cm-explore-title" class="cm-explore__title">
-      Explore by interest
+      {dict.community.contributionTitle}
     </h2>
-    <p class="cm-explore__lead">Filter across Digital Nest worlds and Create Awesome orgs.</p>
+    <p class="cm-explore__lead">
+      {isEs
+        ? 'Filtra entre proyectos de Digital Nest y las organizaciones de Create Awesome.'
+        : 'Filter across Digital Nest worlds and Create Awesome orgs.'}
+    </p>
   </header>
 
-  <div class="cm-explore__filters" role="group" aria-label="Interest filters">
+  <div class="cm-explore__filters" role="group" aria-label={isEs ? 'Filtros por interés' : 'Interest filters'}>
     <button type="button" class="cm-explore__chip" data-cm-filter="all" aria-pressed="true" disabled>
-      All
+      {isEs ? 'Todo' : 'All'}
     </button>
-    {interestFilters.map((filter) => (
+    {data.interestFilters.map((filter) => (
       <button
         type="button"
         class="cm-explore__chip"
@@ -43,8 +58,8 @@ const opsJson = JSON.stringify(
     ))}
   </div>
 
-  <ul class="cm-explore__ops" aria-label="Contribution opportunities">
-    {contributionOpportunities.map((op) => (
+  <ul class="cm-explore__ops" aria-label={isEs ? 'Oportunidades de contribución' : 'Contribution opportunities'}>
+    {data.contributionOpportunities.map((op) => (
       <li class="cm-explore__op" data-cm-op={op.id}>
         <div class="cm-explore__op-main">
           <h3 class="cm-explore__op-title">{op.title}</h3>
@@ -58,7 +73,9 @@ const opsJson = JSON.stringify(
   </ul>
 
   <p class="cm-explore__hint" data-cm-explore-hint aria-live="polite">
-    Filter illuminates plaza stations above. Pick an interest to focus the workshop.
+    {isEs
+      ? 'El filtro ilumina las estaciones de la plaza arriba. Elige un interés para enfocar el taller.'
+      : 'Filter illuminates plaza stations above. Pick an interest to focus the workshop.'}
   </p>
 </section>
 

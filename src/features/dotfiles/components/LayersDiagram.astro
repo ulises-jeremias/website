@@ -1,20 +1,17 @@
 ---
-import { dotfilesLayers } from '../data/index.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocalizedDotfilesLayers } from '../data/index.js';
 
 interface Props {
   /** When true, omit section chrome — parent supplies title/inspector. */
   compact?: boolean;
+  locale?: Locale;
 }
 
-const { compact = true } = Astro.props;
+const { compact = true, locale = 'en' } = Astro.props as Props;
 
-const ordered = [...dotfilesLayers].reverse();
+const ordered = [...getLocalizedDotfilesLayers(locale)].reverse();
 
-/**
- * Isometric slab palette, lit from the surface down: each deeper slab sits in
- * the shadow of the one above, so the value progression encodes stack depth.
- * Keyed by layer id; unknown ids fall back to the data color as a flat slab.
- */
 const slabPalette: Record<string, { front: string; top: string; side: string }> = {
   shell: { front: '#552b3d', top: '#7d4258', side: '#3a1e2a' },
   compositor: { front: '#4a2534', top: '#6f3a4e', side: '#321a24' },

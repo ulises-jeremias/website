@@ -1,0 +1,375 @@
+---
+import type { CanonicalStatus, Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+import { isExternalHref } from '@/data/routes.js';
+import ProjectStatusBadge from './ProjectStatusBadge.astro';
+
+export interface ProjectEchoMedia {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  credit?: string;
+}
+
+export interface Props {
+  aestheticId: string;
+  title: string;
+  eyebrow?: string;
+  summary: string;
+  role?: string;
+  status: CanonicalStatus;
+  isArchived?: boolean;
+  repoOnly?: boolean;
+  locale?: Locale;
+  websiteUrl?: string;
+  repoUrl?: string;
+  caseStudyHref?: string;
+  successor?: { label: string; url: string };
+  media?: ProjectEchoMedia;
+  tags?: readonly string[];
+  priorityMedia?: boolean;
+}
+
+const {
+  aestheticId,
+  title,
+  eyebrow,
+  summary,
+  role,
+  status,
+  isArchived = false,
+  repoOnly = false,
+  locale,
+  websiteUrl,
+  repoUrl,
+  caseStudyHref,
+  successor,
+  media,
+  tags = [],
+  priorityMedia = false,
+} = Astro.props as Props;
+
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const localizedCaseStudy = caseStudyHref
+  ? isExternalHref(caseStudyHref)
+    ? caseStudyHref
+    : localizePath(caseStudyHref, resolvedLocale)
+  : undefined;
+const successorExternal = successor ? isExternalHref(successor.url) : false;
+const successorHref = successor
+  ? successorExternal
+    ? successor.url
+    : localizePath(successor.url, resolvedLocale)
+  : undefined;
+const isSvgMedia = media?.src.endsWith('.svg') ?? false;
+---
+
+<article class="project-echo-card" data-project-aesthetic={aestheticId} data-testid="project-echo-card">
+  {media && (
+    <figure class:list={['project-echo-card__media', { 'project-echo-card__media--mark': isSvgMedia }]}>
+      <img
+        src={media.src}
+        width={media.width}
+        height={media.height}
+        alt={media.alt}
+        loading={priorityMedia ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+      {media.credit && <figcaption class="project-echo-card__credit">{media.credit}</figcaption>}
+    </figure>
+  )}
+
+  <div class="project-echo-card__body">
+    <div class="project-echo-card__top">
+      {eyebrow && <p class="project-echo-card__eyebrow">{eyebrow}</p>}
+      <ProjectStatusBadge status={status} isArchived={isArchived} repoOnly={repoOnly} locale={resolvedLocale} compact />
+    </div>
+
+    <h3 class="project-echo-card__title">{title}</h3>
+    {role && <p class="project-echo-card__role">{role}</p>}
+    <p class="project-echo-card__summary">{summary}</p>
+
+    {tags.length > 0 && (
+      <ul class="project-echo-card__tags" aria-label={title}>
+        {tags.slice(0, 4).map((tag) => (
+          <li>#{tag}</li>
+        ))}
+      </ul>
+    )}
+
+    <div class="project-echo-card__actions">
+      {websiteUrl && (
+        <a
+          class="project-echo-card__btn project-echo-card__btn--primary"
+          href={websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{dict.statuses.visitSite}</span>
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only"> {dict.shell.opensInNewTab}</span>
+        </a>
+      )}
+      {successor && successorHref && (
+        <a
+          class="project-echo-card__btn project-echo-card__btn--successor"
+          href={successorHref}
+          target={successorExternal ? '_blank' : undefined}
+          rel={successorExternal ? 'noopener noreferrer' : undefined}
+        >
+          <span>
+            {dict.statuses.goToSuccessor}: {successor.label}
+          </span>
+          {successorExternal && (
+            <>
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only"> {dict.shell.opensInNewTab}</span>
+            </>
+          )}
+        </a>
+      )}
+      {localizedCaseStudy && (
+        <a class="project-echo-card__btn project-echo-card__btn--ghost" href={localizedCaseStudy}>
+          <span>{dict.statuses.readCaseStudy}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+      {repoUrl && (
+        <a
+          class="project-echo-card__btn project-echo-card__btn--ghost"
+          href={repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{dict.statuses.viewRepo}</span>
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only"> {dict.shell.opensInNewTab}</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-echo-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-inline-size: 0;
+    border: 1px solid var(--echo-border, color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 40%, transparent));
+    border-block-start: 2px solid var(--echo-accent, var(--nest-cyan));
+    background: var(--echo-surface, color-mix(in srgb, var(--nest-midnight-900) 94%, transparent));
+    clip-path: var(
+      --clip-corner-md,
+      polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))
+    );
+    transition:
+      border-color var(--motion-duration-fast, 140ms) ease,
+      box-shadow var(--motion-duration-fast, 140ms) ease;
+  }
+
+  .project-echo-card:is(:hover, :focus-within) {
+    border-color: var(--echo-accent, var(--nest-cyan));
+    box-shadow: 0 0 22px -6px color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 42%, transparent);
+  }
+
+  .project-echo-card__media {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 5%, #040212);
+    border-block-end: 1px solid color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 22%, transparent);
+  }
+
+  .project-echo-card__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .project-echo-card__media--mark {
+    display: grid;
+    place-items: center;
+    padding: 1.25rem;
+    background:
+      radial-gradient(
+        circle at 50% 48%,
+        color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 14%, transparent),
+        transparent 68%
+      ),
+      #060814;
+  }
+
+  .project-echo-card__media--mark img {
+    inline-size: auto;
+    block-size: min(100%, 7.5rem);
+    max-inline-size: 7.5rem;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .project-echo-card__credit {
+    position: absolute;
+    inset-inline-end: 0.45rem;
+    inset-block-end: 0.4rem;
+    padding: 0.14rem 0.42rem;
+    background: rgb(4 2 18 / 0.84);
+    border: 1px solid color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 28%, transparent);
+    color: var(--nest-text-muted);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+  }
+
+  .project-echo-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-inline-size: 0;
+    padding: 1rem 1.05rem 1.1rem;
+  }
+
+  .project-echo-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .project-echo-card__eyebrow {
+    margin: 0;
+    color: var(--echo-accent, var(--nest-cyan));
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .project-echo-card__title {
+    margin: 0;
+    color: var(--nest-paper);
+    font-family: var(--font-display, sans-serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .project-echo-card__role {
+    margin: -0.2rem 0 0;
+    color: var(--echo-secondary, var(--nest-pink));
+    font-family: var(--font-mono, monospace);
+    font-size: 0.74rem;
+    line-height: 1.4;
+  }
+
+  .project-echo-card__summary {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.87rem;
+    line-height: 1.55;
+  }
+
+  .project-echo-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-faint);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+  }
+
+  .project-echo-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.65rem;
+    margin-block-start: auto;
+    padding-block-start: 0.35rem;
+  }
+
+  .project-echo-card__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-block-size: var(--touch-min, 44px);
+    padding: 0.42rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 42%, transparent);
+    color: var(--nest-paper);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    clip-path: var(
+      --clip-corner-sm,
+      polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))
+    );
+    transition:
+      background-color var(--motion-duration-fast, 140ms) ease,
+      border-color var(--motion-duration-fast, 140ms) ease,
+      color var(--motion-duration-fast, 140ms) ease;
+  }
+
+  .project-echo-card__btn--primary {
+    background: color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 16%, var(--nest-midnight-950));
+    border-color: var(--echo-accent, var(--nest-cyan));
+    color: var(--nest-paper);
+  }
+
+  .project-echo-card__btn--primary:hover,
+  .project-echo-card__btn--primary:focus-visible {
+    background: color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 28%, var(--nest-midnight-950));
+  }
+
+  .project-echo-card__btn--successor {
+    background: color-mix(in srgb, var(--nest-amber, #f2b749) 14%, var(--nest-midnight-950));
+    border-color: color-mix(in srgb, var(--nest-amber, #f2b749) 55%, transparent);
+    color: #fde68a;
+  }
+
+  .project-echo-card__btn--ghost {
+    border-color: color-mix(in srgb, var(--nest-paper) 22%, transparent);
+    color: var(--echo-secondary, var(--nest-cyan));
+  }
+
+  .project-echo-card__btn--ghost:hover,
+  .project-echo-card__btn--ghost:focus-visible {
+    border-color: var(--echo-secondary, var(--nest-cyan));
+    color: var(--nest-paper);
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-echo-card,
+    .project-echo-card__btn {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .project-echo-card,
+    .project-echo-card__btn {
+      border-color: CanvasText;
+    }
+  }
+</style>

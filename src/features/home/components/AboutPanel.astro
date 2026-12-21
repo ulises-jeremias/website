@@ -1,5 +1,18 @@
 ---
-import { profile } from '@/data/profile.js';
+import { getLocalizedProfile } from '@/data/profile.js';
+import type { Locale } from '@/i18n/types.js';
+import { getLocaleFromPath, localizePath, t } from '@/i18n/utils.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props as Props;
+const resolvedLocale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const dict = t(resolvedLocale);
+const localizedProfile = getLocalizedProfile(resolvedLocale);
+const aboutHref = localizePath('/about', resolvedLocale);
+const rolesHeading = resolvedLocale === 'es' ? 'Roles y foco' : 'Roles & focus';
 ---
 
 <section class="about-panel neon-frame clip-corner" aria-labelledby="about-panel-title">
@@ -9,19 +22,19 @@ import { profile } from '@/data/profile.js';
     <span class="about-panel__slash" aria-hidden="true">
       /
     </span>{' '}
-    About Ulises
+    {dict.home.aboutTitle}
   </p>
   <h2 id="about-panel-title" class="sr-only">
-    {profile.displayName}
+    {localizedProfile.displayName}
   </h2>
 
   <div class="about-panel__body">
-    <p class="about-panel__bio">{profile.bio}</p>
-    <p class="about-panel__summary">{profile.summary}</p>
+    <p class="about-panel__bio">{localizedProfile.bio}</p>
+    <p class="about-panel__summary">{localizedProfile.summary}</p>
     <div class="about-panel__more">
-      <h3 class="about-panel__label">Roles &amp; focus</h3>
+      <h3 class="about-panel__label">{rolesHeading}</h3>
       <ul class="about-panel__roles">
-        {profile.roles.slice(0, 3).map((role) => (
+        {localizedProfile.roles.slice(0, 4).map((role) => (
           <li>
             <strong>{role.label}</strong>
             {role.organization && (
@@ -31,6 +44,7 @@ import { profile } from '@/data/profile.js';
                 {role.href ? (
                   <a href={role.href} target="_blank" rel="noopener noreferrer">
                     {role.organization}
+                    <span class="sr-only"> {dict.shell.opensInNewTab}</span>
                   </a>
                 ) : (
                   <span>{role.organization}</span>
@@ -40,8 +54,8 @@ import { profile } from '@/data/profile.js';
           </li>
         ))}
       </ul>
-      <a class="about-panel__cta" href="/about">
-        Read the full trajectory <span aria-hidden="true">→</span>
+      <a class="about-panel__cta" href={aboutHref}>
+        {dict.home.aboutCta} <span aria-hidden="true">→</span>
       </a>
     </div>
   </div>

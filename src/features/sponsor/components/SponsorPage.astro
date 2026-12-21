@@ -11,19 +11,35 @@
 import {
   GITHUB_SPONSORS_URL,
   getActiveSponsors,
+  getLocalizedSponsorshipAreas,
+  getLocalizedSponsorshipModes,
+  getLocalizedSponsorshipPrinciples,
+  getLocalizedSupportUses,
   getMetricsAsOf,
   getPartnershipMailto,
   getPastSponsors,
   getSponsorLinkRel,
   sponsorMetrics,
-  sponsorshipAreas,
-  sponsorshipModes,
-  sponsorshipPrinciples,
-  supportUses,
   type SponsorshipArea,
 } from '@/data/sponsorship.js';
-import { getPortfolioAreaById } from '@/data/portfolio.js';
-import { profile } from '@/data/profile.js';
+import { getLocalizedPortfolioAreas } from '@/data/portfolio.js';
+import { getLocalizedProfile } from '@/data/profile.js';
+import { getLocaleFromPath, localizePath, t, type Locale } from '@/i18n';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale } = Astro.props;
+const resolvedLocale: Locale = locale ?? getLocaleFromPath(Astro.url.pathname);
+const isEs = resolvedLocale === 'es';
+const dict = t(resolvedLocale);
+const currentProfile = getLocalizedProfile(resolvedLocale);
+
+const localizedAreas = getLocalizedSponsorshipAreas(resolvedLocale);
+const localizedModes = getLocalizedSponsorshipModes(resolvedLocale);
+const localizedPrinciples = getLocalizedSponsorshipPrinciples(resolvedLocale);
+const localizedSupportUses = getLocalizedSupportUses(resolvedLocale);
 
 const areaAccent: Record<SponsorshipArea['id'], string> = {
   agentic: 'var(--nest-violet)',
@@ -32,19 +48,22 @@ const areaAccent: Record<SponsorshipArea['id'], string> = {
   'v-ecosystem': 'var(--nest-blue)',
 };
 
-const directMode = sponsorshipModes.find((mode) => mode.path === 'github-sponsors');
-const partnerModes = sponsorshipModes.filter((mode) => mode.path === 'conversation');
+const directMode = localizedModes.find((mode) => mode.path === 'github-sponsors');
+const partnerModes = localizedModes.filter((mode) => mode.path === 'conversation');
 const activeSponsors = getActiveSponsors();
 const pastSponsors = getPastSponsors();
 const rosterGroups = [
-  { id: 'current', title: 'Current', list: activeSponsors },
-  { id: 'past', title: 'Past', list: pastSponsors },
+  { id: 'current', title: isEs ? 'Actuales' : 'Current', list: activeSponsors },
+  { id: 'past', title: isEs ? 'Anteriores' : 'Past', list: pastSponsors },
 ].filter((group) => group.list.length > 0);
-const areaTitle = (id: SponsorshipArea['id']) => getPortfolioAreaById(id)?.title ?? id;
-const partnershipHref = getPartnershipMailto();
+const localizedPortfolioAreas = getLocalizedPortfolioAreas(resolvedLocale);
+const areaTitle = (id: SponsorshipArea['id']) => localizedPortfolioAreas.find((area) => area.id === id)?.title ?? id;
+const partnershipHref = getPartnershipMailto(isEs ? 'Alianza open source con Digital Nest' : undefined);
+const newTabSuffix = isEs ? ' (abre en pestaña nueva)' : ' (opens in new tab)';
 
-const numberFormat = new Intl.NumberFormat('en-US');
-const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const intlLocale = isEs ? 'es-AR' : 'en-US';
+const numberFormat = new Intl.NumberFormat(intlLocale);
+const dateFormat = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'medium', timeZone: 'UTC' });
 const formatDate = (value: string) => dateFormat.format(new Date(`${value}T00:00:00Z`));
 const metricsAsOf = getMetricsAsOf();
 // Downloads first, then contributor counts — order carries no ranking beyond that.
@@ -56,15 +75,11 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
 <div class="sp">
   <section class="sp-hero" aria-labelledby="sp-title">
     <div class="sp-hero__copy">
-      <p class="sp-kicker">Digital Nest · sponsor &amp; partner</p>
+      <p class="sp-kicker">{dict.sponsor.eyebrow}</p>
       <h1 id="sp-title" class="sp-hero__title">
-        Support the work behind Digital Nest
+        {dict.sponsor.title}
       </h1>
-      <p class="sp-hero__lead">
-        I maintain open-source developer tooling across four areas: agent tooling for coding assistants, a Linux
-        desktop, scientific computing for V, and app scaffolding. Sponsorship buys time for maintenance, testing, and
-        integrations — it never buys a recommendation.
-      </p>
+      <p class="sp-hero__lead">{dict.sponsor.lead}</p>
       <div class="sp-actions">
         <a
           class="sp-cta sp-cta--primary"
@@ -76,19 +91,22 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
           <svg class="sp-cta__icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 20.4s-7.6-4.6-7.6-9.6a4.2 4.2 0 0 1 7.6-2.5A4.2 4.2 0 0 1 19.6 10.8c0 5-7.6 9.6-7.6 9.6Z"></path>
           </svg>
-          Sponsor on GitHub
-          <span class="sr-only"> (opens in new tab)</span>
+          {dict.sponsor.githubSponsorsCta}
+          <span class="sr-only">{newTabSuffix}</span>
         </a>
         <a class="sp-cta sp-cta--secondary" href={partnershipHref} data-sp-general-partnership-link>
-          Discuss a partnership
+          {dict.sponsor.conversationCta}
         </a>
-        <a class="sp-cta sp-cta--quiet" href="/projects">
-          Explore the work <span aria-hidden="true">→</span>
+        <a class="sp-cta sp-cta--quiet" href={localizePath('/projects', resolvedLocale)}>
+          {isEs ? 'Explorar proyectos' : 'Explore the work'} <span aria-hidden="true">→</span>
         </a>
       </div>
       <p class="sp-hero__note">
-        Partnerships start with an email to <span class="sp-mono">{profile.contact.email}</span>. There are no fixed
-        packages; GitHub Sponsors handles individual support.
+        {isEs ? 'Las alianzas comienzan escribiendo a ' : 'Partnerships start with an email to '}
+        <span class="sp-mono">{currentProfile.contact.email}</span>
+        {isEs
+          ? '. No hay paquetes cerrados; GitHub Sponsors canaliza el apoyo individual.'
+          : '. There are no fixed packages; GitHub Sponsors handles individual support.'}
       </p>
     </div>
 
@@ -97,20 +115,24 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
         <span class="sp-route__prompt" aria-hidden="true">
           &gt;
         </span>{' '}
-        where support goes
+        {isEs ? 'adónde va el apoyo' : 'where support goes'}
       </figcaption>
       <div data-sp-route-fallback>
         <!-- Keep the full route index as the no-JS experience. -->
         <table class="sp-route__table">
-          <caption class="sr-only">Project areas and the work that support can help enable</caption>
+          <caption class="sr-only">
+            {isEs
+              ? 'Áreas de proyecto y qué ayuda a habilitar el apoyo'
+              : 'Project areas and the work that support can help enable'}
+          </caption>
           <thead>
             <tr>
-              <th scope="col">Area</th>
-              <th scope="col">Can help enable</th>
+              <th scope="col">{isEs ? 'Área' : 'Area'}</th>
+              <th scope="col">{isEs ? 'Qué habilita' : 'Can help enable'}</th>
             </tr>
           </thead>
           <tbody>
-            {sponsorshipAreas.map((area) => (
+            {localizedAreas.map((area) => (
               <tr style={`--area-accent: ${areaAccent[area.id]}`}>
                 <th scope="row">
                   <a href={`#area-${area.id}`}>{area.title}</a>
@@ -121,32 +143,69 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
           </tbody>
         </table>
         <p class="sp-route__foot">
-          <span aria-hidden="true">#</span> the projects exist without sponsorship; support can create more time for
-          maintenance, testing, and hardware
+          <span aria-hidden="true">#</span>{' '}
+          {isEs
+            ? 'los proyectos existen sin patrocinio; el apoyo suma tiempo para mantenimiento, pruebas y hardware'
+            : 'the projects exist without sponsorship; support can create more time for maintenance, testing, and hardware'}
         </p>
       </div>
 
-      <div class="sp-route__dock" data-sp-route-dock hidden>
+      <div
+        class="sp-route__dock"
+        data-sp-route-dock
+        data-general-title={isEs ? 'Apoyo general' : 'General support'}
+        data-general-summary={
+          isEs
+            ? 'El apoyo individual libera tiempo para el mantenimiento continuo del código abierto.'
+            : 'Individual support helps make time for open-source maintenance.'
+        }
+        data-general-note={
+          isEs
+            ? 'GitHub Sponsors es apoyo general; el patrocinio por proyecto comienza con una conversación.'
+            : 'GitHub Sponsors is general support; project sponsorship starts with a conversation.'
+        }
+        data-general-status={
+          isEs
+            ? 'Apoyo general seleccionado. Las contribuciones vía GitHub Sponsors no se asignan a proyectos individuales.'
+            : 'General support selected. GitHub Sponsors contributions are not earmarked for individual projects.'
+        }
+        data-area-note-suffix={
+          isEs
+            ? 'Elegir este foco no asigna de forma exclusiva las contribuciones de GitHub Sponsors.'
+            : 'Choosing this focus does not earmark GitHub Sponsors contributions.'
+        }
+        data-area-status-suffix={
+          isEs
+            ? 'seleccionado. Las contribuciones vía GitHub Sponsors no se asignan a proyectos individuales.'
+            : 'selected. GitHub Sponsors contributions are not earmarked for individual projects.'
+        }
+        data-sponsor-cta={dict.sponsor.githubSponsorsCta}
+        data-partner-cta={dict.sponsor.conversationCta}
+        data-read-about-prefix={isEs ? 'Ver más sobre ' : 'Read about '}
+        data-new-tab-suffix={newTabSuffix}
+        data-partner-subject-prefix={isEs ? 'Alianza open source: ' : 'Open-source partnership: '}
+        hidden
+      >
         <div class="sp-route__source">
           <span class="sp-route__source-mark" aria-hidden="true">
             N
           </span>
           <span>
-            <strong>Open-source work</strong>
-            <small>continues with or without sponsorship</small>
+            <strong>{isEs ? 'Trabajo open source' : 'Open-source work'}</strong>
+            <small>{isEs ? 'continúa con o sin patrocinio' : 'continues with or without sponsorship'}</small>
           </span>
         </div>
 
         <fieldset class="sp-route__ports" data-sp-route-ports>
-          <legend>Choose a support focus to explore</legend>
+          <legend>{isEs ? 'Elige un foco de apoyo para explorar' : 'Choose a support focus to explore'}</legend>
           <label class="sp-route__port sp-route__port--general">
             <input type="radio" name="sp-route" value="general" checked />
             <span class="sp-route__port-node" aria-hidden="true"></span>
             <span>
-              <strong>General support</strong>
+              <strong>{isEs ? 'Apoyo general' : 'General support'}</strong>
             </span>
           </label>
-          {sponsorshipAreas.map((area) => (
+          {localizedAreas.map((area) => (
             <label class="sp-route__port" style={`--area-accent: ${areaAccent[area.id]}`}>
               <input type="radio" name="sp-route" value={area.id} />
               <span class="sp-route__port-node" aria-hidden="true"></span>
@@ -158,7 +217,7 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
         </fieldset>
 
         <section class="sp-route__output" data-sp-route-output aria-labelledby="sp-route-output-title">
-          <p class="sp-route__output-kicker">Current channel</p>
+          <p class="sp-route__output-kicker">{isEs ? 'Canal activo' : 'Current channel'}</p>
           <h3 id="sp-route-output-title" data-sp-route-title></h3>
           <p data-sp-route-summary></p>
           <p class="sp-route__output-note" data-sp-route-note></p>
@@ -171,11 +230,11 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
 
   <section class="sp-section" aria-labelledby="sp-uses-title">
     <header class="sp-section__head">
-      <p class="sp-kicker">Why sponsor</p>
-      <h2 id="sp-uses-title">What support pays for</h2>
+      <p class="sp-kicker">{isEs ? 'Por qué patrocinar' : 'Why sponsor'}</p>
+      <h2 id="sp-uses-title">{dict.sponsor.supportUsesTitle}</h2>
     </header>
     <ul class="sp-uses">
-      {supportUses.map((use) => (
+      {localizedSupportUses.map((use) => (
         <li>
           <h3>{use.title}</h3>
           <p>{use.detail}</p>
@@ -186,15 +245,16 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
 
   <section class="sp-section" aria-labelledby="sp-areas-title">
     <header class="sp-section__head">
-      <p class="sp-kicker">Areas you can support</p>
-      <h2 id="sp-areas-title">Four bodies of work</h2>
+      <p class="sp-kicker">{isEs ? 'Áreas que puedes apoyar' : 'Areas you can support'}</p>
+      <h2 id="sp-areas-title">{dict.sponsor.areasTitle}</h2>
       <p class="sp-section__lead">
-        Support can go to the work in general or to one area. Each area lists what support enables and the kinds of
-        organizations that tend to be a good fit — categories, not a list of sponsors.
+        {isEs
+          ? 'El apoyo puede ir al trabajo en general o enfocarse en un área. Cada una detalla qué habilita y qué tipo de organizaciones suelen encajar mejor — categorías, no una lista de patrocinadores.'
+          : 'Support can go to the work in general or to one area. Each area lists what support enables and the kinds of organizations that tend to be a good fit — categories, not a list of sponsors.'}
       </p>
     </header>
     <div class="sp-areas">
-      {sponsorshipAreas.map((area) => (
+      {localizedAreas.map((area) => (
         <article
           id={`area-${area.id}`}
           class="sp-area"
@@ -209,12 +269,12 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
           <p class="sp-area__summary">{area.summary}</p>
           {area.scope && (
             <p class="sp-area__scope">
-              <strong>Scope:</strong> {area.scope}
+              <strong>{dict.sponsor.scopeLabel}:</strong> {area.scope}
             </p>
           )}
           <div class="sp-area__cols">
             <div>
-              <h4>Support enables</h4>
+              <h4>{dict.sponsor.enablesLabel}</h4>
               <ul class="sp-list">
                 {area.supportEnables.map((item) => (
                   <li>{item}</li>
@@ -222,7 +282,7 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
               </ul>
             </div>
             <div>
-              <h4>Good fit for</h4>
+              <h4>{dict.sponsor.partnerFitLabel}</h4>
               <ul class="sp-tags">
                 {area.partnerFit.map((item) => (
                   <li>{item}</li>
@@ -230,8 +290,8 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
               </ul>
             </div>
           </div>
-          <a class="sp-area__link" href={area.href}>
-            Read about {area.title} <span aria-hidden="true">→</span>
+          <a class="sp-area__link" href={localizePath(area.href, resolvedLocale)}>
+            {isEs ? `Ver más sobre ${area.title}` : `Read about ${area.title}`} <span aria-hidden="true">→</span>
           </a>
         </article>
       ))}
@@ -240,13 +300,13 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
 
   <section class="sp-section" aria-labelledby="sp-modes-title">
     <header class="sp-section__head">
-      <p class="sp-kicker">Ways to support</p>
-      <h2 id="sp-modes-title">Two ways in</h2>
+      <p class="sp-kicker">{isEs ? 'Formas de apoyar' : 'Ways to support'}</p>
+      <h2 id="sp-modes-title">{dict.sponsor.modesTitle}</h2>
     </header>
     <div class="sp-modes">
       {directMode && (
         <div class="sp-direct neon-frame-accent clip-corner">
-          <p class="sp-kicker">Direct support</p>
+          <p class="sp-kicker">{isEs ? 'Apoyo directo' : 'Direct support'}</p>
           <h3>{directMode.title}</h3>
           <p>{directMode.description}</p>
           <ul class="sp-list">
@@ -255,13 +315,15 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
             ))}
           </ul>
           <a class="sp-cta sp-cta--primary" href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">
-            Sponsor on GitHub
-            <span class="sr-only"> (opens in new tab)</span>
+            {dict.sponsor.githubSponsorsCta}
+            <span class="sr-only">{newTabSuffix}</span>
           </a>
         </div>
       )}
       <div class="sp-partners">
-        <p class="sp-kicker">Partnerships · start with a conversation</p>
+        <p class="sp-kicker">
+          {isEs ? 'Alianzas · comienzan con una charla' : 'Partnerships · start with a conversation'}
+        </p>
         <ul class="sp-partners__list">
           {partnerModes.map((mode) => (
             <li class="sp-partner">
@@ -272,11 +334,14 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
           ))}
         </ul>
         <a class="sp-cta sp-cta--secondary" href={partnershipHref}>
-          Discuss a partnership
+          {dict.sponsor.conversationCta}
         </a>
         <p class="sp-partners__note">
-          Community partnerships run through the <a href="/community">Digital Nest community</a> — contributor events,
-          workshops, and the shared Discord.
+          {isEs ? 'Las alianzas comunitarias pasan por la ' : 'Community partnerships run through the '}
+          <a href={localizePath('/community', resolvedLocale)}>{dict.nav.community}</a>
+          {isEs
+            ? ' — eventos de contribuidores, talleres y el Discord compartido.'
+            : ' — contributor events, workshops, and the shared Discord.'}
         </p>
       </div>
     </div>
@@ -285,11 +350,12 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
   {sponsorMetrics.metrics.length > 0 && (
     <section class="sp-section" aria-labelledby="sp-signals-title">
       <header class="sp-section__head">
-        <p class="sp-kicker">Signals, with caveats</p>
-        <h2 id="sp-signals-title">A few measurable signals</h2>
+        <p class="sp-kicker">{isEs ? 'Señales con contexto' : 'Signals, with caveats'}</p>
+        <h2 id="sp-signals-title">{dict.sponsor.metricsTitle}</h2>
         <p class="sp-section__lead">
-          Each figure comes from a public source for a stated period. Downloads count package fetches — including CI and
-          mirrors — not people. Agent Toolkit download counts are left out until its packages have a longer history.
+          {isEs
+            ? 'Cada cifra proviene de una fuente pública para un período explícito. Las descargas cuentan instalaciones de paquetes — incluidos CI y mirrors — no personas.'
+            : 'Each figure comes from a public source for a stated period. Downloads count package fetches — including CI and mirrors — not people.'}
         </p>
       </header>
       <dl class="sp-signals">
@@ -307,9 +373,10 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
               <time datetime={metric.period.end}>{formatDate(metric.period.end)}</time> ·{' '}
               <a href={metric.source.url} target="_blank" rel="noopener noreferrer">
                 {metric.source.name}
-                <span class="sr-only"> (opens in new tab)</span>
+                <span class="sr-only">{newTabSuffix}</span>
               </a>{' '}
-              · retrieved <time datetime={metric.retrievedAt}>{formatDate(metric.retrievedAt)}</time>
+              · {isEs ? 'consultado' : 'retrieved'}{' '}
+              <time datetime={metric.retrievedAt}>{formatDate(metric.retrievedAt)}</time>
             </dd>
             <dd class="sp-signal__caveat">{metric.caveat}</dd>
           </div>
@@ -317,8 +384,10 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
       </dl>
       {metricsAsOf && (
         <p class="sp-signals__stamp">
-          Figures as of <time datetime={metricsAsOf}>{formatDate(metricsAsOf)}</time> or later · refreshed by a reviewed
-          script, never fetched live.
+          {dict.sponsor.asOfLabel} <time datetime={metricsAsOf}>{formatDate(metricsAsOf)}</time>{' '}
+          {isEs
+            ? 'o posterior · actualizado por un script auditado, nunca en tiempo real.'
+            : 'or later · refreshed by a reviewed script, never fetched live.'}
         </p>
       )}
     </section>
@@ -326,14 +395,16 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
 
   <section id="principles" class="sp-section sp-principles" aria-labelledby="sp-principles-title">
     <header class="sp-section__head">
-      <p class="sp-kicker">Sponsorship principles</p>
-      <h2 id="sp-principles-title">What sponsorship does not buy</h2>
+      <p class="sp-kicker">{isEs ? 'Principios de patrocinio' : 'Sponsorship principles'}</p>
+      <h2 id="sp-principles-title">{dict.sponsor.principlesTitle}</h2>
       <p class="sp-section__lead">
-        People adopt these tools because they trust the recommendations in them. These rules protect that.
+        {isEs
+          ? 'La gente adopta estas herramientas porque confía en su criterio técnico. Estas reglas cuidan esa confianza.'
+          : 'People adopt these tools because they trust the recommendations in them. These rules protect that.'}
       </p>
     </header>
     <ul class="sp-principles__list">
-      {sponsorshipPrinciples.map((principle) => (
+      {localizedPrinciples.map((principle) => (
         <li>
           <h3>{principle.title}</h3>
           <p>{principle.body}</p>
@@ -344,8 +415,8 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
 
   <section class="sp-section" aria-labelledby="sp-sponsors-title">
     <header class="sp-section__head">
-      <p class="sp-kicker">Sponsors &amp; partners</p>
-      <h2 id="sp-sponsors-title">Supporters and partners</h2>
+      <p class="sp-kicker">{isEs ? 'Patrocinadores y aliados' : 'Sponsors & partners'}</p>
+      <h2 id="sp-sponsors-title">{isEs ? 'Patrocinadores y colaboradores' : 'Supporters and partners'}</h2>
     </header>
     {rosterGroups.length > 0 ? (
       rosterGroups.map((group) => (
@@ -360,10 +431,12 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
                   ) : (
                     <strong>{sponsor.name}</strong>
                   )}
-                  <span class="sr-only"> (opens in new tab)</span>
+                  <span class="sr-only">{newTabSuffix}</span>
                 </a>
                 <p class="sp-roster__meta">
-                  {sponsor.compensated && <span class="sp-roster__paid">Paid relationship</span>}{' '}
+                  {isEs
+                    ? sponsor.compensated && <span class="sp-roster__paid">{dict.sponsor.paidRelationship}</span>
+                    : sponsor.compensated && <span class="sp-roster__paid">Paid relationship</span>}{' '}
                   {sponsor.relationship.replaceAll('-', ' ')} · {sponsor.areas.map(areaTitle).join(', ')} ·{' '}
                   <time datetime={sponsor.startDate}>{sponsor.startDate}</time>
                   {sponsor.endDate ? (
@@ -371,6 +444,8 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
                       {' '}
                       – <time datetime={sponsor.endDate}>{sponsor.endDate}</time>
                     </>
+                  ) : isEs ? (
+                    ' – presente'
                   ) : (
                     ' – present'
                   )}
@@ -383,31 +458,29 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
       ))
     ) : (
       <div class="sp-empty">
-        <p>
-          There are no sponsors or partners yet. Early supporters will be listed here with what they support, since
-          when, and whether the relationship is paid.
-        </p>
+        <p>{dict.sponsor.noSponsorsNote}</p>
         <a class="sp-cta sp-cta--secondary" href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">
-          Become an early supporter
-          <span class="sr-only"> (opens in new tab)</span>
+          {isEs ? 'Sumarte como primer patrocinador' : 'Become an early supporter'}
+          <span class="sr-only">{newTabSuffix}</span>
         </a>
       </div>
     )}
   </section>
 
   <section class="sp-close neon-frame clip-corner" aria-labelledby="sp-close-title">
-    <h2 id="sp-close-title">Start with whichever fits</h2>
+    <h2 id="sp-close-title">{isEs ? 'Empieza por la vía que mejor encaje' : 'Start with whichever fits'}</h2>
     <p>
-      Individual support takes a minute on GitHub Sponsors. For a company, send a short note about what you have in mind
-      — an integration, credits, hardware, or project support — and I will reply with what is realistic.
+      {isEs
+        ? 'El apoyo individual toma un minuto en GitHub Sponsors. Si representas a una empresa, envía una nota breve con lo que tienes en mente — una integración, créditos, hardware o soporte a un proyecto — y responderé con lo que sea realista.'
+        : 'Individual support takes a minute on GitHub Sponsors. For a company, send a short note about what you have in mind — an integration, credits, hardware, or project support — and I will reply with what is realistic.'}
     </p>
     <div class="sp-actions">
       <a class="sp-cta sp-cta--primary" href={GITHUB_SPONSORS_URL} target="_blank" rel="noopener noreferrer">
-        Sponsor on GitHub
-        <span class="sr-only"> (opens in new tab)</span>
+        {dict.sponsor.githubSponsorsCta}
+        <span class="sr-only">{newTabSuffix}</span>
       </a>
       <a class="sp-cta sp-cta--secondary" href={partnershipHref}>
-        Discuss a partnership
+        {dict.sponsor.conversationCta}
       </a>
     </div>
   </section>
@@ -1387,6 +1460,25 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
     generalPartnershipHref &&
     routeInputs.length === 5
   ) {
+    const sponsorCtaLabel = dock.dataset.sponsorCta || 'Sponsor on GitHub';
+    const partnerCtaLabel = dock.dataset.partnerCta || 'Discuss a partnership';
+    const readAboutPrefix = dock.dataset.readAboutPrefix || 'Read about ';
+    const newTabSuffix = dock.dataset.newTabSuffix || ' (opens in new tab)';
+    const partnerSubjectPrefix = dock.dataset.partnerSubjectPrefix || 'Open-source partnership: ';
+    const generalTitle = dock.dataset.generalTitle || 'General support';
+    const generalSummary =
+      dock.dataset.generalSummary || 'Individual support helps make time for open-source maintenance.';
+    const generalNote =
+      dock.dataset.generalNote || 'GitHub Sponsors is general support; project sponsorship starts with a conversation.';
+    const generalStatus =
+      dock.dataset.generalStatus ||
+      'General support selected. GitHub Sponsors contributions are not earmarked for individual projects.';
+    const areaNoteSuffix =
+      dock.dataset.areaNoteSuffix || 'Choosing this focus does not earmark GitHub Sponsors contributions.';
+    const areaStatusSuffix =
+      dock.dataset.areaStatusSuffix ||
+      'selected. GitHub Sponsors contributions are not earmarked for individual projects.';
+
     const setText = (element: HTMLElement, value: string) => {
       element.textContent = value;
     };
@@ -1398,7 +1490,7 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
       if (external) {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.setAttribute('aria-label', `${label} (opens in new tab)`);
+        link.setAttribute('aria-label', `${label}${newTabSuffix}`);
         const indicator = document.createElement('span');
         indicator.setAttribute('aria-hidden', 'true');
         indicator.textContent = ' ↗';
@@ -1413,13 +1505,12 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
       actions.replaceChildren();
 
       if (value === 'general') {
-        setText(title, 'General support');
-        setText(summary, 'Individual support helps make time for open-source maintenance.');
-        setText(note, 'GitHub Sponsors is general support; project sponsorship starts with a conversation.');
-        addAction('Sponsor on GitHub', sponsorHref, true, true);
-        addAction('Discuss a partnership', generalPartnershipHref);
-        status.textContent =
-          'General support selected. GitHub Sponsors contributions are not earmarked for individual projects.';
+        setText(title, generalTitle);
+        setText(summary, generalSummary);
+        setText(note, generalNote);
+        addAction(sponsorCtaLabel, sponsorHref, true, true);
+        addAction(partnerCtaLabel, generalPartnershipHref);
+        status.textContent = generalStatus;
       } else if (area) {
         const areaTitle = area.querySelector('.sp-area__head h3')?.textContent?.trim() ?? value;
         const projects = area.querySelector('.sp-area__projects')?.textContent?.trim() ?? '';
@@ -1433,7 +1524,7 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
         if (accent) output.style.setProperty('--channel-accent', accent);
         setText(title, areaTitle);
         setText(summary, `${projects}. ${areaSummary}`.trim());
-        setText(note, `${scope ? `${scope} ` : ''}Choosing this focus does not earmark GitHub Sponsors contributions.`);
+        setText(note, `${scope ? `${scope} ` : ''}${areaNoteSuffix}`);
         const list = document.createElement('ul');
         list.className = 'sp-route__output-list';
         for (const item of enables) {
@@ -1442,13 +1533,13 @@ const orderedMetrics = [...sponsorMetrics.metrics].sort(
           list.append(row);
         }
         actions.append(list);
-        addAction(`Read about ${areaTitle}`, anchor?.href ?? '#area-' + value, true);
+        addAction(`${readAboutPrefix}${areaTitle}`, anchor?.href ?? '#area-' + value, true);
         const partnershipAddress = generalPartnershipHref.split('?')[0];
         addAction(
-          'Discuss a partnership',
-          `${partnershipAddress}?subject=${encodeURIComponent(`Open-source partnership: ${areaTitle}`)}`,
+          partnerCtaLabel,
+          `${partnershipAddress}?subject=${encodeURIComponent(`${partnerSubjectPrefix}${areaTitle}`)}`,
         );
-        status.textContent = `${areaTitle} selected. GitHub Sponsors contributions are not earmarked for individual projects.`;
+        status.textContent = `${areaTitle} ${areaStatusSuffix}`;
       }
 
       if (animate && !reduceMotion.matches) {

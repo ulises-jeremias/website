@@ -1,0 +1,23 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import OpenSourcePageView from '@/features/open-source/components/OpenSourcePageView.astro';
+import { getLocalizedRouteMeta, localizePath } from '@/data/routes';
+
+const locale = 'es';
+const meta = getLocalizedRouteMeta('/open-source', locale)!;
+---
+
+<SectionLayout
+  currentPath={localizePath('/open-source', locale)}
+  locale={locale}
+  world="Código Abierto"
+  title={meta.title}
+  description={meta.description}
+  theme="open-source"
+  headerAccent="var(--nest-mint)"
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  immersive
+>
+  <OpenSourcePageView locale={locale} />
+</SectionLayout>
