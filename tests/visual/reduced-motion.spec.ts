@@ -41,7 +41,7 @@ test.describe('Motion token contract (motion.css)', () => {
     await page.goto('/');
 
     const motionStyles = await page
-      .locator('.atlas-world')
+      .locator('.eco-map__card')
       .first()
       .evaluate((el) => {
         const style = getComputedStyle(el);
@@ -56,62 +56,19 @@ test.describe('Motion token contract (motion.css)', () => {
 test.describe('Home — explicit CSS animation overrides', () => {
   test.use({ colorScheme: 'dark' });
 
-  test('scanline texture stays static under reduced motion and clears in forced colors', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/');
-
-    const scanlines = page.locator('.synthwave-environment__scanlines');
-    const defaultStyle = await scanlines.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        canonicalTexture: el.classList.contains('texture-scanline'),
-        animationName: style.animationName,
-        backgroundImage: style.backgroundImage,
-        opacity: style.opacity,
-      };
-    });
-
-    expect(defaultStyle.canonicalTexture).toBe(true);
-    expect(defaultStyle.animationName).toBe('none');
-    expect(defaultStyle.backgroundImage).not.toBe('none');
-
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const reducedMotionStyle = await scanlines.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return { animationName: style.animationName, backgroundImage: style.backgroundImage, opacity: style.opacity };
-    });
-    expect(reducedMotionStyle).toEqual({
-      animationName: 'none',
-      backgroundImage: defaultStyle.backgroundImage,
-      opacity: defaultStyle.opacity,
-    });
-
-    await page.emulateMedia({ forcedColors: 'active' });
-    await expect.poll(() => scanlines.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
-  });
-
-  test('atlas-connection animation stops completely under reduced motion', async ({ page }) => {
+  test('editorial homepage stays completely static under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
 
-    const animationName = await page
-      .locator('.atlas-connection')
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName);
+    const runningAnimations = await page.evaluate(
+      () => document.getAnimations().filter((animation) => animation.playState === 'running').length,
+    );
+    expect(runningAnimations).toBe(0);
 
-    expect(animationName).toBe('none');
-  });
-
-  test('atlas-world transform stays none on hover under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-
-    const world = page.locator('.atlas-world').first();
-    const transformBefore = await world.evaluate((el) => getComputedStyle(el).transform);
-
-    await world.hover();
-
-    const transformAfter = await world.evaluate((el) => getComputedStyle(el).transform);
+    const card = page.locator('.eco-map__card').first();
+    const transformBefore = await card.evaluate((el) => getComputedStyle(el).transform);
+    await card.hover();
+    const transformAfter = await card.evaluate((el) => getComputedStyle(el).transform);
     expect(transformAfter).toBe(transformBefore);
   });
 });

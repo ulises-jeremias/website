@@ -82,13 +82,25 @@ describe('routes', () => {
 
   it('getNavRoutes returns the compact canonical header navigation in EN and ES', () => {
     const navEn = getNavRoutes('en');
-    expect(navEn.map((route) => route.id)).toEqual(['projects', 'open-source', 'about', 'sponsor']);
-    expect(navEn.map((route) => route.navLabel)).toEqual(['Work', 'Open Source', 'About', 'Sponsor']);
+    expect(navEn.map((route) => route.id)).toEqual(['projects', 'open-source', 'resume', 'about', 'sponsor']);
+    expect(navEn.map((route) => route.navLabel)).toEqual(['Work', 'Open Source', 'Experience', 'About', 'Sponsor']);
     expect(navEn.filter((route) => route.headerVariant === 'cta').map((route) => route.id)).toEqual(['sponsor']);
 
     const navEs = getNavRoutes('es');
-    expect(navEs.map((route) => route.navLabel)).toEqual(['Proyectos', 'Código abierto', 'Sobre mí', 'Apoyar']);
-    expect(navEs.map((route) => route.path)).toEqual(['/es/projects', '/es/open-source', '/es/about', '/es/sponsor']);
+    expect(navEs.map((route) => route.navLabel)).toEqual([
+      'Proyectos',
+      'Código abierto',
+      'Experiencia',
+      'Sobre mí',
+      'Apoyar',
+    ]);
+    expect(navEs.map((route) => route.path)).toEqual([
+      '/es/projects',
+      '/es/open-source',
+      '/es/resume',
+      '/es/about',
+      '/es/sponsor',
+    ]);
   });
 
   it('projects known EN and ES routes into exactly one active header item', () => {
@@ -158,7 +170,7 @@ describe('routes', () => {
       expect(route.ogImageAlt, `${route.id} social image alt`).toBeTruthy();
       expect(existsSync(resolve(publicDirectory, route.ogImage!.slice(1))), route.ogImage).toBe(true);
     }
-    expect(new Set(routes.filter((route) => route.id !== 'blog-post').map((route) => route.ogImage)).size).toBe(13);
+    expect(new Set(routes.filter((route) => route.id !== 'blog-post').map((route) => route.ogImage)).size).toBe(16);
   });
 
   it('groups the footer directory by visitor intent in EN and ES (ADR-004)', () => {
@@ -172,8 +184,10 @@ describe('routes', () => {
       '/agent-toolkit',
       '/dotfiles',
       '/hornero-os',
+      '/vulpi',
       '/v',
       '/create-awesome',
+      '/nanlabs',
     ]);
 
     const groupsEs = getFooterRouteGroups('es');

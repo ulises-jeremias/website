@@ -2,12 +2,11 @@
 import SectionLayout from '../../../layouts/SectionLayout.astro';
 import { getLocalizedRouteMeta } from '../../../data/routes.js';
 import type { Locale } from '../../../i18n/types.js';
-import Hero from './Hero.astro';
-import FeaturedAreas from './FeaturedAreas.astro';
-import NestStatus from './NestStatus.astro';
-import AboutPanel from './AboutPanel.astro';
-import NestExplore from './NestExplore.astro';
-import SupportBand from './SupportBand.astro';
+import EditorialHero from './EditorialHero.astro';
+import EcosystemChapters from './EcosystemChapters.astro';
+import EcosystemMap from './EcosystemMap.astro';
+import EmergingAndUpstream from './EmergingAndUpstream.astro';
+import ConnectBand from './ConnectBand.astro';
 import '../../../styles/home.css';
 
 export interface Props {
@@ -29,17 +28,10 @@ if (!route) throw new Error('Home route metadata is required');
   immersive
 >
   <div class="home">
-    <Hero locale={locale} />
-
-    <FeaturedAreas locale={locale} />
-
-    <div class="home-evidence" data-reveal>
-      <NestStatus locale={locale} />
-      <AboutPanel locale={locale} />
-    </div>
-
-    <SupportBand locale={locale} />
-
-    <NestExplore locale={locale} />
+    <EditorialHero locale={locale} />
+    <EcosystemChapters locale={locale} />
+    <EcosystemMap locale={locale} />
+    <EmergingAndUpstream locale={locale} />
+    <ConnectBand locale={locale} />
   </div>
 </SectionLayout>

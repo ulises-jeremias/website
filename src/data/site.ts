@@ -17,8 +17,8 @@ export const SITE_LOCALE_BY_LANG: Record<Locale, string> = {
   en: 'en_US',
   es: 'es_AR',
 };
-export const SITE_THEME_COLOR = '#050317';
-export const SITE_BACKGROUND_COLOR = '#040212';
+export const SITE_THEME_COLOR = '#090b0f';
+export const SITE_BACKGROUND_COLOR = '#090b0f';
 export const DEFAULT_OG_IMAGE = '/social/home.jpg';
 export const DEFAULT_OG_IMAGE_ALT = 'Digital Nest by Ulises Jeremias';
 export const DEFAULT_OG_IMAGE_ALT_BY_LANG: Record<Locale, string> = {

@@ -33,6 +33,7 @@
     "docs/design/visual-first/toolkit-gate/**/*.json",
     "node_modules/**",
     "pnpm-lock.yaml",
+    "public/media/brands/**/*.svg",
     "public/media/projects/**/*.svg",
     "scripts/data/create-awesome/pinned/**",
     "src/data/generated/**",

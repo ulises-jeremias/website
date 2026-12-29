@@ -1,0 +1,127 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { emergingProjects, getLiveRepoSnapshot, getResolvedAsset } from '@/data/ecosystems.js';
+import { careerSummary, pickText, upstreamHighlights } from '@/data/experience.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+const wittyShot = getResolvedAsset('witty-screenshot');
+---
+
+<section id="emerging-systems" class="eco-emerging" aria-labelledby="emerging-title">
+  <div class="eco-emerging__inner">
+    <header class="eco-emerging__header">
+      <div>
+        <p class="eyebrow">
+          {isEs ? 'Sistemas emergentes y trabajo seleccionado' : 'Emerging systems & selected work'}
+        </p>
+        <h2 id="emerging-title">
+          {isEs
+            ? 'Compiladores, terminales, herramientas y comunidad'
+            : 'Compilers, terminals, DevTools, and civic software'}
+        </h2>
+      </div>
+      <a class="eco-emerging__all" href={localizePath('/projects', locale)}>
+        {isEs ? 'Ver directorio completo →' : 'Browse full directory →'}
+      </a>
+    </header>
+
+    <div class="eco-emerging__grid">
+      {emergingProjects.map((proj) => {
+        const snap = getLiveRepoSnapshot(proj.repoId);
+        const logo = proj.logoAssetId ? getResolvedAsset(proj.logoAssetId) : undefined;
+        return (
+          <article
+            class:list={['eco-emerging__card', { 'eco-emerging__card--wide': proj.id === 'witty' }]}
+            style={`--card-accent: ${proj.accent}; --card-bg: ${proj.bg}`}
+          >
+            <div class="eco-emerging__card-body">
+              <div class="eco-emerging__card-top">
+                {logo && (
+                  <img
+                    src={logo.localPath}
+                    width="34"
+                    height="34"
+                    alt={`${proj.name} logo`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div>
+                  <h3>{proj.name}</h3>
+                  <p class="eco-emerging__role">{pickText(proj.role, locale)}</p>
+                </div>
+                {snap?.latestRelease && <code class="eco-emerging__ver">{snap.latestRelease}</code>}
+              </div>
+
+              <p class="eco-emerging__summary">{pickText(proj.summary, locale)}</p>
+              <p class="eco-emerging__highlight">{pickText(proj.highlight, locale)}</p>
+
+              <div class="eco-emerging__links">
+                <a href={proj.officialUrl} target="_blank" rel="noopener noreferrer">
+                  {isEs ? 'Sitio oficial' : 'Website'} ↗
+                </a>
+                <a href={proj.repoUrl} target="_blank" rel="noopener noreferrer">
+                  GitHub ↗
+                </a>
+              </div>
+            </div>
+
+            {proj.id === 'witty' && (
+              <figure class="eco-emerging__witty-shot">
+                <img
+                  src={wittyShot.localPath}
+                  width={wittyShot.width}
+                  height={wittyShot.height}
+                  alt="Witty Terminal GPU-accelerated Linux capture"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<section class="eco-upstream" aria-labelledby="upstream-title">
+  <div class="eco-upstream__inner">
+    <header class="eco-upstream__header">
+      <div>
+        <p class="eyebrow">{isEs ? 'Contribuciones upstream verificadas' : 'Verified upstream open source'}</p>
+        <h2 id="upstream-title">
+          {isEs
+            ? `${careerSummary.verifiedFootprint.publicMergedPrsTotal} PRs públicos integrados · ${careerSummary.verifiedFootprint.externalMergedPrs} en repositorios externos`
+            : `${careerSummary.verifiedFootprint.publicMergedPrsTotal} public merged PRs · ${careerSummary.verifiedFootprint.externalMergedPrs} across external repos`}
+        </h2>
+      </div>
+      <a class="eco-emerging__all" href={localizePath('/open-source', locale)}>
+        {isEs ? 'Explorar registro de evidencia →' : 'Open evidence ledger →'}
+      </a>
+    </header>
+
+    <ul class="eco-upstream__list">
+      {upstreamHighlights.map((item) => (
+        <li>
+          <a href={item.evidenceUrl} target="_blank" rel="noopener noreferrer" class="eco-upstream__row">
+            <span class="eco-upstream__repo">{item.repo}</span>
+            <span class="eco-upstream__desc">{pickText(item.highlight, locale)}</span>
+            <span class="eco-upstream__meta">
+              <code>
+                {item.prCount} {item.prCount === 1 ? 'PR' : 'PRs'}
+              </code>
+              <span>{item.period} ↗</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

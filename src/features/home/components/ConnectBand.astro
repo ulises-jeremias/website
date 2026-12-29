@@ -1,0 +1,82 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { getLocalizedProfile } from '@/data/profile.js';
+import { careerSummary } from '@/data/experience.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+const profile = getLocalizedProfile(locale);
+---
+
+<section class="eco-connect" aria-labelledby="connect-title">
+  <div class="eco-connect__inner">
+    <div class="eco-connect__copy">
+      <p class="eyebrow">{isEs ? 'Conectar y colaborar' : 'Connect & collaborate'}</p>
+      <h2 id="connect-title">
+        {isEs
+          ? 'Abierto a conversaciones técnicas, colaboraciones open source y alianzas.'
+          : 'Open to architecture conversations, open-source collaboration, and sponsorships.'}
+      </h2>
+      <p>
+        {isEs
+          ? 'Ya sea para colaborar en V, Vulpi, Veasel o HorneroOS, conversar sobre arquitectura de sistemas, o apoyar el trabajo open source, estos son los canales directos.'
+          : 'Whether you are building with V, Vulpi, Veasel, or HorneroOS, want to discuss systems architecture, or want to support independent open-source work, reach out directly.'}
+      </p>
+      <div class="eco-connect__primary">
+        <a class="dn-btn dn-btn--primary" href={`mailto:${careerSummary.email}`}>
+          {careerSummary.email}
+        </a>
+        <a class="dn-btn dn-btn--secondary" href={localizePath('/resume', locale)}>
+          {isEs ? 'Experiencia y CV imprimible' : 'Experience & printable resume'}
+        </a>
+        <a class="dn-btn dn-btn--ghost" href={localizePath('/sponsor', locale)}>
+          {isEs ? 'Patrocinar trabajo open source' : 'Sponsor open-source work'} →
+        </a>
+      </div>
+    </div>
+
+    <ul class="eco-connect__links">
+      <li>
+        <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
+          <strong>GitHub</strong>
+          <span>@ulises-jeremias · 170+ public repos</span>
+        </a>
+      </li>
+      <li>
+        <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
+          <strong>LinkedIn</strong>
+          <span>linkedin.com/in/ulisesjcf</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://x.com/ulisesjcf" target="_blank" rel="noopener noreferrer">
+          <strong>X</strong>
+          <span>@ulisesjcf</span>
+        </a>
+      </li>
+      <li>
+        <a href={profile.links.discord} target="_blank" rel="noopener noreferrer">
+          <strong>Discord Workshop</strong>
+          <span>{isEs ? 'Comunidad Digital Nest y Create Awesome' : 'Digital Nest & Create Awesome community'}</span>
+        </a>
+      </li>
+      <li>
+        <a href={profile.links.sponsors} target="_blank" rel="noopener noreferrer">
+          <strong>GitHub Sponsors</strong>
+          <span>{isEs ? 'Apoyo independiente y transparente' : 'Independent, transparent sponsorship'}</span>
+        </a>
+      </li>
+      <li>
+        <a href={localizePath('/blog', locale)}>
+          <strong>{isEs ? 'Notas técnicas (Blog)' : 'Field Notes (Writing)'}</strong>
+          <span>{isEs ? 'Artículos y notas de ingeniería' : 'Engineering essays and technical notes'}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

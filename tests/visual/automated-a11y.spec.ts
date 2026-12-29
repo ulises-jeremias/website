@@ -35,6 +35,9 @@ const PRIMARY_ROUTES = [
   '/projects',
   '/open-source',
   '/hornero-os',
+  '/vulpi',
+  '/nanlabs',
+  '/resume',
   '/sponsor',
   '/404.html',
   '/es/',
@@ -49,6 +52,9 @@ const PRIMARY_ROUTES = [
   '/es/projects',
   '/es/open-source',
   '/es/hornero-os',
+  '/es/vulpi',
+  '/es/nanlabs',
+  '/es/resume',
   '/es/sponsor',
 ] as const;
 

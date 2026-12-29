@@ -1,26 +1,23 @@
 /**
- * effects.css — Lightweight glow, atmosphere, and shape primitives.
+ * effects.css — Subtle elevation, hairlines, and per-brand aesthetic tokens.
+ * No neon glow, no retrowave chrome gradients, no clipped chamfer gimmicks.
  */
 
 :root {
-  --effect-glow-soft: 0 0 18px color-mix(in srgb, var(--nest-violet) 18%, transparent);
-  --effect-glow-accent: 0 0 24px color-mix(in srgb, var(--color-accent) 28%, transparent);
-  --effect-glow-active:
-    0 0 10px color-mix(in srgb, var(--color-accent-secondary) 32%, transparent),
-    0 0 28px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --effect-glow-soft: 0 8px 24px rgb(0 0 0 / 0.28);
+  --effect-glow-accent: 0 12px 32px rgb(0 0 0 / 0.34);
+  --effect-glow-active: 0 10px 28px rgb(0 0 0 / 0.36);
   --focus-glow: 0 0 0 calc(var(--focus-ring-width) + var(--focus-ring-offset)) var(--color-focus-ring);
-  --clip-corner-sm: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  --clip-corner-md: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-  --clip-corner-lg: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 28px 100%, 0 calc(100% - 28px));
-  --atmosphere-haze-magenta: color-mix(in srgb, var(--nest-magenta) 16%, transparent);
-  --atmosphere-haze-cyan: color-mix(in srgb, var(--nest-cyan) 12%, transparent);
-  --atmosphere-horizon: color-mix(in srgb, var(--nest-sunset-orange) 10%, transparent);
+  --clip-corner-sm: inset(0 round 6px);
+  --clip-corner-md: inset(0 round 10px);
+  --clip-corner-lg: inset(0 round 14px);
+  --atmosphere-haze-magenta: color-mix(in srgb, var(--nest-clay) 6%, transparent);
+  --atmosphere-haze-cyan: color-mix(in srgb, var(--nest-blue) 5%, transparent);
+  --atmosphere-horizon: transparent;
   --atmosphere-field:
-    radial-gradient(ellipse 70% 42% at 18% 4%, var(--atmosphere-haze-magenta), transparent 66%),
-    radial-gradient(ellipse 60% 38% at 88% 94%, var(--atmosphere-haze-cyan), transparent 68%),
-    linear-gradient(to top, var(--atmosphere-horizon), transparent 28%);
+    radial-gradient(ellipse 65% 40% at 15% 0%, var(--atmosphere-haze-magenta), transparent 70%),
+    radial-gradient(ellipse 55% 35% at 85% 95%, var(--atmosphere-haze-cyan), transparent 70%);
 
-  /* Compatibility aliases used by existing route styles. */
   --shadow-glow: var(--effect-glow-accent);
   --shadow-focus: var(--focus-glow);
   --glow-paper: var(--atmosphere-haze-magenta);
@@ -32,83 +29,39 @@
 }
 
 .effect-clipped {
-  clip-path: var(--clip-corner-md);
+  border-radius: var(--radius-md);
 }
 
 .effect-glow-active {
   box-shadow: var(--effect-glow-active);
 }
 
-/* ZIP neon shell utilities */
-.neon-frame {
-  border: 1px solid color-mix(in srgb, var(--nest-magenta) 45%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--nest-magenta) 10%, transparent),
-    0 0 18px -4px color-mix(in srgb, var(--nest-magenta) 45%, transparent),
-    inset 0 0 24px -12px color-mix(in srgb, var(--nest-magenta) 40%, transparent);
-  background: color-mix(in srgb, var(--nest-midnight-950) 72%, transparent);
-  backdrop-filter: blur(6px);
-}
-
+.neon-frame,
 .neon-frame-accent {
-  border: 1px solid color-mix(in srgb, var(--nest-cyan) 45%, transparent);
-  box-shadow:
-    0 0 18px -4px color-mix(in srgb, var(--nest-cyan) 45%, transparent),
-    inset 0 0 24px -12px color-mix(in srgb, var(--nest-cyan) 40%, transparent);
-  background: color-mix(in srgb, var(--nest-midnight-950) 72%, transparent);
-  backdrop-filter: blur(6px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-.text-glow-primary {
-  text-shadow:
-    0 0 8px color-mix(in srgb, var(--nest-magenta) 70%, transparent),
-    0 0 24px color-mix(in srgb, var(--nest-magenta) 45%, transparent);
-}
-
+.text-glow-primary,
 .text-glow-accent {
-  text-shadow:
-    0 0 8px color-mix(in srgb, var(--nest-cyan) 70%, transparent),
-    0 0 22px color-mix(in srgb, var(--nest-cyan) 40%, transparent);
+  text-shadow: none;
 }
 
-/* Metallic chrome retrowave lettering — ZIP @utility chrome-text */
 .chrome-text {
-  background-image: linear-gradient(
-    180deg,
-    oklch(0.99 0.03 320) 0%,
-    oklch(0.86 0.14 330) 26%,
-    oklch(0.7 0.27 340) 48%,
-    oklch(0.99 0.05 330) 55%,
-    oklch(0.66 0.24 320) 68%,
-    oklch(0.45 0.22 300) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--nest-magenta) 55%, transparent))
-    drop-shadow(0 3px 0 color-mix(in srgb, oklch(0.35 0.2 300) 80%, transparent));
-}
-
-@media (forced-colors: active) {
-  .chrome-text {
-    color: CanvasText;
-    background: none;
-    filter: none;
-  }
+  color: var(--nest-paper);
 }
 
 .art-fade {
-  mix-blend-mode: screen;
-  mask-image: radial-gradient(closest-side, #000 55%, transparent 92%);
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 92%);
+  display: block;
 }
 
 .clip-corner {
-  clip-path: var(--clip-corner-md);
+  border-radius: var(--radius-md);
 }
 
 .clip-corner-sm {
-  clip-path: var(--clip-corner-sm);
+  border-radius: var(--radius-sm);
 }
 
 @media (forced-colors: active) {
@@ -122,97 +75,114 @@
   .neon-frame,
   .neon-frame-accent {
     box-shadow: none;
-    backdrop-filter: none;
-  }
-
-  .art-fade {
-    mix-blend-mode: normal;
-    mask-image: none;
-    -webkit-mask-image: none;
   }
 }
 
 /* -------------------------------------------------------------------------- */
-/* Per-project Aesthetic Echo tokens ([data-project-aesthetic])               */
+/* Per-product Authentic Brand Tokens ([data-project-aesthetic])              */
 /* -------------------------------------------------------------------------- */
 
 :root,
 [data-project-aesthetic] {
-  --echo-accent: var(--nest-cyan);
-  --echo-secondary: var(--nest-magenta);
-  --echo-surface: color-mix(in srgb, var(--nest-midnight-900) 94%, transparent);
-  --echo-border: color-mix(in srgb, var(--echo-accent, var(--nest-cyan)) 42%, transparent);
+  --echo-accent: var(--nest-blue);
+  --echo-secondary: var(--nest-clay);
+  --echo-surface: var(--nest-midnight-900);
+  --echo-border: rgb(255 255 255 / 0.11);
 }
 
 [data-project-aesthetic='veasel'] {
-  --echo-accent: #f59e0b;
-  --echo-secondary: #38bdf8;
-  --echo-surface: color-mix(in srgb, #f59e0b 6%, #080b12);
+  --echo-accent: var(--brand-veasel-amber);
+  --echo-secondary: var(--brand-veasel-cyan);
+  --echo-surface: var(--brand-veasel-surface);
+  --echo-border: color-mix(in srgb, var(--brand-veasel-brass) 32%, transparent);
 }
 
 [data-project-aesthetic='agent-toolkit'] {
-  --echo-accent: #38bdf8;
-  --echo-secondary: #f59e0b;
-  --echo-surface: color-mix(in srgb, #38bdf8 6%, #0b0d12);
+  --echo-accent: var(--brand-toolkit-accent);
+  --echo-secondary: var(--brand-toolkit-amber);
+  --echo-surface: var(--brand-toolkit-surface);
+  --echo-border: color-mix(in srgb, var(--brand-toolkit-accent) 28%, transparent);
 }
 
 [data-project-aesthetic='hornero-os'] {
-  --echo-accent: #f2ac52;
-  --echo-secondary: #74acdf;
-  --echo-surface: color-mix(in srgb, #74acdf 7%, #0c1016);
+  --echo-accent: var(--brand-hornero-signal);
+  --echo-secondary: var(--brand-hornero-cue);
+  --echo-surface: var(--brand-hornero-base);
+  --echo-border: color-mix(in srgb, var(--brand-hornero-cue) 26%, transparent);
 }
 
 [data-project-aesthetic='dotfiles'] {
-  --echo-accent: #ffb0ca;
-  --echo-secondary: #f0bc95;
-  --echo-surface: color-mix(in srgb, #ffb0ca 6%, #191114);
+  --echo-accent: var(--brand-hornero-cue);
+  --echo-secondary: var(--brand-hornero-signal);
+  --echo-surface: var(--brand-hornero-panel);
+  --echo-border: color-mix(in srgb, var(--brand-hornero-signal) 26%, transparent);
 }
 
 [data-project-aesthetic='vlang-science'] {
-  --echo-accent: #55b9ff;
-  --echo-secondary: #2dd4bf;
-  --echo-surface: color-mix(in srgb, #0d9488 7%, #080d1a);
+  --echo-accent: var(--brand-vscience-teal);
+  --echo-secondary: var(--brand-vscience-vblue);
+  --echo-surface: var(--brand-vscience-surface);
+  --echo-border: color-mix(in srgb, var(--brand-vscience-vblue) 28%, transparent);
 }
 
 [data-project-aesthetic='vulpi'] {
-  --echo-accent: #ff7a45;
-  --echo-secondary: #55b9ff;
-  --echo-surface: color-mix(in srgb, #ff7a45 7%, #080b10);
+  --echo-accent: var(--brand-vulpi-fox);
+  --echo-secondary: var(--brand-vulpi-vblue);
+  --echo-surface: var(--brand-vulpi-surface);
+  --echo-border: color-mix(in srgb, var(--brand-vulpi-fox) 30%, transparent);
 }
 
 [data-project-aesthetic='rxv'] {
-  --echo-accent: #55b9ff;
-  --echo-secondary: #1cefff;
-  --echo-surface: color-mix(in srgb, #55b9ff 6%, #060919);
+  --echo-accent: var(--brand-vscience-vblue);
+  --echo-secondary: var(--brand-vscience-teal);
+  --echo-surface: var(--brand-vscience-surface);
 }
 
 [data-project-aesthetic='create-awesome'],
 [data-project-aesthetic='create-node-app'] {
-  --echo-accent: #fbbf24;
-  --echo-secondary: #1cefff;
-  --echo-surface: color-mix(in srgb, #fbbf24 6%, #08051a);
+  --echo-accent: var(--brand-ca-node);
+  --echo-secondary: var(--brand-ca-node-teal);
+  --echo-surface: var(--brand-ca-canvas);
 }
 
 [data-project-aesthetic='create-python-app'] {
-  --echo-accent: #60a5fa;
-  --echo-secondary: #38bdf8;
-  --echo-surface: color-mix(in srgb, #3b82f6 7%, #080b16);
+  --echo-accent: var(--brand-ca-python);
+  --echo-secondary: #34d399;
+  --echo-surface: #0d1524;
 }
 
 [data-project-aesthetic='create-vlang-app'] {
-  --echo-accent: #a78bfa;
-  --echo-secondary: #55b9ff;
-  --echo-surface: color-mix(in srgb, #a78bfa 7%, #08081a);
+  --echo-accent: var(--brand-ca-v);
+  --echo-secondary: #38bdf8;
+  --echo-surface: #0b111e;
 }
 
 [data-project-aesthetic='create-rust-app'] {
-  --echo-accent: #fb923c;
+  --echo-accent: var(--brand-ca-rust);
   --echo-secondary: #fbbf24;
-  --echo-surface: color-mix(in srgb, #fb923c 6%, #0d0810);
+  --echo-surface: #130e14;
+}
+
+[data-project-aesthetic='nanlabs'] {
+  --echo-accent: var(--brand-nanlabs-primary);
+  --echo-secondary: var(--brand-nanlabs-dark);
+  --echo-surface: var(--brand-nanlabs-bg);
+}
+
+[data-project-aesthetic='kestrel'] {
+  --echo-accent: var(--brand-kestrel-blue);
+  --echo-secondary: #10b981;
+  --echo-surface: var(--brand-kestrel-bg);
+}
+
+[data-project-aesthetic='witty'] {
+  --echo-accent: var(--brand-witty-violet);
+  --echo-secondary: #60a5fa;
+  --echo-surface: var(--brand-witty-bg);
 }
 
 [data-project-aesthetic='recoil'] {
   --echo-accent: #38bdf8;
-  --echo-secondary: #ff84f1;
-  --echo-surface: color-mix(in srgb, #38bdf8 6%, #09061a);
+  --echo-secondary: #a78bfa;
+  --echo-surface: #10141f;
 }

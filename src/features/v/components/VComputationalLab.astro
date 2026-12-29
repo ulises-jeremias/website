@@ -44,6 +44,7 @@ const licenses = getLocalizedVLicenseEntries(locale);
       <div class="v-lab__portal-pill">
         <span>Vulpi</span>
         <ProjectStatusBadge status="own-website" locale={locale} compact={true} />
+        <a href={localizePath('/vulpi', locale)}>{locale === 'es' ? 'Caso de estudio →' : 'Case study →'}</a>
         <a href={vEcosystemUrls.vulpiSite} target="_blank" rel="noopener noreferrer">
           vulpi-apps.github.io ↗
         </a>

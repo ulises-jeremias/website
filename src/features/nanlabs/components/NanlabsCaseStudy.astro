@@ -1,0 +1,515 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { careerSummary, nanlabsAreas, pickText } from '@/data/experience.js';
+import { getResolvedAsset } from '@/data/ecosystems.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+
+const logo = getResolvedAsset('nanlabs-logo');
+const octonan = getResolvedAsset('nanlabs-octonan');
+const agentArch = getResolvedAsset('nanlabs-agent-toolkit-arch');
+
+const timeline = [
+  {
+    year: '2022',
+    detail: isEs
+      ? 'Bases de automatización QA (automation-seed), paquetes React/TS (@nanlabs/* en npm), y primeros repositorios de referencia DevOps y Backend.'
+      : 'QA test automation foundation (automation-seed), reusable React/TS npm packages (@nanlabs/*), and initial DevOps and Backend reference hubs.',
+  },
+  {
+    year: '2023',
+    detail: isEs
+      ? 'Lanzamiento del índice awesome-nan, aws-glue-etl-boilerplate, frontend-reference, terraform-aws-starter, gobernanza .github y ejemplos upstream en serverless/examples.'
+      : 'Launched awesome-nan index, aws-glue-etl-boilerplate, frontend-reference, terraform-aws-starter, org .github governance, and upstream serverless/examples submissions.',
+  },
+  {
+    year: '2024',
+    detail: isEs
+      ? 'Biblioteca reusable terraform-aws-modules (desde stacks MVP hasta EKS multicuenta) e I+D en redes descentralizadas de IA.'
+      : 'Reusable terraform-aws-modules library (spanning cost-aware MVP stacks to multi-account EKS) and decentralized AI R&D.',
+  },
+  {
+    year: '2025',
+    detail: isEs
+      ? 'Autoría completa (100% de commits) de 5 desafíos técnicos públicos de contratación cubriendo Cloud Infra, Cloud Data, Full-Stack IA, Licensing y QA Automation.'
+      : 'Sole authorship (100% of commits) of 5 public role-based engineering hiring challenges across Cloud Infra, Cloud Data, Full-Stack AI, Music Licensing, and QA Automation.',
+  },
+  {
+    year: '2026',
+    detail: isEs
+      ? 'Ingeniería AI-native y agéntica con nanlabs/agent-toolkit (49 PRs) y nanlabs/data-ai-reference (322 commits), junto a Lab Charter v1 en Python, Data y AI Engineering Labs.'
+      : 'AI-native and agentic engineering via nanlabs/agent-toolkit (49 PRs) and nanlabs/data-ai-reference (322 commits), plus Lab Charter v1 across Python, Data, and AI Engineering Labs.',
+  },
+] as const;
+---
+
+<article class="nan-page" data-project-aesthetic="nanlabs">
+  <header class="nan-hero">
+    <div class="nan-hero__inner">
+      <div class="nan-hero__copy">
+        <div class="nan-hero__brand">
+          <img src={logo.localPath} width="162" height="36" alt="NaNLABS official logo" />
+          <span class="nan-badge">{isEs ? 'Empleador y OSS corporativo' : 'Employer & Company OSS'}</span>
+        </div>
+
+        <h1>{pickText(careerSummary.role, locale)}</h1>
+        <p class="nan-hero__lead">
+          {isEs
+            ? 'En NaNLABS lidero la práctica de arquitectura de software y la iniciativa pública de repositorios de referencia y boilerplates catalogados en awesome-nan. Todo lo documentado aquí corresponde a trabajo open source público verificado en github.com/nanlabs.'
+            : 'At NaNLABS I serve as Solutions Architect and Architecture Practice Leader, and lead the company public open-source reference and boilerplate initiative cataloged in awesome-nan. Everything below reflects verified public work under github.com/nanlabs.'}
+        </p>
+
+        <div class="nan-actions">
+          <a
+            class="nan-btn nan-btn--primary"
+            href="https://github.com/nanlabs/awesome-nan"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            nanlabs/awesome-nan ↗
+          </a>
+          <a
+            class="nan-btn nan-btn--outline"
+            href="https://www.nan-labs.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            nan-labs.com ↗
+          </a>
+          <a class="nan-btn nan-btn--ghost" href={localizePath('/resume', locale)}>
+            {isEs ? 'Ver experiencia y CV →' : 'View full resume →'}
+          </a>
+        </div>
+      </div>
+
+      <aside class="nan-stats-card">
+        <img src={octonan.localPath} width="96" height="96" alt="NaNLABS OctoNaN mascot" />
+        <dl>
+          <div>
+            <dt>{isEs ? 'Repos públicos con commits' : 'Public repos contributed'}</dt>
+            <dd>29 / 85</dd>
+          </div>
+          <div>
+            <dt>{isEs ? 'Contribuidor #1' : 'Rank #1 contributor'}</dt>
+            <dd>21 {isEs ? 'repos' : 'repos'}</dd>
+          </div>
+          <div>
+            <dt>{isEs ? 'PRs públicos integrados' : 'Public merged PRs'}</dt>
+            <dd>238</dd>
+          </div>
+          <div>
+            <dt>{isEs ? 'Commits públicos' : 'Public commits'}</dt>
+            <dd>3,410</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </header>
+
+  <section class="nan-section" aria-labelledby="nan-areas-title">
+    <div class="nan-section__inner">
+      <h2 id="nan-areas-title">
+        {isEs ? 'Áreas de contribución open source pública' : 'Verified public open-source engineering areas'}
+      </h2>
+      <p class="nan-section__lead">
+        {isEs
+          ? 'Contribuciones agrupadas por disciplina de ingeniería, con enlaces directos a los repositorios públicos de github.com/nanlabs.'
+          : 'Contributions grouped by engineering discipline rather than flat repository lists, with direct links to public github.com/nanlabs repositories.'}
+      </p>
+
+      <div class="nan-areas-grid">
+        {nanlabsAreas.map((area) => (
+          <section class="nan-area-card">
+            <h3>{pickText(area.title, locale)}</h3>
+            <p class="nan-area-card__desc">{pickText(area.summary, locale)}</p>
+            <ul>
+              {area.repos.map((repo) => (
+                <li>
+                  <div class="nan-area-card__repo-head">
+                    <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                      <code>{repo.fullName}</code> ↗
+                    </a>
+                    <span>{pickText(repo.role, locale)}</span>
+                  </div>
+                  <p>{pickText(repo.note, locale)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="nan-section nan-section--tinted" aria-labelledby="nan-evolution-title">
+    <div class="nan-section__inner nan-evolution-split">
+      <div>
+        <h2 id="nan-evolution-title">
+          {isEs
+            ? 'Evolución pública en NaNLABS (2022 a 2026)'
+            : 'Public engineering evolution at NaNLABS (2022 to 2026)'}
+        </h2>
+        <ol class="nan-timeline">
+          {timeline.map((step) => (
+            <li>
+              <strong>{step.year}</strong>
+              <p>{step.detail}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <figure class="nan-arch-figure">
+        <img
+          src={agentArch.localPath}
+          width={agentArch.width}
+          height={agentArch.height}
+          alt="NaNLABS public agent-toolkit architecture diagram"
+          loading="lazy"
+        />
+        <figcaption>
+          {isEs
+            ? 'Diagrama público MIT de nanlabs/agent-toolkit (49 PRs integrados, contribuidor #1).'
+            : 'Public MIT architecture diagram from nanlabs/agent-toolkit (49 merged PRs, #1 contributor).'}
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="nan-privacy" aria-labelledby="nan-privacy-title">
+    <div class="nan-privacy__inner">
+      <h2 id="nan-privacy-title">
+        {isEs ? 'Límite de propiedad y confidencialidad' : 'Ownership & confidentiality boundary'}
+      </h2>
+      <p>{pickText(careerSummary.confidentialityNote, locale)}</p>
+      <p>
+        {isEs
+          ? 'Los repositorios bajo github.com/nanlabs y los paquetes @nanlabs/* pertenecen a NaNLABS y se presentan aquí de forma claramente separada de mis proyectos personales.'
+          : 'Repositories under github.com/nanlabs and @nanlabs/* npm packages are owned by NaNLABS and are kept strictly distinct from my personal open-source projects.'}
+      </p>
+    </div>
+  </section>
+</article>
+
+<style>
+  .nan-page {
+    background: var(--brand-nanlabs-bg);
+    color: var(--brand-nanlabs-ink);
+  }
+
+  .nan-hero {
+    padding: clamp(2.5rem, 5vw, 4rem) var(--gutter);
+    border-block-end: 1px solid #d7dcfb;
+    background:
+      radial-gradient(ellipse 60% 50% at 90% 0%, rgb(93 115 245 / 0.14), transparent 60%), var(--brand-nanlabs-bg);
+  }
+
+  .nan-hero__inner,
+  .nan-section__inner,
+  .nan-privacy__inner {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+  }
+
+  .nan-hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  .nan-hero__brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-block-end: 1rem;
+  }
+
+  .nan-badge {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: var(--brand-nanlabs-tint);
+    color: var(--brand-nanlabs-dark);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .nan-hero h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+    color: var(--brand-nanlabs-ink);
+  }
+
+  .nan-hero__lead {
+    margin: 0.9rem 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--brand-nanlabs-body);
+  }
+
+  .nan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 1.4rem;
+  }
+
+  .nan-btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+  }
+
+  .nan-btn--primary {
+    background: var(--brand-nanlabs-dark);
+    color: #ffffff;
+  }
+
+  .nan-btn--outline {
+    background: #ffffff;
+    border-color: #b8c2f8;
+    color: var(--brand-nanlabs-ink);
+  }
+
+  .nan-btn--ghost {
+    color: var(--brand-nanlabs-dark);
+  }
+
+  .nan-stats-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.35rem;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #d7dcfb;
+    box-shadow: 0 10px 28px rgb(25 57 240 / 0.07);
+  }
+
+  .nan-stats-card dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1.15rem;
+    margin: 0;
+    width: 100%;
+  }
+
+  .nan-stats-card dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: #4a5565;
+  }
+
+  .nan-stats-card dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--brand-nanlabs-dark);
+  }
+
+  .nan-section {
+    padding: clamp(2.5rem, 5vw, 3.75rem) var(--gutter);
+    border-block-end: 1px solid #e1e5fb;
+  }
+
+  .nan-section--tinted {
+    background: #f1f3ff;
+  }
+
+  .nan-section h2 {
+    margin: 0;
+    color: var(--brand-nanlabs-ink);
+  }
+
+  .nan-section__lead {
+    margin: 0.55rem 0 1.65rem;
+    max-inline-size: 62ch;
+    color: var(--brand-nanlabs-body);
+  }
+
+  .nan-areas-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .nan-area-card {
+    grid-column: span 2;
+    padding: 1.3rem;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #dde1fa;
+  }
+
+  .nan-area-card:nth-child(1),
+  .nan-area-card:nth-child(2) {
+    grid-column: span 3;
+  }
+
+  .nan-area-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--brand-nanlabs-ink);
+  }
+
+  .nan-area-card__desc {
+    margin: 0.4rem 0 1rem;
+    font-size: 0.88rem;
+    color: var(--brand-nanlabs-body);
+  }
+
+  .nan-area-card ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .nan-area-card li {
+    padding-block-start: 0.7rem;
+    border-block-start: 1px solid #edf0fe;
+  }
+
+  .nan-area-card__repo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .nan-area-card__repo-head a {
+    color: var(--brand-nanlabs-dark);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nan-area-card__repo-head code {
+    background: #f0f2ff;
+    border-color: #d7dcfb;
+    color: var(--brand-nanlabs-dark);
+  }
+
+  .nan-area-card__repo-head span {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #4a5565;
+  }
+
+  .nan-area-card li p {
+    margin: 0.3rem 0 0;
+    font-size: 0.84rem;
+    color: var(--brand-nanlabs-body);
+  }
+
+  .nan-evolution-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  .nan-timeline {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .nan-timeline li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.85rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid #d7dcfb;
+  }
+
+  .nan-timeline strong {
+    font-family: var(--font-mono);
+    color: var(--brand-nanlabs-dark);
+  }
+
+  .nan-timeline p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--brand-nanlabs-body);
+  }
+
+  .nan-arch-figure {
+    margin: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #d7dcfb;
+  }
+
+  .nan-arch-figure img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    padding: 0.75rem;
+  }
+
+  .nan-arch-figure figcaption {
+    padding: 0.65rem 0.9rem;
+    background: #eef0fe;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: #364153;
+  }
+
+  .nan-privacy {
+    padding: 2.25rem var(--gutter) 3rem;
+    background: #ffffff;
+  }
+
+  .nan-privacy h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: var(--brand-nanlabs-ink);
+  }
+
+  .nan-privacy p {
+    margin: 0.4rem 0 0;
+    max-inline-size: 68ch;
+    font-size: 0.88rem;
+    color: #4a5565;
+  }
+
+  @media (max-width: 960px) {
+    .nan-hero__inner,
+    .nan-evolution-split,
+    .nan-areas-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .nan-area-card,
+    .nan-area-card:nth-child(1),
+    .nan-area-card:nth-child(2) {
+      grid-column: auto;
+    }
+
+    .nan-stats-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

@@ -49,7 +49,7 @@ test.describe('PR 2 value and group semantics', () => {
     await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
 
     for (const target of [
-      { route: '/', selector: '.atlas-world' },
+      { route: '/', selector: '.eco-btn' },
       { route: '/projects', selector: '.archipelago__link' },
       { route: '/projects', selector: '.projects-ledger__row h4 a' },
     ]) {
@@ -87,6 +87,9 @@ test.describe('PR 2 value and group semantics', () => {
       { route: '/about', selector: 'a[href="/projects"]' },
       { route: '/agentic', selector: 'a[href="/agent-toolkit"]' },
       { route: '/open-source', selector: 'a' },
+      { route: '/vulpi', selector: 'a' },
+      { route: '/nanlabs', selector: 'a' },
+      { route: '/resume', selector: 'a' },
     ]) {
       await page.goto(target.route);
       const link = page.locator(target.selector).first();

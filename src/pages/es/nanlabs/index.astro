@@ -1,0 +1,21 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getLocalizedRouteMeta } from '@/data/routes.js';
+import NanlabsCaseStudy from '@/features/nanlabs/components/NanlabsCaseStudy.astro';
+
+const route = getLocalizedRouteMeta('nanlabs', 'es');
+if (!route) throw new Error('NaNLABS route metadata is required');
+---
+
+<SectionLayout
+  title={route.title}
+  description={route.description}
+  currentPath={route.path}
+  locale="es"
+  world="NaNLABS"
+  theme="nanlabs"
+  headerAccent="#5d73f5"
+  immersive
+>
+  <NanlabsCaseStudy locale="es" />
+</SectionLayout>

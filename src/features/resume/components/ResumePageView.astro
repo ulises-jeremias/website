@@ -1,0 +1,580 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import {
+  careerSummary,
+  experienceEntries,
+  pickText,
+  publications,
+  talks,
+  technicalPillars,
+  upstreamHighlights,
+} from '@/data/experience.js';
+import { ecosystems, formatEcosystemRelease } from '@/data/ecosystems.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+---
+
+<article class="resume-page" data-testid="resume-page">
+  <div class="resume-sheet">
+    <header class="resume-header">
+      <div>
+        <p class="resume-kicker">
+          {isEs ? 'Currículum vivo de ingeniería' : 'Living engineering curriculum'} ·{' '}
+          {isEs ? 'Verificado' : 'Verified'} {careerSummary.verifiedAt}
+        </p>
+        <h1>{careerSummary.fullName}</h1>
+        <p class="resume-role">{pickText(careerSummary.role, locale)}</p>
+        <p class="resume-subrole">{pickText(careerSummary.subRole, locale)}</p>
+        <p class="resume-meta">
+          <span>{careerSummary.location}</span>
+          <span>·</span>
+          <a href={`mailto:${careerSummary.email}`}>{careerSummary.email}</a>
+          <span>·</span>
+          <a href="https://www.ulises-jeremias.dev/">ulises-jeremias.dev</a>
+          <span>·</span>
+          <a href="https://github.com/ulises-jeremias" target="_blank" rel="noopener noreferrer">
+            github.com/ulises-jeremias
+          </a>
+          <span>·</span>
+          <a href="https://www.linkedin.com/in/ulisesjcf/" target="_blank" rel="noopener noreferrer">
+            linkedin.com/in/ulisesjcf
+          </a>
+        </p>
+      </div>
+
+      <div class="resume-actions no-print">
+        <button type="button" class="resume-print-btn" data-print-resume>
+          {isEs ? 'Imprimir / Guardar PDF' : 'Print / Save PDF'}
+        </button>
+        <a class="resume-link-btn" href={localizePath('/nanlabs', locale)}>
+          {isEs ? 'Trabajo en NaNLABS →' : 'NaNLABS OSS →'}
+        </a>
+      </div>
+    </header>
+
+    <section class="resume-section" aria-labelledby="resume-summary-title">
+      <h2 id="resume-summary-title">{isEs ? 'Resumen profesional' : 'Summary'}</h2>
+      <p class="resume-lead">{pickText(careerSummary.bio, locale)}</p>
+      <dl class="resume-signals">
+        <div>
+          <dt>{isEs ? 'PRs públicos integrados' : 'Public merged PRs'}</dt>
+          <dd>{careerSummary.verifiedFootprint.publicMergedPrsTotal}</dd>
+        </div>
+        <div>
+          <dt>{isEs ? 'Repos públicos NaNLABS' : 'NaNLABS public repos'}</dt>
+          <dd>
+            {careerSummary.verifiedFootprint.nanlabsPublicReposContributed} (#1 in{' '}
+            {careerSummary.verifiedFootprint.nanlabsTopContributorRepos})
+          </dd>
+        </div>
+        <div>
+          <dt>V Core Team</dt>
+          <dd>
+            {careerSummary.verifiedFootprint.vlangMergedPrs} PRs ({careerSummary.verifiedFootprint.vCompilerMergedPrs}{' '}
+            vlang/v)
+          </dd>
+        </div>
+        <div>
+          <dt>{isEs ? 'Distribución' : 'Packaging'}</dt>
+          <dd>
+            {careerSummary.verifiedFootprint.aurPackagesMaintained} AUR ·{' '}
+            {careerSummary.verifiedFootprint.npmPackagesMaintained} npm
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="resume-section" aria-labelledby="resume-exp-title">
+      <h2 id="resume-exp-title">{isEs ? 'Experiencia y liderazgo técnico' : 'Experience & technical leadership'}</h2>
+      <div class="resume-entries">
+        {experienceEntries.map((entry) => (
+          <article class="resume-entry">
+            <div class="resume-entry__head">
+              <div>
+                <h3>{pickText(entry.role, locale)}</h3>
+                <p class="resume-entry__org">
+                  <a href={entry.orgUrl} target="_blank" rel="noopener noreferrer">
+                    {entry.organization}
+                  </a>
+                </p>
+              </div>
+              <span class="resume-entry__period">{pickText(entry.period, locale)}</span>
+            </div>
+            <p class="resume-entry__scope">{pickText(entry.scope, locale)}</p>
+            <ul>
+              {(isEs ? entry.highlights.es : entry.highlights.en).map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="resume-section" aria-labelledby="resume-eco-title">
+      <h2 id="resume-eco-title">{isEs ? 'Ecosistemas y productos activos' : 'Active ecosystems & products'}</h2>
+      <ul class="resume-eco-grid">
+        {ecosystems.map((eco) => {
+          const rel = formatEcosystemRelease(eco.primaryRepoId, locale);
+          return (
+            <li>
+              <div class="resume-eco-top">
+                <a href={localizePath(eco.caseStudyPath, locale)}>
+                  <strong>{eco.name}</strong>
+                </a>
+                {rel && <code>{rel}</code>}
+              </div>
+              <p class="resume-eco-role">
+                {pickText(eco.role, locale)} · {pickText(eco.ownershipLabel, locale)}
+              </p>
+              <p>{pickText(eco.tagline, locale)}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="resume-section" aria-labelledby="resume-skills-title">
+      <h2 id="resume-skills-title">{isEs ? 'Áreas técnicas principales' : 'Core technical areas'}</h2>
+      <div class="resume-pillars">
+        {technicalPillars.map((pillar) => (
+          <div>
+            <h3>{pickText(pillar.category, locale)}</h3>
+            <p>{pillar.items.join(' · ')}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="resume-section" aria-labelledby="resume-upstream-title">
+      <h2 id="resume-upstream-title">
+        {isEs ? 'Contribuciones upstream destacadas' : 'Selected upstream open-source contributions'}
+      </h2>
+      <ul class="resume-compact-list">
+        {upstreamHighlights.map((item) => (
+          <li>
+            <strong>
+              <a href={item.evidenceUrl} target="_blank" rel="noopener noreferrer">
+                {item.repo}
+              </a>
+            </strong>
+            <span>
+              {' '}
+              ({item.prCount} {item.prCount === 1 ? 'PR' : 'PRs'}, {item.period}): {pickText(item.highlight, locale)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="resume-section" aria-labelledby="resume-pub-title">
+      <h2 id="resume-pub-title">
+        {isEs ? 'Publicaciones revisadas por pares y charlas' : 'Peer-reviewed publications & technical talks'}
+      </h2>
+      <p class="resume-orcid">
+        ORCID:{' '}
+        <a href={careerSummary.orcid.url} target="_blank" rel="noopener noreferrer">
+          {careerSummary.orcid.id}
+        </a>{' '}
+        (Universidad Nacional de La Plata · LIFIA / III-LIDI)
+      </p>
+      <ul class="resume-compact-list">
+        {publications.map((pub) => (
+          <li>
+            <strong>{pub.year}</strong> ·{' '}
+            <a href={pub.url} target="_blank" rel="noopener noreferrer">
+              {pub.title}
+            </a>
+            . <em>{pub.venue}</em>. DOI: <code>{pub.doi}</code>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="resume-subhead">{isEs ? 'Charlas comunitarias' : 'Community talks'}</h3>
+      <ul class="resume-compact-list">
+        {talks.map((talk) => (
+          <li>
+            <strong>{talk.venue}</strong> · "{talk.title}". {pickText(talk.summary, locale)}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <footer class="resume-footer">
+      <p>{pickText(careerSummary.confidentialityNote, locale)}</p>
+    </footer>
+  </div>
+</article>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-print-resume]').forEach((btn) => {
+    btn.addEventListener('click', () => window.print());
+  });
+</script>
+
+<style>
+  .resume-page {
+    padding: clamp(2rem, 5vw, 3.5rem) var(--gutter) 4rem;
+    background: var(--nest-midnight-950);
+  }
+
+  .resume-sheet {
+    max-inline-size: 58rem;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--nest-midnight-900);
+    color: var(--nest-paper);
+  }
+
+  .resume-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block-end: 1.5rem;
+    border-block-end: 1px solid var(--color-border-strong);
+  }
+
+  .resume-kicker {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--nest-clay-soft);
+  }
+
+  .resume-header h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+  }
+
+  .resume-role {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--nest-paper);
+  }
+
+  .resume-subrole {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.55rem;
+    margin: 0.85rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-meta a {
+    color: var(--nest-blue);
+    text-decoration: none;
+  }
+
+  .resume-meta a:hover {
+    text-decoration: underline;
+  }
+
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .resume-print-btn,
+  .resume-link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.6rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .resume-print-btn {
+    background: var(--nest-paper);
+    color: var(--nest-midnight-950);
+    border: 1px solid var(--nest-paper);
+  }
+
+  .resume-link-btn {
+    background: var(--nest-midnight-850);
+    color: var(--nest-paper);
+    border: 1px solid var(--color-border-strong);
+  }
+
+  .resume-section {
+    padding-block: 1.65rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .resume-section h2 {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--nest-clay-soft);
+  }
+
+  .resume-lead {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-signals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .resume-signals div {
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--nest-midnight-950);
+  }
+
+  .resume-signals dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--nest-text-faint);
+  }
+
+  .resume-signals dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--nest-paper);
+  }
+
+  .resume-entries {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .resume-entry__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .resume-entry h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .resume-entry__org {
+    margin: 0.15rem 0 0;
+    font-size: 0.88rem;
+  }
+
+  .resume-entry__org a {
+    color: var(--nest-blue);
+    text-decoration: none;
+  }
+
+  .resume-entry__period {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--nest-text-faint);
+  }
+
+  .resume-entry__scope {
+    margin: 0.45rem 0 0.55rem;
+    font-size: 0.88rem;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-entry ul {
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #d0d7e3;
+  }
+
+  .resume-eco-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .resume-eco-grid li {
+    padding: 0.85rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--nest-midnight-950);
+  }
+
+  .resume-eco-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
+  .resume-eco-top a {
+    color: var(--nest-paper);
+    text-decoration: none;
+  }
+
+  .resume-eco-top code {
+    font-size: 0.68rem;
+  }
+
+  .resume-eco-role {
+    margin: 0.25rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--nest-clay-soft);
+  }
+
+  .resume-eco-grid p {
+    margin: 0;
+    font-size: 0.83rem;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+  }
+
+  .resume-pillars h3 {
+    margin: 0 0 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  .resume-pillars p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-orcid {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-orcid a,
+  .resume-compact-list a {
+    color: var(--nest-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .resume-subhead {
+    margin: 1.1rem 0 0.5rem;
+    font-size: 0.92rem;
+  }
+
+  .resume-compact-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.87rem;
+    line-height: 1.55;
+    color: var(--nest-text-muted);
+  }
+
+  .resume-footer {
+    padding-block-start: 1.25rem;
+    font-size: 0.78rem;
+    color: var(--nest-text-faint);
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .resume-page {
+      padding: 0;
+      background: #ffffff !important;
+    }
+
+    .resume-sheet {
+      max-inline-size: none;
+      padding: 0;
+      border: 0;
+      background: #ffffff !important;
+      color: #101828 !important;
+    }
+
+    .resume-kicker,
+    .resume-section h2,
+    .resume-eco-role {
+      color: #1939f0 !important;
+    }
+
+    .resume-lead,
+    .resume-entry__scope,
+    .resume-entry ul,
+    .resume-pillars p,
+    .resume-compact-list,
+    .resume-eco-grid p,
+    .resume-meta,
+    .resume-subrole,
+    .resume-orcid,
+    .resume-footer {
+      color: #364153 !important;
+    }
+
+    .resume-signals div,
+    .resume-eco-grid li {
+      background: #f8f9ff !important;
+      border-color: #d1d5dc !important;
+    }
+
+    .resume-signals dd,
+    .resume-entry h3,
+    .resume-role,
+    .resume-eco-top a {
+      color: #101828 !important;
+    }
+
+    .resume-header,
+    .resume-section {
+      border-color: #d1d5dc !important;
+    }
+  }
+</style>

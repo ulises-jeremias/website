@@ -1,5 +1,5 @@
 /**
- * semantic.css — Dark-first semantic mappings and compatibility aliases.
+ * semantic.css — Neutral dark-first editorial mappings and compatibility aliases.
  */
 
 :root,
@@ -17,55 +17,55 @@ html[data-theme='dark'] {
   --color-text-faint: var(--nest-text-faint);
   --color-text-inverse: var(--nest-midnight-950);
   --color-text-on-accent: var(--nest-midnight-950);
-  --color-border: color-mix(in srgb, var(--nest-violet) 24%, transparent);
-  --color-border-strong: color-mix(in srgb, var(--nest-cyan) 46%, var(--nest-violet));
+  --color-border: rgb(255 255 255 / 0.09);
+  --color-border-strong: rgb(255 255 255 / 0.22);
   --color-border-inverse: var(--nest-text-muted);
   --color-accent: var(--nest-magenta);
   --color-accent-text: var(--nest-pink);
   --color-accent-hover: var(--nest-pink);
-  --color-accent-subtle: color-mix(in srgb, var(--nest-magenta) 13%, transparent);
+  --color-accent-subtle: color-mix(in srgb, var(--nest-magenta) 12%, transparent);
   --color-accent-secondary: var(--nest-cyan);
   --color-accent-secondary-text: var(--nest-cyan);
   --color-accent-tertiary: var(--nest-violet);
   --color-accent-tertiary-text: var(--nest-blue);
   --color-highlight: var(--nest-sunset-orange);
   --color-highlight-text-on-dark: var(--nest-sunset-orange);
-  --color-success: #75e6b2;
-  --color-success-bg: color-mix(in srgb, #75e6b2 12%, var(--nest-midnight-900));
-  --color-success-border: color-mix(in srgb, #75e6b2 44%, transparent);
-  --color-success-text: #b9f7d9;
-  --color-warning: var(--nest-sunset-orange);
-  --color-warning-bg: color-mix(in srgb, var(--nest-sunset-orange) 12%, var(--nest-midnight-900));
-  --color-warning-border: color-mix(in srgb, var(--nest-sunset-orange) 44%, transparent);
-  --color-warning-text: #ffd5b5;
+  --color-success: #58c996;
+  --color-success-bg: color-mix(in srgb, #58c996 12%, var(--nest-midnight-900));
+  --color-success-border: color-mix(in srgb, #58c996 38%, transparent);
+  --color-success-text: #a7ecd0;
+  --color-warning: var(--nest-amber);
+  --color-warning-bg: color-mix(in srgb, var(--nest-amber) 12%, var(--nest-midnight-900));
+  --color-warning-border: color-mix(in srgb, var(--nest-amber) 38%, transparent);
+  --color-warning-text: #f9db9f;
   --color-error: var(--nest-sunset-pink);
   --color-error-bg: color-mix(in srgb, var(--nest-sunset-pink) 12%, var(--nest-midnight-900));
-  --color-error-border: color-mix(in srgb, var(--nest-sunset-pink) 44%, transparent);
-  --color-error-text: #ffc2d3;
+  --color-error-border: color-mix(in srgb, var(--nest-sunset-pink) 38%, transparent);
+  --color-error-text: #f9c2cf;
   --color-info: var(--nest-blue);
   --color-info-bg: color-mix(in srgb, var(--nest-blue) 12%, var(--nest-midnight-900));
-  --color-info-border: color-mix(in srgb, var(--nest-blue) 44%, transparent);
-  --color-info-text: #c6e9ff;
-  --color-code-bg: color-mix(in srgb, var(--nest-violet) 9%, var(--nest-midnight-900));
-  --color-code-surface: var(--nest-midnight-900);
+  --color-info-border: color-mix(in srgb, var(--nest-blue) 38%, transparent);
+  --color-info-text: #cce4fc;
+  --color-code-bg: var(--nest-void);
+  --color-code-surface: var(--nest-void);
   --color-code-text: var(--nest-paper);
   --color-code-border: var(--color-border);
   --color-code-accent: var(--nest-cyan);
   --color-focus: var(--nest-cyan);
-  --color-focus-ring: color-mix(in srgb, var(--nest-cyan) 35%, transparent);
+  --color-focus-ring: color-mix(in srgb, var(--nest-cyan) 32%, transparent);
   --color-focus-inverse: var(--nest-midnight-950);
   --color-link: var(--nest-cyan);
   --color-link-hover: var(--nest-paper);
-  --color-link-visited: var(--nest-pink);
-  --color-button-primary-bg: var(--nest-magenta);
+  --color-link-visited: var(--nest-blue);
+  --color-button-primary-bg: var(--nest-paper);
   --color-button-primary-text: var(--nest-midnight-950);
   --color-button-secondary-bg: var(--color-surface);
-  --color-button-secondary-border: var(--color-border);
+  --color-button-secondary-border: var(--color-border-strong);
   --color-button-secondary-text: var(--nest-paper);
   --shadow-card: var(--shadow-md);
   --shadow-elevated: var(--shadow-lg);
 
-  /* Stable aliases used by existing pages and route-local CSS. */
+  /* Stable aliases used by existing pages and route-local CSS */
   --color-paper: var(--color-warm-paper);
   --color-ink: var(--color-deep-ink);
   --color-ink-soft: var(--color-neutral-700);

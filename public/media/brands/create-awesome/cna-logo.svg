@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" role="img" aria-label="Create Node App logo">
+  <title>Create Node App</title>
+  <defs>
+    <linearGradient id="cnaHexLeft" x1="76" y1="92" x2="270" y2="444" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="55%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+    <linearGradient id="cnaHexRight" x1="256" y1="68" x2="436" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+    <linearGradient id="cnaCore" x1="210" y1="278" x2="302" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="50%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+    <linearGradient id="cnaStrutLeft" x1="184" y1="192" x2="256" y2="324" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="cnaStrutRight" x1="324" y1="202" x2="256" y2="324" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="100%" stop-color="#0d9488" />
+    </linearGradient>
+    <mask id="cnaCutouts">
+      <rect width="512" height="512" fill="#ffffff" />
+      <!-- True transparent cutouts for rings and CLI chevron -->
+      <circle cx="184" cy="198" r="13" fill="#000000" />
+      <circle cx="322" cy="202" r="11" fill="#000000" />
+      <circle cx="358" cy="144" r="10" fill="#000000" />
+      <path
+        d="M 240 311 L 254 324 L 240 337 M 259 337 L 274 337"
+        stroke="#000000"
+        stroke-width="8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </mask>
+  </defs>
+
+  <g mask="url(#cnaCutouts)">
+    <!-- Primary architectural hexagon frame with open top-right composable socket -->
+    <path
+      d="M 294 84 L 266 68 Q 256 62 246 68 L 96 154 Q 86 160 86 172 L 86 340 Q 86 352 96 358 L 246 444 Q 256 450 266 444 L 416 358 Q 426 352 426 340 L 426 244"
+      stroke="url(#cnaHexLeft)"
+      stroke-width="28"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Composable docked module snapping into the top-right socket -->
+    <path
+      d="M 358 84 L 422 121 Q 434 128 434 142 L 434 188"
+      stroke="url(#cnaHexRight)"
+      stroke-width="28"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <rect x="332" y="118" width="52" height="52" rx="14" transform="rotate(30 358 144)" fill="#14b8a6" />
+
+    <!-- Inner composable scaffolding graph -->
+    <line x1="184" y1="198" x2="256" y2="320" stroke="url(#cnaStrutLeft)" stroke-width="22" stroke-linecap="round" />
+    <line x1="322" y1="202" x2="256" y2="320" stroke="url(#cnaStrutRight)" stroke-width="22" stroke-linecap="round" />
+
+    <!-- Top-left template node (amber) -->
+    <circle cx="184" cy="198" r="34" fill="#f59e0b" />
+
+    <!-- Top-right extension node (teal) -->
+    <circle cx="322" cy="202" r="30" fill="#0d9488" />
+
+    <!-- Bottom-center core hub (amber -> teal) -->
+    <circle cx="256" cy="324" r="46" fill="url(#cnaCore)" />
+  </g>
+</svg>

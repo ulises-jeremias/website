@@ -1,0 +1,21 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getLocalizedRouteMeta } from '@/data/routes.js';
+import VulpiCaseStudy from '@/features/vulpi/components/VulpiCaseStudy.astro';
+
+const route = getLocalizedRouteMeta('vulpi', 'es');
+if (!route) throw new Error('Vulpi route metadata is required');
+---
+
+<SectionLayout
+  title={route.title}
+  description={route.description}
+  currentPath={route.path}
+  locale="es"
+  world="Vulpi"
+  theme="vulpi"
+  headerAccent="#ff7a45"
+  immersive
+>
+  <VulpiCaseStudy locale="es" />
+</SectionLayout>

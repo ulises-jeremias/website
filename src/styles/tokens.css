@@ -1,30 +1,95 @@
 /**
- * tokens.css — Digital Nest primitive and structural tokens.
+ * tokens.css — Digital Nest Neutral Editorial Gallery primitives and structural tokens.
  *
- * Synthwave Systems Atlas primitives are the production palette. The legacy
- * warm palette remains available for route themes that have not migrated yet.
+ * Calm, neutral obsidian-slate shell designed so each featured product ecosystem
+ * (Veasel, HorneroOS, Vulpi, Vlang Science, Create Awesome, NaNLABS) retains its
+ * own authentic visual identity without clashing with the surrounding portfolio.
  */
 
 :root {
-  --nest-midnight-950: #040212;
-  --nest-midnight-900: #050317;
-  --nest-midnight-850: #090428;
-  --nest-void: #0b0614;
-  --nest-paper: #f7f5ff;
-  --nest-text-muted: #b9b2d8;
-  --nest-text-faint: #8f88b4;
-  --nest-magenta: #ff42d0;
-  --nest-pink: #ff84f1;
-  --nest-violet: #a05cff;
-  --nest-purple: #7358ff;
-  --nest-blue: #55b9ff;
-  --nest-cyan: #1cefff;
-  --nest-sunset-orange: #ff9a4d;
-  --nest-sunset-pink: #ff658f;
-  --nest-amber: #f2b749;
-  --nest-mint: #34d399;
+  /* Core Digital Nest Gallery Neutrals */
+  --nest-midnight-950: #090b0f;
+  --nest-midnight-900: #11151d;
+  --nest-midnight-850: #171c26;
+  --nest-void: #080a0e;
+  --nest-paper: #f3f5f9;
+  --nest-text-muted: #a6b0c2;
+  --nest-text-faint: #8490a6;
 
-  /* Compatibility primitives retained for existing route themes. */
+  /* Refined editorial mineral accents (WCAG AA on #0b0d11) */
+  --nest-clay: #d8a35d;
+  --nest-clay-soft: #e8be84;
+  --nest-magenta: #d8a35d;
+  --nest-pink: #e8be84;
+  --nest-violet: #9a8bf4;
+  --nest-purple: #7d6ef0;
+  --nest-blue: #7ab8f5;
+  --nest-cyan: #7ab8f5;
+  --nest-sunset-orange: #e69d5c;
+  --nest-sunset-pink: #e07b92;
+  --nest-amber: #f2b749;
+  --nest-mint: #58c996;
+
+  /* Authentic Brand Palette Primitives (verified from official websites) */
+  --brand-veasel-bg: #0d101d;
+  --brand-veasel-surface: #151827;
+  --brand-veasel-amber: #f5a623;
+  --brand-veasel-brass: #d4a359;
+  --brand-veasel-cyan: #38bdf8;
+  --brand-veasel-emerald: #34d399;
+  --brand-veasel-ink: #f6eedc;
+
+  --brand-toolkit-bg: #0b0d12;
+  --brand-toolkit-surface: #11141c;
+  --brand-toolkit-accent: #38bdf8;
+  --brand-toolkit-amber: #f59e0b;
+  --brand-toolkit-emerald: #34d399;
+
+  --brand-hornero-ground: #0c1016;
+  --brand-hornero-base: #141b24;
+  --brand-hornero-panel: #1b2430;
+  --brand-hornero-signal: #f2ac52;
+  --brand-hornero-cue: #8bcef0;
+  --brand-hornero-phosphor: #8ddbaf;
+  --brand-hornero-ink: #e6ebf1;
+
+  --brand-vulpi-canvas: #080b10;
+  --brand-vulpi-surface: #0f141d;
+  --brand-vulpi-elevated: #18212f;
+  --brand-vulpi-fox: #ff7a45;
+  --brand-vulpi-vblue: #6eb2ff;
+  --brand-vulpi-amber: #f7b733;
+  --brand-vulpi-ink: #f1f4f9;
+
+  --brand-vscience-canvas: #0b111a;
+  --brand-vscience-surface: #121a26;
+  --brand-vscience-vblue: #6da3e6;
+  --brand-vscience-teal: #36c9b8;
+  --brand-vscience-violet: #a78bfa;
+  --brand-vscience-coral: #fb923c;
+  --brand-vscience-ink: #eef4fb;
+
+  --brand-ca-canvas: #0c1322;
+  --brand-ca-node: #f59e0b;
+  --brand-ca-node-teal: #2dd4bf;
+  --brand-ca-python: #60a5fa;
+  --brand-ca-v: #5394df;
+  --brand-ca-rust: #f97316;
+
+  --brand-nanlabs-bg: #f8f9ff;
+  --brand-nanlabs-surface: #ffffff;
+  --brand-nanlabs-tint: #dfe2fd;
+  --brand-nanlabs-primary: #5d73f5;
+  --brand-nanlabs-dark: #1939f0;
+  --brand-nanlabs-ink: #101828;
+  --brand-nanlabs-body: #364153;
+
+  --brand-kestrel-bg: #060a11;
+  --brand-kestrel-blue: #52a5ff;
+  --brand-witty-bg: #0c0e1c;
+  --brand-witty-violet: #846bff;
+
+  /* Compatibility primitives retained for existing route themes */
   --color-warm-paper: #f7f0e6;
   --color-sand: #e9d8c3;
   --color-clay: #b85c38;
@@ -60,19 +125,23 @@
   --color-neutral-900: #181512;
   --color-white: var(--nest-paper);
   --color-clay-deep: var(--nest-sunset-pink);
+
+  /* Radii & Shadows */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
   --radius-full: 999px;
   --radius-pill: var(--radius-full);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.06);
-  --shadow-lg: 0 10px 30px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.06);
-  --focus-ring-width: 3px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.24);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.28), 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 20px 50px rgb(0 0 0 / 0.42), 0 4px 12px rgb(0 0 0 / 0.24);
+  --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+
+  /* Spacing Scale */
   --space-0: 0;
   --space-1: 0.25rem;
   --space-2: 0.5rem;

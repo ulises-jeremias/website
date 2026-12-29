@@ -35,7 +35,7 @@ test('support dock follows canonical area content and keeps the funding boundary
     const areaHref = await source.locator('.sp-area__link').evaluate((link) => (link as HTMLAnchorElement).href);
     const areaLink = dock.getByRole('link', { name: `Read about ${title}` });
     await expect(areaLink).toHaveAttribute('href', areaHref ?? '');
-    await expect(areaLink).toHaveCSS('background-color', 'rgb(255, 66, 208)');
+    await expect(areaLink).toHaveCSS('background-color', 'rgb(216, 163, 93)');
     const listLineHeight = await dock.locator('.sp-route__output-list').evaluate((list) => {
       const style = getComputedStyle(list);
       return Number.parseFloat(style.lineHeight) / Number.parseFloat(style.fontSize);

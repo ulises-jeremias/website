@@ -1,6 +1,18 @@
 import { expect, type Page, test } from '@playwright/test';
 
-const KEY_ROUTES = ['/', '/projects', '/hornero-os', '/v', '/agentic', '/about', '/open-source', '/sponsor'] as const;
+const KEY_ROUTES = [
+  '/',
+  '/projects',
+  '/hornero-os',
+  '/vulpi',
+  '/nanlabs',
+  '/resume',
+  '/v',
+  '/agentic',
+  '/about',
+  '/open-source',
+  '/sponsor',
+] as const;
 
 const MEDIA_ROUTES = [
   '/',
@@ -9,6 +21,10 @@ const MEDIA_ROUTES = [
   '/es/projects',
   '/hornero-os',
   '/es/hornero-os',
+  '/vulpi',
+  '/es/vulpi',
+  '/nanlabs',
+  '/es/nanlabs',
   '/v',
   '/es/v',
   '/agentic',
@@ -160,7 +176,7 @@ test.describe('Bilingual EN <-> ES portfolio contract', () => {
         if (viewport.width === 320) {
           const compactLinks = page.locator('.site-header__compact-nav a');
           const linkCount = await compactLinks.count();
-          expect(linkCount).toBe(4);
+          expect(linkCount).toBe(5);
           for (const link of await compactLinks.all()) {
             const box = await link.boundingBox();
             expect(box?.width ?? 0, `${route} compact nav width at 320px`).toBeGreaterThanOrEqual(44);
@@ -235,7 +251,7 @@ test.describe('Bilingual EN <-> ES portfolio contract', () => {
     const boxes = await page
       .locator('.site-header__compact-nav a')
       .evaluateAll((links) => links.map((a) => a.getBoundingClientRect()));
-    expect(boxes).toHaveLength(4);
+    expect(boxes).toHaveLength(5);
     for (let i = 0; i < boxes.length - 1; i += 1) {
       expect(boxes[i + 1]!.left, `compact nav gap between link ${i} and ${i + 1}`).toBeGreaterThan(boxes[i]!.right);
     }

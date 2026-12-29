@@ -55,7 +55,9 @@ test.describe('About systems-builder story', () => {
       await page.goto('/about');
 
       await expect(page.getByRole('heading', { level: 1, name: 'Ulises Jeremias' })).toBeVisible();
-      await expect(page.getByText('Solutions Architect @ NaNLABS · open-source builder')).toBeVisible();
+      await expect(
+        page.getByText('Solutions Architect & Architecture Practice Leader @ NaNLABS · open-source builder'),
+      ).toBeVisible();
 
       const orbitNodes = page.locator('.about-orbit__station');
       await expect(orbitNodes).toHaveCount(4);
