@@ -1,0 +1,73 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { getCanonicalUrl, getCanonicalUrlForResourceSlug, localizePath } from '@/data/routes';
+import { getLocalizedProfile } from '@/data/profile';
+import { ResourceDetailView, sortResources } from '@/features/resources';
+import { t } from '@/i18n';
+
+export async function getStaticPaths() {
+  const allResources = sortResources(await getCollection('resources', ({ data }) => !data.draft));
+
+  return allResources.map((resource) => ({
+    params: { slug: resource.id },
+    props: { resource, allResources },
+  }));
+}
+
+type Props = {
+  resource: CollectionEntry<'resources'>;
+  allResources: CollectionEntry<'resources'>[];
+};
+
+const locale = 'es';
+const dict = t(locale);
+const currentProfile = getLocalizedProfile(locale);
+const { resource, allResources } = Astro.props as Props;
+const { Content } = await render(resource);
+
+const canonical = getCanonicalUrlForResourceSlug(resource.id, undefined, locale);
+const pageTitle = `${resource.data.title} | ${dict.resources.eyebrow}`;
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: resource.data.title,
+  description: resource.data.description,
+  datePublished: resource.data.pubDate.toISOString(),
+  dateModified: new Date(`${resource.data.lastVerified}T00:00:00.000Z`).toISOString(),
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonical,
+  },
+  author: {
+    '@type': 'Person',
+    name: currentProfile.displayName,
+    url: getCanonicalUrl('/es/', undefined),
+  },
+  publisher: {
+    '@type': 'Person',
+    name: currentProfile.displayName,
+    url: getCanonicalUrl('/es/', undefined),
+  },
+  url: canonical,
+  keywords: resource.data.tags.join(', '),
+};
+---
+
+<SectionLayout
+  title={pageTitle}
+  description={resource.data.description}
+  currentPath={localizePath(`/resources/${resource.id}`, locale)}
+  locale={locale}
+  theme="resources"
+  headerAccent={resource.data.accent ?? 'var(--nest-blue)'}
+  world="Resources"
+  canonical={canonical}
+  ogImage={resource.data.ogImage ?? '/social/resources.jpg'}
+  ogImageAlt={resource.data.ogImageAlt ?? resource.data.title}
+  ogType="article"
+  jsonLd={articleJsonLd}
+>
+  <ResourceDetailView locale={locale} resource={resource} allResources={allResources} Content={Content} />
+</SectionLayout>

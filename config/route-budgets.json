@@ -184,6 +184,26 @@
         "requests": 9
       }
     },
+    "/resources/": {
+      "mobile": {
+        "total": 112640,
+        "document": 9216,
+        "script": 2048,
+        "style": 16384,
+        "image": 0,
+        "font": 87040,
+        "requests": 11
+      },
+      "desktop": {
+        "total": 112640,
+        "document": 9216,
+        "script": 2048,
+        "style": 16384,
+        "image": 0,
+        "font": 87040,
+        "requests": 11
+      }
+    },
     "/projects/": {
       "mobile": {
         "total": 262144,
@@ -522,6 +542,26 @@
         "image": 0,
         "font": 87040,
         "requests": 9
+      }
+    },
+    "/es/resources/": {
+      "mobile": {
+        "total": 112640,
+        "document": 9216,
+        "script": 2048,
+        "style": 16384,
+        "image": 0,
+        "font": 87040,
+        "requests": 11
+      },
+      "desktop": {
+        "total": 112640,
+        "document": 9216,
+        "script": 2048,
+        "style": 16384,
+        "image": 0,
+        "font": 87040,
+        "requests": 11
       }
     },
     "/es/projects/": {

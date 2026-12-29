@@ -73,4 +73,32 @@ describe('sitemap', () => {
     expect(body).toContain('<loc>https://www.ulises-jeremias.dev/blog</loc>');
     expect(body).toContain('<loc>https://www.ulises-jeremias.dev/blog/published-note</loc>');
   });
+
+  it('includes published resource blueprints for EN and ES with lastVerified dates', async () => {
+    mocks.getCollection.mockImplementation(async (name: string) => {
+      if (name === 'resources') {
+        return [
+          {
+            id: 'multi-agent-coding-setup',
+            data: { draft: false, lastVerified: '2026-12-29' },
+          },
+          {
+            id: 'draft-resource',
+            data: { draft: true, lastVerified: '2026-12-29' },
+          },
+        ];
+      }
+      return [];
+    });
+
+    const response = await GET();
+    const body = await response.text();
+
+    expect(body).toContain('<loc>https://www.ulises-jeremias.dev/resources</loc>');
+    expect(body).toContain('<loc>https://www.ulises-jeremias.dev/es/resources</loc>');
+    expect(body).toContain('<loc>https://www.ulises-jeremias.dev/resources/multi-agent-coding-setup</loc>');
+    expect(body).toContain('<loc>https://www.ulises-jeremias.dev/es/resources/multi-agent-coding-setup</loc>');
+    expect(body).toContain('<lastmod>2026-12-29T00:00:00.000Z</lastmod>');
+    expect(body).not.toContain('draft-resource');
+  });
 });

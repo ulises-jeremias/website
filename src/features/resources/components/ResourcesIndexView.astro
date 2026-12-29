@@ -1,0 +1,171 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { localizePath, t, type Locale } from '@/i18n';
+import { getResourceCategoryMeta, resourceCategories } from '../data/categories.js';
+import {
+  formatReadingTime,
+  formatVerifiedDate,
+  getDifficultyLabel,
+  getResourceCanonicalPath,
+  getUniqueEcosystems,
+  sortResources,
+} from '../lib/helpers.js';
+import OptionalFollowCard from './OptionalFollowCard.astro';
+import ResourceFilterTools from './ResourceFilterTools.astro';
+import '@/styles/resources.css';
+
+export interface Props {
+  locale?: Locale;
+  resources: CollectionEntry<'resources'>[];
+}
+
+const { locale = 'en', resources } = Astro.props;
+const isEs = locale === 'es';
+const dict = t(locale);
+const sorted = sortResources(resources.filter((entry) => !entry.data.draft));
+const ecosystems = getUniqueEcosystems(sorted);
+const latestVerified = sorted[0]?.data.lastVerified ?? '2026-12-29';
+const countTemplate = isEs ? 'Mostrando {visible} de {total} guías' : 'Showing {visible} of {total} blueprints';
+---
+
+<div class="resources-page" data-resource-library>
+  <div class="resources-page__inner">
+    <nav class="resources-page__nav" aria-label={dict.resources.eyebrow}>
+      <a href={localizePath('/', locale)}>← Digital Nest</a>
+      <span class="resources-page__nav-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href={localizePath('/projects', locale)}>{dict.nav.projects}</a>
+      <span class="resources-page__nav-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href="/rss.xml">{dict.resources.rssLabel}</a>
+    </nav>
+
+    <header class="resources-masthead">
+      <div class="resources-masthead__copy">
+        <p class="resources-masthead__kicker">{dict.resources.eyebrow}</p>
+        <h1 class="resources-masthead__title">{dict.resources.title}</h1>
+        <p class="resources-masthead__lead">{dict.resources.lead}</p>
+      </div>
+      <aside class="resources-contract" aria-label={isEs ? 'Resumen de la biblioteca' : 'Resource library summary'}>
+        <p class="resources-contract__title">{isEs ? 'Garantía editorial' : 'Library contract'}</p>
+        <dl>
+          <div>
+            <dt>{isEs ? 'Guías activas' : 'Blueprints'}</dt>
+            <dd>{sorted.length}</dd>
+          </div>
+          <div>
+            <dt>{dict.resources.lastVerifiedLabel}</dt>
+            <dd>
+              <time datetime={latestVerified}>{formatVerifiedDate(latestVerified, locale)}</time>
+            </dd>
+          </div>
+          <div>
+            <dt>{isEs ? 'Acceso' : 'Access'}</dt>
+            <dd>{isEs ? '100% libre · sin registro' : '100% free · no gates'}</dd>
+          </div>
+        </dl>
+      </aside>
+    </header>
+
+    <section class="resources-filters" aria-label={dict.resources.filterByCategory}>
+      <div class="resources-filters__group">
+        <span class="resources-filters__label">{dict.resources.filterByCategory}</span>
+        <div class="resources-filters__pills" role="group" aria-label={dict.resources.filterByCategory}>
+          <button type="button" class="resources-pill is-active" data-filter-category="all" aria-pressed="true">
+            {dict.resources.allCategories}
+          </button>
+          {resourceCategories.map((category) => (
+            <button
+              type="button"
+              class="resources-pill"
+              data-filter-category={category.id}
+              aria-pressed="false"
+              style={`--pill-accent: ${category.accent}`}
+            >
+              {category.label[locale]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="resources-filters__group">
+        <span class="resources-filters__label">{dict.resources.filterByEcosystem}</span>
+        <div class="resources-filters__pills" role="group" aria-label={dict.resources.filterByEcosystem}>
+          <button type="button" class="resources-pill is-active" data-filter-ecosystem="all" aria-pressed="true">
+            {dict.resources.allEcosystems}
+          </button>
+          {ecosystems.map((ecosystem) => (
+            <button type="button" class="resources-pill" data-filter-ecosystem={ecosystem} aria-pressed="false">
+              {ecosystem}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p class="resources-filters__status" data-resource-count data-count-template={countTemplate} role="status">
+        {countTemplate.replace('{visible}', String(sorted.length)).replace('{total}', String(sorted.length))}
+      </p>
+    </section>
+
+    <div class="resources-grid">
+      {sorted.map((entry) => {
+        const categoryMeta = getResourceCategoryMeta(entry.data.category);
+        const accent = entry.data.accent ?? categoryMeta.accent;
+        const href = getResourceCanonicalPath(entry.id, locale);
+        return (
+          <article
+            class="resource-card"
+            data-resource-card
+            data-category={entry.data.category}
+            data-ecosystems={entry.data.ecosystems.join('|')}
+            style={`--card-accent: ${accent}`}
+          >
+            <div class="resource-card__top">
+              <span class="resource-card__category">{categoryMeta.label[locale]}</span>
+              <span class="resource-card__difficulty">{getDifficultyLabel(entry.data.difficulty, locale)}</span>
+            </div>
+
+            <h2 class="resource-card__title">
+              <a href={href}>{entry.data.title}</a>
+            </h2>
+
+            <p class="resource-card__summary">{entry.data.summary}</p>
+
+            <ul class="resource-card__ecosystems" aria-label={isEs ? 'Ecosistemas' : 'Ecosystems'}>
+              {entry.data.ecosystems.map((eco) => (
+                <li>{eco}</li>
+              ))}
+            </ul>
+
+            <div class="resource-card__meta">
+              <span>
+                {dict.resources.lastVerifiedLabel}:{' '}
+                <time datetime={entry.data.lastVerified}>{entry.data.lastVerified}</time>
+              </span>
+              <span>{formatReadingTime(entry.data.readingTimeMinutes, locale)}</span>
+              <span>
+                {entry.data.sourceRepos.length} {isEs ? 'fuentes' : 'sources'}
+              </span>
+            </div>
+
+            <a class="resource-card__cta" href={href}>
+              {dict.resources.readBlueprint} →
+            </a>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="resources-empty" data-resource-empty hidden>
+      <p>{dict.resources.noMatches}</p>
+      <button type="button" class="resources-pill" data-resource-reset>
+        {dict.resources.resetFilters}
+      </button>
+    </div>
+
+    <OptionalFollowCard locale={locale} campaign="resource-library-hub" />
+    <ResourceFilterTools />
+  </div>
+</div>

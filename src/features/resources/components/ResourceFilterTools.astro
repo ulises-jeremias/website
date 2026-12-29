@@ -1,0 +1,13 @@
+<script>
+  import { enhanceResourceFilters } from '../lib/enhance-resources.js';
+
+  const initialize = () => {
+    enhanceResourceFilters(document);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
+  }
+</script>

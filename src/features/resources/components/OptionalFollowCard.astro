@@ -1,0 +1,48 @@
+---
+import { profile } from '@/data/profile.js';
+import { t, type Locale } from '@/i18n';
+import { buildUtmUrl } from '../lib/helpers.js';
+
+export interface Props {
+  locale?: Locale;
+  campaign: string;
+}
+
+const { locale = 'en', campaign } = Astro.props;
+const dict = t(locale);
+const veaselTryHref = buildUtmUrl('https://www.veasel.dev/try/', {
+  campaign,
+  content: 'optional-follow-card',
+});
+const xHref = profile.links.twitter ?? 'https://x.com/ulisesjcf';
+const githubHref = profile.links.github;
+---
+
+<aside class="resource-follow" aria-labelledby="resource-follow-title">
+  <div class="resource-follow__copy">
+    <p class="resource-follow__eyebrow">{dict.resources.followEyebrow}</p>
+    <h2 id="resource-follow-title" class="resource-follow__title">
+      {dict.resources.followTitle}
+    </h2>
+    <p class="resource-follow__body">{dict.resources.followBody}</p>
+  </div>
+  <div class="resource-follow__actions">
+    <a
+      class="resource-follow__btn resource-follow__btn--primary"
+      href={xHref}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {dict.resources.followCtaX} ↗
+    </a>
+    <a class="resource-follow__btn" href={githubHref} target="_blank" rel="noopener noreferrer">
+      {dict.resources.followCtaGithub} ↗
+    </a>
+    <a class="resource-follow__btn" href={veaselTryHref} target="_blank" rel="noopener noreferrer">
+      {dict.resources.followCtaVeasel} ↗
+    </a>
+    <a class="resource-follow__btn resource-follow__btn--ghost" href="/rss.xml">
+      {dict.resources.followCtaRss}
+    </a>
+  </div>
+</aside>
