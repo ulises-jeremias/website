@@ -55,6 +55,13 @@ const cards = [
     art: 'island-blog.webp',
   },
   {
+    id: 'resources',
+    title: 'RESOURCE\nLIBRARY',
+    subtitle: 'Free engineering blueprints · configs · benchmarks',
+    accent: '#38bdf8',
+    art: 'island-projects.webp',
+  },
+  {
     id: 'projects',
     title: 'WORK',
     subtitle: 'Four areas of open-source developer tooling',

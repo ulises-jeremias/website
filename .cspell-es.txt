@@ -23,6 +23,7 @@ aceptación
 acepto
 acerca
 acompañamiento
+acompañan
 acompañante
 acotada
 acotadas
@@ -63,8 +64,10 @@ agrega
 agrupado
 agrupan
 ahora
+ahorró
 aisla
 aísla
+aisladas
 aislado
 aislados
 ajustada
@@ -163,9 +166,13 @@ automáticamente
 automático
 automatiza
 automatización
+autónoma
+autónomas
 autonomía
 autor
 autoría
+avanzado
+Avanzado
 ayuda
 ayudan
 Ayudar
@@ -177,6 +184,7 @@ baliza
 banco
 barra
 basada
+basadas
 basado
 base
 bases
@@ -188,6 +196,7 @@ bifurcar
 bilingüe
 binario
 binarios
+bloqueos
 bloques
 bucle
 bucles
@@ -322,6 +331,7 @@ comunidades
 comunitaria
 comunitarias
 comunitario
+comunitarios
 con
 concentra
 concreta
@@ -330,12 +340,14 @@ Conducta
 conecta
 conectadas
 conectado
+conectados
 conexiones
 confía
 confiable
 confianza
 confidencial
 configuración
+configuraciones
 configurar
 conformidad
 conjunta
@@ -484,6 +496,7 @@ despliegue
 destacada
 destacado
 destacados
+Destino
 Destinos
 detalla
 detalle
@@ -655,6 +668,7 @@ están
 estándar
 estas
 estático
+estáticos
 este
 estética
 estilo
@@ -746,6 +760,7 @@ forma
 formas
 formato
 formatos
+formularios
 fricción
 fuente
 fuera
@@ -760,6 +775,8 @@ fusionados
 futuro
 gana
 ganan
+garantía
+Garantía
 generaba
 Generación
 generador
@@ -776,6 +793,8 @@ global
 globales
 gráficos
 grafito
+gratuita
+Gratuita
 grilla
 Grupo
 grupos
@@ -854,6 +873,7 @@ informática
 infraestructura
 ingeniería
 ingeniero
+inglés
 iniciado
 inicial
 inician
@@ -893,6 +913,8 @@ interactivos
 interés
 interfaz
 Interfaz
+intermedio
+Intermedio
 invariantes
 inventados
 inventario
@@ -940,6 +962,7 @@ línea
 líneas
 lista
 listan
+listas
 listo
 listos
 liviano
@@ -1037,6 +1060,7 @@ multilenguaje
 multiplataforma
 mundo
 mundos
+muros
 nacen
 nació
 nación
@@ -1063,6 +1087,7 @@ normas
 nota
 notas
 notebooks
+novedades
 nube
 núcleo
 Núcleos
@@ -1108,6 +1133,7 @@ orientado
 origen
 Originalmente
 orquestación
+orquestar
 oscuro
 otra
 otras
@@ -1149,6 +1175,7 @@ perfiles
 periféricos
 período
 permanece
+permiso
 permite
 permitidas
 persona
@@ -1175,6 +1202,7 @@ política
 políticas
 por
 porque
+portabilidad
 portables
 portafolio
 Portales
@@ -1200,6 +1228,7 @@ preservado
 preservados
 prestados
 préstamos
+presupuesto
 presupuestos
 previa
 primario
@@ -1239,6 +1268,7 @@ propósito
 propuestos
 prototipo
 provee
+proveedor
 proveedores
 proviene
 provisión
@@ -1331,6 +1361,7 @@ Reglas
 regresión
 relación
 relacionada
+relacionadas
 relacionados
 relaciones
 remotos
@@ -1356,6 +1387,8 @@ responderé
 responsabilidad
 responsabilidades
 respuestas
+restablecer
+Restablecer
 restricciones
 resumen
 Resumen
@@ -1377,11 +1410,15 @@ ruta
 rutas
 Ruteo
 salga
+salgan
 salidas
 se
 sección
 secundaria
 secundario
+seguí
+Seguí
+seguimiento
 seguir
 seguridad
 seguro
@@ -1392,10 +1429,11 @@ seleccionado
 seleccionados
 Seleccionar
 selectores
-sencilla
 señales
 Señales
+sencilla
 separa
+separación
 separadas
 separado
 separados
@@ -1458,6 +1496,9 @@ sumate
 supera
 superficie
 superficies
+suscribirse
+Suscribirse
+suscribirte
 suscribite
 sustituye
 suyo
@@ -1529,6 +1570,8 @@ triaje
 tu
 tuberías
 ubicación
+última
+Última
 un
 una
 unas
@@ -1594,10 +1637,3 @@ volver
 volvió
 y
 ya
-aisladas
-listas
-estáticos
-orquestar
-Destino
-comunitarios
-acompañan

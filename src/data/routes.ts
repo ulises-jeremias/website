@@ -24,6 +24,7 @@ export const routeThemeSchema = z.enum([
   'create-awesome',
   'community',
   'blog',
+  'resources',
   'projects',
   'open-source',
   'sponsor',
@@ -359,6 +360,32 @@ export const routes: RouteMeta[] = [
     subdomain: 'blog',
   },
   {
+    id: 'resources',
+    path: '/resources',
+    title: 'Free Technical Resource Library | Engineering Blueprints by Ulises Jeremias',
+    description:
+      'Standalone, reproducible engineering guides covering multi-agent coding setups, Vulpi benchmarks, production MCP patterns, HorneroOS workstations, and scientific computing in V.',
+    ogImage: '/social/resources.jpg',
+    ogImageAlt: 'Free technical resource library and engineering blueprints by Ulises Jeremias',
+    structuredDataType: 'CollectionPage',
+    dataSource: 'collection',
+    theme: 'resources',
+    navLabel: 'Resources',
+    navOrder: 27,
+    footerGroup: 'site',
+  },
+  {
+    id: 'resource-detail',
+    path: '/resources/[slug]',
+    title: 'Technical Blueprint | Resource Library',
+    description: 'Standalone technical blueprint with reproducible commands and verified repository sources.',
+    ogImage: '/social/resources.jpg',
+    ogImageAlt: 'Technical blueprint from the Digital Nest resource library',
+    structuredDataType: 'BlogPosting',
+    dataSource: 'collection',
+    theme: 'resources',
+  },
+  {
     id: 'sponsor',
     path: '/sponsor',
     title: 'Sponsor & Partner | Open Source by Ulises Jeremias',
@@ -495,6 +522,18 @@ const routeTranslationsEs: Record<string, RouteLocalizedOverride> = {
     description: 'Nota de campo: escritura técnica basada en proyectos open source en producción.',
     ogImageAlt: 'Nota de campo en Digital Nest',
   },
+  resources: {
+    title: 'Biblioteca Gratuita de Recursos Técnicos | Guías de Ingeniería por Ulises Jeremias',
+    description:
+      'Guías técnicas autónomas y reproducibles sobre flujos multi-agente, benchmarks de Vulpi, servidores MCP en producción, estaciones HorneroOS y cómputo científico en V.',
+    ogImageAlt: 'Biblioteca gratuita de recursos técnicos y guías de ingeniería de Ulises Jeremias',
+    navLabel: 'Recursos',
+  },
+  'resource-detail': {
+    title: 'Guía Técnica | Biblioteca de Recursos',
+    description: 'Guía técnica autónoma con comandos reproducibles y fuentes verificadas en repositorios.',
+    ogImageAlt: 'Guía técnica de la biblioteca de recursos de Digital Nest',
+  },
   sponsor: {
     title: 'Apoyar y Colaborar | Open Source por Ulises Jeremias',
     description:
@@ -555,6 +594,12 @@ export function getCanonicalUrl(path: string, siteUrl?: string): string {
 export function getCanonicalUrlForSlug(slug: string, siteUrl?: string, locale: Locale = 'en'): string {
   const clean = slug.replace(/^\/+|\/+$/g, '');
   return getCanonicalUrl(localizePath(`/blog/${clean}`, locale), siteUrl);
+}
+
+/** Like `getCanonicalUrl` but for a dynamic resource slug. */
+export function getCanonicalUrlForResourceSlug(slug: string, siteUrl?: string, locale: Locale = 'en'): string {
+  const clean = slug.replace(/^\/+|\/+$/g, '');
+  return getCanonicalUrl(localizePath(`/resources/${clean}`, locale), siteUrl);
 }
 
 /** Find route meta by exact path (supports `/es/...` prefixes too). */

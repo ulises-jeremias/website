@@ -1,0 +1,39 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getCollection } from 'astro:content';
+import { getCanonicalUrl, getLocalizedRouteMeta, localizePath } from '@/data/routes';
+import { ResourcesIndexView, sortResources } from '@/features/resources';
+
+const locale = 'es';
+const currentPath = localizePath('/resources', locale);
+const meta = getLocalizedRouteMeta('/resources', locale)!;
+const resources = sortResources(await getCollection('resources', ({ data }) => !data.draft));
+
+const itemListJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: meta.title,
+  description: meta.description,
+  itemListElement: resources.map((entry, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: getCanonicalUrl(`/es/resources/${entry.id}`, undefined),
+    name: entry.data.title,
+  })),
+};
+---
+
+<SectionLayout
+  currentPath={currentPath}
+  locale={locale}
+  headerAccent="var(--nest-blue)"
+  world="Resources"
+  title={meta.title}
+  description={meta.description}
+  ogImage={meta.ogImage}
+  ogImageAlt={meta.ogImageAlt}
+  theme="resources"
+  jsonLd={itemListJsonLd}
+>
+  <ResourcesIndexView locale={locale} resources={resources} />
+</SectionLayout>

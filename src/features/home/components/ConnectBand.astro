@@ -72,6 +72,16 @@ const profile = getLocalizedProfile(locale);
         </a>
       </li>
       <li>
+        <a href={localizePath('/resources', locale)}>
+          <strong>{isEs ? 'Biblioteca de Recursos Técnicos' : 'Free Technical Resource Library'}</strong>
+          <span>
+            {isEs
+              ? '5 guías reproducibles sobre Veasel, Vulpi, MCP, HorneroOS y V'
+              : '5 standalone blueprints on Veasel, Vulpi, MCP, HorneroOS, and V'}
+          </span>
+        </a>
+      </li>
+      <li>
         <a href={localizePath('/blog', locale)}>
           <strong>{isEs ? 'Notas técnicas (Blog)' : 'Field Notes (Writing)'}</strong>
           <span>{isEs ? 'Artículos y notas de ingeniería' : 'Engineering essays and technical notes'}</span>

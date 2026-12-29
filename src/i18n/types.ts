@@ -45,6 +45,7 @@ export interface UiDictionary {
     sponsor: string;
     community: string;
     blog: string;
+    resources: string;
   };
   statuses: {
     ownWebsite: string;
@@ -166,6 +167,37 @@ export interface UiDictionary {
     backToBlog: string;
     publishedOn: string;
     updatedOn: string;
+  };
+  resources: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    backToLibrary: string;
+    readBlueprint: string;
+    lastVerifiedLabel: string;
+    readingTimeSuffix: string;
+    sourcesHeading: string;
+    relatedResourcesHeading: string;
+    relatedProjectsHeading: string;
+    filterByCategory: string;
+    filterByEcosystem: string;
+    allCategories: string;
+    allEcosystems: string;
+    noMatches: string;
+    resetFilters: string;
+    standaloneNote: string;
+    languageNotice: string;
+    copyCode: string;
+    copied: string;
+    copyFailed: string;
+    rssLabel: string;
+    followEyebrow: string;
+    followTitle: string;
+    followBody: string;
+    followCtaX: string;
+    followCtaGithub: string;
+    followCtaVeasel: string;
+    followCtaRss: string;
   };
   community: {
     eyebrow: string;

@@ -112,3 +112,82 @@ describe('blog collection schema', () => {
     expect(blogSchema.safeParse({ ...validEntry, lang: 'fr' }).success).toBe(false);
   });
 });
+
+const resourceSchema = z.object({
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  description: z.string().min(1),
+  category: z.enum([
+    'agentic-workflows',
+    'desktop-frameworks',
+    'mcp-architecture',
+    'linux-workstations',
+    'scientific-v',
+  ]),
+  ecosystems: z.array(z.string().min(1)).min(1),
+  tags: z.array(z.string().min(1)).min(1),
+  pubDate: z.coerce.date(),
+  lastVerified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  readingTimeMinutes: z.number().int().positive(),
+  difficulty: z.enum(['intermediate', 'advanced']).default('intermediate'),
+  order: z.number().int().positive(),
+  accent: z.string().min(1).optional(),
+  canonicalUtmCampaign: z.string().min(1),
+  sourceRepos: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        url: z.string().url(),
+        ref: z.string().min(1).optional(),
+      }),
+    )
+    .min(1),
+  relatedSlugs: z.array(z.string().min(1)).default([]),
+  relatedProjectPaths: z.array(z.string().startsWith('/')).default([]),
+  ogImage: z.string().startsWith('/').optional(),
+  ogImageAlt: z.string().min(1).optional(),
+  lang: z.enum(['en', 'es']).default('en'),
+  draft: z.boolean().default(false),
+});
+
+const validResource = {
+  title: 'The Multi-Agent Coding Setup',
+  summary: 'Standalone multi-agent guide.',
+  description: 'A reproducible multi-provider coding workflow.',
+  category: 'agentic-workflows',
+  ecosystems: ['Veasel Labs', 'Agent Toolkit'],
+  tags: ['veasel', 'agent-toolkit'],
+  pubDate: '2026-12-29',
+  lastVerified: '2026-12-29',
+  readingTimeMinutes: 11,
+  order: 1,
+  canonicalUtmCampaign: 'multi-agent-coding-setup',
+  sourceRepos: [
+    {
+      label: 'veasel-labs/veasel',
+      url: 'https://github.com/veasel-labs/veasel',
+      ref: 'v0.172.2-next.0',
+    },
+  ],
+};
+
+describe('resources collection schema', () => {
+  it('accepts a valid resource blueprint with defaults applied', () => {
+    const result = resourceSchema.safeParse(validResource);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.draft).toBe(false);
+      expect(result.data.difficulty).toBe('intermediate');
+      expect(result.data.relatedSlugs).toEqual([]);
+      expect(result.data.pubDate).toBeInstanceOf(Date);
+    }
+  });
+
+  it('rejects invalid lastVerified date formats or missing sourceRepos', () => {
+    expect(resourceSchema.safeParse({ ...validResource, lastVerified: '12/29/2026' }).success).toBe(false);
+    expect(resourceSchema.safeParse({ ...validResource, sourceRepos: [] }).success).toBe(false);
+    expect(resourceSchema.safeParse({ ...validResource, relatedProjectPaths: ['no-leading-slash'] }).success).toBe(
+      false,
+    );
+  });
+});

@@ -1,0 +1,151 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getLocalizedRouteMeta } from '@/data/routes.js';
+import { localizePath, t, type Locale } from '@/i18n';
+import { getResourceCategoryMeta } from '../data/categories.js';
+import {
+  buildUtmUrl,
+  formatReadingTime,
+  formatVerifiedDate,
+  getDifficultyLabel,
+  getRelatedResources,
+  getResourceCanonicalPath,
+} from '../lib/helpers.js';
+import OptionalFollowCard from './OptionalFollowCard.astro';
+import ResourceReadingTools from './ResourceReadingTools.astro';
+import '@/styles/resources.css';
+
+export interface Props {
+  locale?: Locale;
+  resource: CollectionEntry<'resources'>;
+  allResources: CollectionEntry<'resources'>[];
+  Content: Awaited<ReturnType<typeof import('astro:content').render>>['Content'];
+}
+
+const { locale = 'en', resource, allResources, Content } = Astro.props;
+const isEs = locale === 'es';
+const dict = t(locale);
+const categoryMeta = getResourceCategoryMeta(resource.data.category);
+const accent = resource.data.accent ?? categoryMeta.accent;
+const relatedResources = getRelatedResources(resource, allResources, 3);
+const relatedProjects = resource.data.relatedProjectPaths
+  .map((path) => getLocalizedRouteMeta(path, locale))
+  .filter((meta): meta is NonNullable<typeof meta> => Boolean(meta));
+---
+
+<div class="resources-page resources-page--detail" style={`--resource-accent: ${accent}`}>
+  <div class="resources-page__inner">
+    <nav class="resources-page__nav" aria-label={dict.resources.eyebrow}>
+      <a href={localizePath('/resources', locale)}>← {dict.resources.backToLibrary}</a>
+      <span class="resources-page__nav-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href={localizePath('/projects', locale)}>{dict.nav.projects}</a>
+      <span class="resources-page__nav-sep" aria-hidden="true">
+        ·
+      </span>
+      <a href="/rss.xml">{dict.resources.rssLabel}</a>
+    </nav>
+
+    <article class="resource-article" itemscope itemtype="https://schema.org/TechArticle">
+      <header class="resource-article__header">
+        <div class="resource-article__badges">
+          <span class="resource-badge resource-badge--accent">{categoryMeta.label[locale]}</span>
+          <span class="resource-badge">
+            {dict.resources.lastVerifiedLabel}:{' '}
+            <time datetime={resource.data.lastVerified}>{formatVerifiedDate(resource.data.lastVerified, locale)}</time>
+          </span>
+          <span class="resource-badge">{formatReadingTime(resource.data.readingTimeMinutes, locale)}</span>
+          <span class="resource-badge">{getDifficultyLabel(resource.data.difficulty, locale)}</span>
+        </div>
+
+        <h1 class="resource-article__title" itemprop="headline">
+          {resource.data.title}
+        </h1>
+        <p class="resource-article__summary" itemprop="description">
+          {resource.data.summary}
+        </p>
+
+        <ul class="resource-article__tags" aria-label={isEs ? 'Ecosistemas y etiquetas' : 'Ecosystems and tags'}>
+          {resource.data.ecosystems.map((eco) => (
+            <li class="is-ecosystem">{eco}</li>
+          ))}
+          {resource.data.tags.map((tag) => (
+            <li>#{tag}</li>
+          ))}
+        </ul>
+
+        <p class="resource-article__standalone">{dict.resources.standaloneNote}</p>
+
+        {isEs && resource.data.lang !== 'es' && (
+          <p class="resource-article__lang-note">{dict.resources.languageNotice}</p>
+        )}
+      </header>
+
+      <aside class="resource-sources" aria-labelledby="resource-sources-heading">
+        <h2 id="resource-sources-heading" class="resource-sources__title">
+          {dict.resources.sourcesHeading}
+        </h2>
+        <ul class="resource-sources__list">
+          {resource.data.sourceRepos.map((repo) => (
+            <li>
+              <a
+                href={buildUtmUrl(repo.url, {
+                  campaign: resource.data.canonicalUtmCampaign,
+                  content: 'source-box',
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <strong>{repo.label}</strong>
+                {repo.ref && <code>{repo.ref}</code>}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <div class="resource-prose" itemprop="articleBody">
+        <Content />
+      </div>
+
+      {relatedProjects.length > 0 && (
+        <section class="resource-related-projects" aria-labelledby="resource-projects-heading">
+          <h2 id="resource-projects-heading">{dict.resources.relatedProjectsHeading}</h2>
+          <div class="resource-related-projects__grid">
+            {relatedProjects.map((project) => (
+              <a class="resource-related-projects__card" href={project.path}>
+                <strong>{project.navLabel ?? project.title}</strong>
+                <span>{project.description}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedResources.length > 0 && (
+        <section class="resource-related" aria-labelledby="resource-related-heading">
+          <h2 id="resource-related-heading">{dict.resources.relatedResourcesHeading}</h2>
+          <div class="resource-related__grid">
+            {relatedResources.map((related) => {
+              const relCategory = getResourceCategoryMeta(related.data.category);
+              return (
+                <a class="resource-related__card" href={getResourceCanonicalPath(related.id, locale)}>
+                  <span class="resource-related__kicker">{relCategory.label[locale]}</span>
+                  <strong>{related.data.title}</strong>
+                  <span class="resource-related__meta">
+                    {formatReadingTime(related.data.readingTimeMinutes, locale)} · {related.data.lastVerified}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <OptionalFollowCard locale={locale} campaign={resource.data.canonicalUtmCampaign} />
+      <ResourceReadingTools locale={locale} />
+    </article>
+  </div>
+</div>

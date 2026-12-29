@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as routeModule from './routes.js';
 import {
   getCanonicalUrl,
+  getCanonicalUrlForResourceSlug,
   getCanonicalUrlForSlug,
   getFooterRouteGroups,
   getLocalizedRouteMeta,
@@ -54,6 +55,8 @@ describe('routes', () => {
       '/community',
       '/blog',
       '/blog/[slug]',
+      '/resources',
+      '/resources/[slug]',
       '/projects',
       '/open-source',
       '/hornero-os',
@@ -170,7 +173,13 @@ describe('routes', () => {
       expect(route.ogImageAlt, `${route.id} social image alt`).toBeTruthy();
       expect(existsSync(resolve(publicDirectory, route.ogImage!.slice(1))), route.ogImage).toBe(true);
     }
-    expect(new Set(routes.filter((route) => route.id !== 'blog-post').map((route) => route.ogImage)).size).toBe(16);
+    expect(
+      new Set(
+        routes
+          .filter((route) => route.id !== 'blog-post' && route.id !== 'resource-detail')
+          .map((route) => route.ogImage),
+      ).size,
+    ).toBe(17);
   });
 
   it('groups the footer directory by visitor intent in EN and ES (ADR-004)', () => {
@@ -220,6 +229,12 @@ describe('routes', () => {
     expect(getCanonicalUrlForSlug('my-post', 'https://example.com')).toBe('https://example.com/blog/my-post');
     expect(getCanonicalUrlForSlug('/my-post/', 'https://example.com')).toBe('https://example.com/blog/my-post');
     expect(getCanonicalUrlForSlug('my-post', 'https://example.com', 'es')).toBe('https://example.com/es/blog/my-post');
+    expect(getCanonicalUrlForResourceSlug('multi-agent-coding-setup', 'https://example.com')).toBe(
+      'https://example.com/resources/multi-agent-coding-setup',
+    );
+    expect(getCanonicalUrlForResourceSlug('multi-agent-coding-setup', 'https://example.com', 'es')).toBe(
+      'https://example.com/es/resources/multi-agent-coding-setup',
+    );
   });
 
   it('isExternalHref detects external urls', () => {
