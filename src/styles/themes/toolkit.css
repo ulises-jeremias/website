@@ -8,7 +8,7 @@
 [data-theme='toolkit'] {
   --theme-accent: #6b4a9c;
   --theme-accent-strong: #543a7d;
-  --theme-accent-light: #6b4a9c;
+  --theme-accent-light: #7250a6;
   --theme-accent-subtle: color-mix(in srgb, var(--theme-accent) 8%, var(--color-warm-paper));
   --theme-border-accent: var(--theme-accent-light);
   --theme-surface-tint: color-mix(in srgb, var(--theme-accent) 4%, var(--color-warm-paper));

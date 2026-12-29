@@ -5,7 +5,7 @@
 [data-theme='community'] {
   --theme-accent: #6b5a4a;
   --theme-accent-strong: #5a4b3e;
-  --theme-accent-light: #6b5a4a;
+  --theme-accent-light: #705f4e;
   --theme-accent-subtle: color-mix(in srgb, var(--theme-accent) 8%, var(--color-warm-paper));
   --theme-border-accent: var(--theme-accent-light);
   --theme-surface-tint: color-mix(in srgb, var(--theme-accent) 4%, var(--color-warm-paper));

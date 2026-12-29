@@ -162,30 +162,12 @@ const shellStyle = headerAccent ? `--header-accent: ${headerAccent}` : undefined
     overflow: clip;
     background:
       radial-gradient(
-        ellipse 70% 50% at 12% 0%,
-        color-mix(in srgb, var(--world-accent) 16%, transparent),
-        transparent 60%
-      ),
-      radial-gradient(
-        ellipse 50% 40% at 90% 10%,
-        color-mix(in srgb, var(--world-accent-secondary) 12%, transparent),
-        transparent 55%
+        ellipse 60% 50% at 10% 0%,
+        color-mix(in srgb, var(--world-accent) 9%, transparent),
+        transparent 62%
       ),
       var(--nest-midnight-950);
-    border-bottom: 1px solid color-mix(in srgb, var(--world-accent) 28%, transparent);
-  }
-
-  .section-hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.28;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--nest-cyan) 5%, transparent) 0 1px,
-      transparent 1px 3px
-    );
+    border-bottom: 1px solid var(--color-border);
   }
 
   .section-hero__inner {
@@ -206,23 +188,21 @@ const shellStyle = headerAccent ? `--header-accent: ${headerAccent}` : undefined
   }
 
   .section-hero__eyebrow {
-    font-family: var(--font-display);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.32em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--world-accent-secondary, var(--nest-cyan));
-    text-shadow: 0 0 12px color-mix(in srgb, var(--world-accent-secondary, var(--nest-cyan)) 40%, transparent);
+    color: var(--world-accent-secondary, var(--nest-clay-soft));
     margin: 0 0 0.75rem 0;
   }
 
   .section-hero__title {
     font-family: var(--font-display);
-    font-size: clamp(1.875rem, 5vw, 3rem);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: clamp(1.875rem, 4.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
     color: var(--nest-paper);
     margin: 0;
     overflow-wrap: break-word;

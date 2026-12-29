@@ -6,21 +6,21 @@ import { fileURLToPath } from 'node:url';
 const stylesDirectory = dirname(fileURLToPath(import.meta.url));
 const sourceDirectory = resolve(stylesDirectory, '..');
 const approvedPrimitives = {
-  '--nest-midnight-950': '#040212',
-  '--nest-midnight-900': '#050317',
-  '--nest-midnight-850': '#090428',
-  '--nest-void': '#0b0614',
-  '--nest-paper': '#f7f5ff',
-  '--nest-text-muted': '#b9b2d8',
-  '--nest-text-faint': '#8f88b4',
-  '--nest-magenta': '#ff42d0',
-  '--nest-pink': '#ff84f1',
-  '--nest-violet': '#a05cff',
-  '--nest-purple': '#7358ff',
-  '--nest-blue': '#55b9ff',
-  '--nest-cyan': '#1cefff',
-  '--nest-sunset-orange': '#ff9a4d',
-  '--nest-sunset-pink': '#ff658f',
+  '--nest-midnight-950': '#090b0f',
+  '--nest-midnight-900': '#11151d',
+  '--nest-midnight-850': '#171c26',
+  '--nest-void': '#080a0e',
+  '--nest-paper': '#f3f5f9',
+  '--nest-text-muted': '#a6b0c2',
+  '--nest-text-faint': '#8490a6',
+  '--nest-magenta': '#d8a35d',
+  '--nest-pink': '#e8be84',
+  '--nest-violet': '#9a8bf4',
+  '--nest-purple': '#7d6ef0',
+  '--nest-blue': '#7ab8f5',
+  '--nest-cyan': '#7ab8f5',
+  '--nest-sunset-orange': '#e69d5c',
+  '--nest-sunset-pink': '#e07b92',
 } as const;
 const legacyPalette = {
   warmPaper: '#f7f0e6',
@@ -51,7 +51,7 @@ const themeContracts = {
   'toolkit.css': {
     accent: '#6b4a9c',
     strong: '#543a7d',
-    boundary: '#6b4a9c',
+    boundary: '#7250a6',
     world: '--nest-violet',
     worldStrong: '--nest-pink',
     worldSecondary: '--nest-cyan',
@@ -78,7 +78,7 @@ const themeContracts = {
   'community.css': {
     accent: '#6b5a4a',
     strong: '#5a4b3e',
-    boundary: '#6b5a4a',
+    boundary: '#705f4e',
     world: '--nest-sunset-orange',
     worldStrong: '--nest-sunset-orange',
     worldSecondary: '--nest-magenta',
@@ -422,7 +422,7 @@ describe('global design system architecture', () => {
     expect(style).toContain('--hero-muted: var(--color-text-muted);');
     expect(style).toContain('background: var(--color-bg);');
     expect(style).toContain('color: var(--color-text);');
-    expect(style).toMatch(/border-bottom:\s*1px solid color-mix\(in srgb, var\(--world-accent\)/);
+    expect(style).toMatch(/border-bottom:\s*1px solid var\(--color-border\)/);
     expect(style).toMatch(
       /\.section-content\s*\{[\s\S]*?background:\s*var\(--nest-midnight-950\);[\s\S]*?color:\s*var\(--color-text\);/,
     );
@@ -584,9 +584,11 @@ describe('global design system architecture', () => {
       readSource('./fonts.css'),
     ]);
 
-    expect(fonts).toContain("font-family: 'Orbitron'");
+    expect(fonts).toContain("font-family: 'Space Grotesk'");
+    expect(fonts).toContain("font-family: 'IBM Plex Sans'");
     expect(fonts).toContain("font-family: 'JetBrains Mono'");
-    expect(typography).toContain("'Orbitron'");
+    expect(typography).toContain("'Space Grotesk'");
+    expect(typography).toContain("'IBM Plex Sans'");
     expect(typography).toContain("'JetBrains Mono'");
     const sans = typography.match(/--font-sans:\s*([^;]+);/)?.[1] ?? '';
     const mono = typography.match(/--font-mono:\s*([^;]+);/)?.[1] ?? '';
@@ -603,10 +605,11 @@ describe('global design system architecture', () => {
     const home = await readSource('./home.css');
 
     expect(home).not.toMatch(/@media\s*\(prefers-color-scheme:\s*light\)/);
-    expect(home).toContain('.synthwave-environment__plate');
-    expect(home).toContain('object-position: center 38%');
-    expect(home).toContain('.project-atlas__worlds');
-    expect(home).toContain('.atlas-world:focus-visible');
+    expect(home).toContain('.editorial-hero');
+    expect(home).toContain('.eco-veasel');
+    expect(home).toContain('.eco-hornero');
+    expect(home).toContain('.eco-vulpi');
+    expect(home).toContain('.eco-nanlabs');
     expect(home).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   });
 });
