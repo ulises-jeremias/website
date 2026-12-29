@@ -58,14 +58,14 @@ export const en = {
     eyebrow: 'Personal Engineering Portfolio',
     tagline: 'Solutions Architect · Systems & Open-Source Builder',
     pitch:
-      'I design and build developer systems — from agentic runtimes and Wayland desktops to V scientific libraries and composable app scaffolding. Each project lives at its own canonical home; this portfolio maps what I built, why, and where it lives today.',
+      'I design and build developer systems across agentic runtimes, Wayland desktops, V scientific libraries, native apps, and composable app scaffolding. Each project lives at its own canonical home; this portfolio maps what I built, why, and where it lives today.',
     primaryCta: 'Explore my work',
     secondaryCta: 'View on GitHub',
     currentFocusTitle: 'Current focus',
     currentFocusAria: 'Current active engineering focus',
   },
   home: {
-    featuredEyebrow: 'Portfolio · Four Flagship Areas',
+    featuredEyebrow: 'Portfolio · Six Connected Ecosystems',
     featuredTitle: 'Featured work',
     featuredLead:
       'Every project is framed by my role and architectural decisions, with direct links to its live website or repository.',
@@ -82,7 +82,7 @@ export const en = {
     nestExploreEyebrow: 'Interactive Atlas · Secondary Exploration',
     nestExploreTitle: 'Explore the Digital Nest',
     nestExploreLead:
-      'An alternate visual map across the portfolio worlds — switch between case studies and live project websites.',
+      'An alternate visual map across the portfolio worlds to switch between case studies and live project websites.',
     nestExploreRoutesLabel: 'All portfolio routes',
     contactTitle: 'Direct channels',
   },
@@ -90,7 +90,7 @@ export const en = {
     workEyebrow: 'Portfolio Directory',
     workTitle: 'Work & Ecosystem Atlas',
     workLead:
-      'A personal map of the active software I architect and maintain — linking directly to each project website and canonical repository.',
+      'A personal map of the active software I architect and maintain, linking directly to each project website and canonical repository.',
     flagshipEyebrow: 'Portfolio · Four connected areas',
     flagshipTitle: 'Flagship systems',
     flagshipLead: 'Start with an area, explore its live websites, or inspect the case-study portals.',
@@ -119,14 +119,14 @@ export const en = {
     },
   },
   projectWorlds: {
-    atlasNote: 'Digital Nest visual exploration layer — linked to live canonical websites.',
+    atlasNote: 'Digital Nest visual exploration layer linked to live canonical websites.',
     relatedHeading: 'Related worlds',
     backToWork: 'Back to all work',
   },
   about: {
     eyebrow: 'About Ulises Jeremias',
     title: 'Systems builder from La Plata, Argentina',
-    lead: 'Solutions Architect at NaNLABS and creator of Veasel Code, HorneroOS, Vlang Science, Vulpi, and Create Awesome — focused on tools that keep engineers in control.',
+    lead: 'Solutions Architect and Architecture Practice Leader at NaNLABS, V Core Team member, and creator of Veasel Code, HorneroOS, Vulpi, Vlang Science, and Create Awesome.',
     rolesTitle: 'Roles & organizations',
     trajectoryTitle: 'Engineering trajectory',
     languagesTitle: 'Core languages',
@@ -138,7 +138,7 @@ export const en = {
   openSource: {
     eyebrow: 'Evidence Ledger',
     title: 'Open Source Contributions',
-    lead: 'Owned projects, maintained ecosystem libraries, organizations, and merged upstream pull requests — backed by verifiable repository provenance.',
+    lead: 'Owned projects, maintained ecosystem libraries, organizations, NaNLABS public repos, and merged upstream pull requests backed by verifiable repository provenance.',
     lastUpdatedLabel: 'Evidence verified',
     constellationTitle: 'Contribution constellation',
     ledgerTitle: 'Verified repository ledger',
@@ -179,7 +179,7 @@ export const en = {
   sponsor: {
     eyebrow: 'Sponsorship & Partnerships',
     title: 'Support Open-Source Tooling',
-    lead: 'Individual support runs through GitHub Sponsors. Technical partnerships start with a direct conversation — always disclosed and independent.',
+    lead: 'Individual support runs through GitHub Sponsors. Technical partnerships start with a direct conversation, always disclosed and independent.',
     githubSponsorsCta: 'Sponsor on GitHub',
     conversationCta: 'Start a conversation',
     paidRelationship: 'Paid relationship',

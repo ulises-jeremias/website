@@ -35,23 +35,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Refresh evidence cache
+      - name: Refresh evidence and living ecosystem snapshots
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: pnpm data:refresh
+        run: |
+          pnpm data:refresh
+          pnpm data:ecosystems:refresh
 
       - name: Detect cache change
         id: drift
         run: |
-          if git diff --quiet -- src/data/generated/github-evidence.json; then
+          if git diff --quiet -- src/data/generated/github-evidence.json src/data/generated/ecosystem-snapshots.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Evidence cache is already current." >> "$GITHUB_STEP_SUMMARY"
+            echo "Evidence and ecosystem snapshots are already current." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
             {
-              echo "### Open Source evidence changed"
+              echo "### Open Source evidence & living ecosystem snapshots changed"
               echo '```'
-              git diff --stat -- src/data/generated/github-evidence.json
+              git diff --stat -- src/data/generated/github-evidence.json src/data/generated/ecosystem-snapshots.json
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -67,7 +69,7 @@ jobs:
           branch="chore/github-evidence-refresh"
           stamp="$(date -u +%Y-%m-%d)"
           git checkout -b "$branch"
-          git add src/data/generated/github-evidence.json
+          git add src/data/generated/github-evidence.json src/data/generated/ecosystem-snapshots.json
           git commit -m "chore(data): refresh Open Source evidence cache ($stamp)"
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
 

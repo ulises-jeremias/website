@@ -119,14 +119,14 @@ export const es = {
     },
   },
   projectWorlds: {
-    atlasNote: 'Capa visual de exploración de Digital Nest — enlazada a los sitios canónicos.',
+    atlasNote: 'Capa visual de exploración de Digital Nest enlazada a los sitios canónicos.',
     relatedHeading: 'Mundos relacionados',
     backToWork: 'Volver a todos los proyectos',
   },
   about: {
     eyebrow: 'Sobre Ulises Jeremias',
     title: 'Constructor de sistemas desde La Plata, Argentina',
-    lead: 'Arquitecto de Soluciones en NaNLABS y creador de Veasel Code, HorneroOS, Vlang Science, Vulpi y Create Awesome — enfocado en herramientas donde el ingeniero conserva el control.',
+    lead: 'Arquitecto de Soluciones y Líder de Práctica de Arquitectura en NaNLABS, miembro del Core Team de V y creador de Veasel Code, HorneroOS, Vulpi, Vlang Science y Create Awesome.',
     rolesTitle: 'Roles y organizaciones',
     trajectoryTitle: 'Trayectoria técnica',
     languagesTitle: 'Lenguajes principales',
@@ -138,7 +138,7 @@ export const es = {
   openSource: {
     eyebrow: 'Registro de Evidencia',
     title: 'Contribuciones Open Source',
-    lead: 'Proyectos propios, bibliotecas mantenidas, organizaciones y pull requests integrados upstream — respaldados por procedencia verificable.',
+    lead: 'Proyectos propios, bibliotecas mantenidas, organizaciones, repositorios públicos de NaNLABS y pull requests upstream respaldados por procedencia verificable.',
     lastUpdatedLabel: 'Evidencia verificada',
     constellationTitle: 'Constelación de contribuciones',
     ledgerTitle: 'Registro verificado de repositorios',
@@ -179,7 +179,7 @@ export const es = {
   sponsor: {
     eyebrow: 'Patrocinio y Alianzas',
     title: 'Apoyar Herramientas Open Source',
-    lead: 'El apoyo individual se canaliza por GitHub Sponsors. Las alianzas técnicas comienzan con una conversación directa — siempre informadas y con independencia editorial.',
+    lead: 'El apoyo individual se canaliza por GitHub Sponsors. Las alianzas técnicas comienzan con una conversación directa, siempre informadas y con independencia editorial.',
     githubSponsorsCta: 'Patrocinar en GitHub',
     conversationCta: 'Iniciar conversación',
     paidRelationship: 'Relación remunerada',
