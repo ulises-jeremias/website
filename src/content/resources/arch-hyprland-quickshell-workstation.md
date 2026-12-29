@@ -162,6 +162,6 @@ distrobox enter client-platform
 ## Related references
 
 - Official HorneroOS site & live ISOs: [horneroos.com](https://www.horneroos.com/?utm_source=ulises-jeremias-dev&utm_medium=resource-library&utm_campaign=arch-hyprland-quickshell-workstation)
-- HorneroOS builder case study: [/hornero-os](/hornero-os)
-- HorneroConfig personal dotfiles case study: [/dotfiles](/dotfiles)
+- HorneroOS builder case study: [ulises-jeremias.dev/hornero-os](https://ulises-jeremias.dev/hornero-os)
+- HorneroConfig personal dotfiles case study: [ulises-jeremias.dev/dotfiles](https://ulises-jeremias.dev/dotfiles)
 - Witty Terminal homepage: [witty-terminal.github.io](https://witty-terminal.github.io/?utm_source=ulises-jeremias-dev&utm_medium=resource-library&utm_campaign=arch-hyprland-quickshell-workstation)

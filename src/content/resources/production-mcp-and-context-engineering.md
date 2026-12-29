@@ -211,4 +211,4 @@ For domain-specific scientific workflows, you can also inspect [`vlang-science/s
 
 - Review how Veasel Code combines MCP policies with 3-OS sandboxes at [veasel.dev](https://www.veasel.dev/?utm_source=ulises-jeremias-dev&utm_medium=resource-library&utm_campaign=production-mcp-and-context-engineering).
 - Explore the portable MCP templates in [ulises-jeremias/agent-toolkit](https://github.com/ulises-jeremias/agent-toolkit).
-- Pair these patterns with [The Multi-Agent Coding Setup](/resources/multi-agent-coding-setup).
+- Pair these patterns with the companion blueprint below on **The Multi-Agent Coding Setup**.

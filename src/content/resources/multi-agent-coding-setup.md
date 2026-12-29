@@ -189,4 +189,4 @@ The model that writes a patch tends to rationalize its own assumptions. Reviewin
 
 - Inspect the live runtime preview and install guide at [veasel.dev/try](https://www.veasel.dev/try/?utm_source=ulises-jeremias-dev&utm_medium=resource-library&utm_campaign=multi-agent-coding-setup).
 - Browse the portable capability catalog at [agent-toolkit.io](https://www.agent-toolkit.io/?utm_source=ulises-jeremias-dev&utm_medium=resource-library&utm_campaign=multi-agent-coding-setup) or read the source in [ulises-jeremias/agent-toolkit](https://github.com/ulises-jeremias/agent-toolkit).
-- Continue to the companion guide on [Production-Ready MCP Server & Context Engineering Patterns](/resources/production-mcp-and-context-engineering).
+- Continue to the companion blueprint below on **Production-Ready MCP Server & Context Engineering Patterns**.

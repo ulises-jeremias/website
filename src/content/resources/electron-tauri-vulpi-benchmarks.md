@@ -149,4 +149,4 @@ Choose based on constraints, not hype:
 
 - Live benchmark report: [vulpi-apps.github.io/benchmarks](https://vulpi-apps.github.io/benchmarks/?utm_source=ulises-jeremias-dev&utm_medium=resource-library&utm_campaign=electron-tauri-vulpi-benchmarks)
 - Pinned benchmark commit: [vulpi-apps/benchmarks@a83924ea](https://github.com/vulpi-apps/benchmarks/commit/a83924ea)
-- Vulpi framework case study: [/vulpi](/vulpi)
+- Vulpi framework case study: [ulises-jeremias.dev/vulpi](https://ulises-jeremias.dev/vulpi)

@@ -86,14 +86,14 @@ module main
 import vsl.blas
 
 fn main() {
-	// Multiply two 2x2 row-major matrices: C = alpha * A * B + beta * C
-	m, n, k := 2, 2, 2
-	a := [1.0, 2.0, 3.0, 4.0]
-	b := [5.0, 6.0, 7.0, 8.0]
-	mut c := [0.0, 0.0, 0.0, 0.0]
+  // Multiply two 2x2 row-major matrices: C = alpha * A * B + beta * C
+  m, n, k := 2, 2, 2
+  a := [1.0, 2.0, 3.0, 4.0]
+  b := [5.0, 6.0, 7.0, 8.0]
+  mut c := [0.0, 0.0, 0.0, 0.0]
 
-	blas.dgemm(.no_trans, .no_trans, m, n, k, 1.0, a, k, b, n, 0.0, mut c, n)
-	println('C = ${c}')
+  blas.dgemm(.no_trans, .no_trans, m, n, k, 1.0, a, k, b, n, 0.0, mut c, n)
+  println('C = ${c}')
 }
 ```
 
@@ -165,4 +165,4 @@ v -prod test .
 - VTL (`v0.2.0-beta.9`): [github.com/vlang-science/vtl](https://github.com/vlang-science/vtl)
 - llama.v (`v0.2.0`): [github.com/vlang-science/llama.v](https://github.com/vlang-science/llama.v)
 - Upstream V SIMD portability PR: [vlang/v#36135](https://github.com/vlang/v/pull/36135)
-- V & Vlang Science portfolio case study: [/v](/v)
+- V & Vlang Science portfolio case study: [ulises-jeremias.dev/v](https://ulises-jeremias.dev/v)
