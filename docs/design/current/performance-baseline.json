@@ -1,357 +1,731 @@
 {
-  "generatedAt": "2026-10-09T06:12:08.504Z",
+  "generatedAt": "2026-12-29T18:02:59.591Z",
   "method": "Fresh browser context per route and viewport; text resources gzip level 9; already-compressed assets use source bytes.",
   "routes": {
     "/": {
       "mobile": {
-        "total": 149156,
-        "document": 12270,
+        "total": 352717,
+        "document": 17909,
         "script": 0,
-        "style": 16428,
-        "image": 73226,
-        "font": 47232,
+        "style": 16847,
+        "image": 148817,
+        "font": 169144,
         "other": 0,
-        "requests": 14
+        "requests": 17
       },
       "desktop": {
-        "total": 308996,
-        "document": 12270,
+        "total": 504595,
+        "document": 17909,
         "script": 0,
-        "style": 16428,
-        "image": 233066,
-        "font": 47232,
+        "style": 16847,
+        "image": 300695,
+        "font": 169144,
         "other": 0,
-        "requests": 20
+        "requests": 19
       }
     },
     "/about/": {
       "mobile": {
-        "total": 69435,
-        "document": 10016,
+        "total": 127064,
+        "document": 9179,
         "script": 0,
-        "style": 14785,
-        "image": 3802,
-        "font": 40832,
+        "style": 15233,
+        "image": 0,
+        "font": 102652,
         "other": 0,
         "requests": 8
       },
       "desktop": {
-        "total": 69435,
-        "document": 10016,
+        "total": 127064,
+        "document": 9179,
         "script": 0,
-        "style": 14785,
-        "image": 3802,
-        "font": 40832,
+        "style": 15233,
+        "image": 0,
+        "font": 102652,
         "other": 0,
         "requests": 8
       }
     },
     "/agentic/": {
       "mobile": {
-        "total": 65787,
-        "document": 8490,
+        "total": 312165,
+        "document": 8384,
         "script": 0,
-        "style": 12663,
-        "image": 3802,
-        "font": 40832,
+        "style": 16033,
+        "image": 171776,
+        "font": 115972,
         "other": 0,
-        "requests": 8
+        "requests": 14
       },
       "desktop": {
-        "total": 65787,
-        "document": 8490,
+        "total": 312165,
+        "document": 8384,
         "script": 0,
-        "style": 12663,
-        "image": 3802,
-        "font": 40832,
+        "style": 16033,
+        "image": 171776,
+        "font": 115972,
         "other": 0,
-        "requests": 8
+        "requests": 14
       }
     },
     "/dotfiles/": {
       "mobile": {
-        "total": 100306,
-        "document": 15903,
+        "total": 227430,
+        "document": 16066,
         "script": 0,
-        "style": 17937,
-        "image": 3802,
-        "font": 62664,
+        "style": 18572,
+        "image": 90140,
+        "font": 102652,
         "other": 0,
         "requests": 11
       },
       "desktop": {
-        "total": 215112,
-        "document": 15903,
+        "total": 342236,
+        "document": 16066,
         "script": 0,
-        "style": 17937,
-        "image": 118608,
-        "font": 62664,
+        "style": 18572,
+        "image": 204946,
+        "font": 102652,
         "other": 0,
         "requests": 12
-      }
-    },
-    "/agentic-workstation/": {
-      "mobile": {
-        "total": 118256,
-        "document": 12271,
-        "script": 2410,
-        "style": 15201,
-        "image": 3802,
-        "font": 84572,
-        "other": 0,
-        "requests": 13
-      },
-      "desktop": {
-        "total": 118256,
-        "document": 12271,
-        "script": 2410,
-        "style": 15201,
-        "image": 3802,
-        "font": 84572,
-        "other": 0,
-        "requests": 13
       }
     },
     "/agent-toolkit/": {
       "mobile": {
-        "total": 128237,
-        "document": 18997,
-        "script": 2861,
-        "style": 18005,
-        "image": 3802,
-        "font": 84572,
+        "total": 172822,
+        "document": 12251,
+        "script": 0,
+        "style": 16033,
+        "image": 28566,
+        "font": 115972,
         "other": 0,
-        "requests": 12
+        "requests": 11
       },
       "desktop": {
-        "total": 128237,
-        "document": 18997,
-        "script": 2861,
-        "style": 18005,
-        "image": 3802,
-        "font": 84572,
+        "total": 172822,
+        "document": 12251,
+        "script": 0,
+        "style": 16033,
+        "image": 28566,
+        "font": 115972,
         "other": 0,
-        "requests": 12
-      }
-    },
-    "/agentic-harness/": {
-      "mobile": {
-        "total": 120695,
-        "document": 11145,
-        "script": 889,
-        "style": 13699,
-        "image": 3802,
-        "font": 91160,
-        "other": 0,
-        "requests": 12
-      },
-      "desktop": {
-        "total": 120695,
-        "document": 11145,
-        "script": 889,
-        "style": 13699,
-        "image": 3802,
-        "font": 91160,
-        "other": 0,
-        "requests": 12
+        "requests": 11
       }
     },
     "/v/": {
       "mobile": {
-        "total": 156844,
-        "document": 18216,
-        "script": 3615,
-        "style": 16602,
-        "image": 55747,
-        "font": 62664,
+        "total": 140223,
+        "document": 9518,
+        "script": 0,
+        "style": 14119,
+        "image": 13934,
+        "font": 102652,
         "other": 0,
-        "requests": 15
+        "requests": 17
       },
       "desktop": {
-        "total": 156844,
-        "document": 18216,
-        "script": 3615,
-        "style": 16602,
-        "image": 55747,
-        "font": 62664,
+        "total": 248841,
+        "document": 9518,
+        "script": 0,
+        "style": 14119,
+        "image": 122552,
+        "font": 102652,
         "other": 0,
-        "requests": 15
+        "requests": 19
       }
     },
     "/create-awesome/": {
       "mobile": {
-        "total": 113588,
-        "document": 30505,
+        "total": 208145,
+        "document": 8601,
         "script": 0,
-        "style": 16617,
-        "image": 3802,
-        "font": 62664,
+        "style": 14930,
+        "image": 81962,
+        "font": 102652,
         "other": 0,
-        "requests": 10
+        "requests": 14
       },
       "desktop": {
-        "total": 120634,
-        "document": 30505,
+        "total": 208145,
+        "document": 8601,
         "script": 0,
-        "style": 16617,
-        "image": 10848,
-        "font": 62664,
+        "style": 14930,
+        "image": 81962,
+        "font": 102652,
         "other": 0,
         "requests": 14
       }
     },
     "/community/": {
       "mobile": {
-        "total": 94522,
-        "document": 13302,
+        "total": 130316,
+        "document": 12538,
         "script": 0,
-        "style": 14678,
-        "image": 3802,
-        "font": 62740,
-        "other": 0,
-        "requests": 10
-      },
-      "desktop": {
-        "total": 94522,
-        "document": 13302,
-        "script": 0,
-        "style": 14678,
-        "image": 3802,
-        "font": 62740,
-        "other": 0,
-        "requests": 10
-      }
-    },
-    "/blog/": {
-      "mobile": {
-        "total": 65008,
-        "document": 7169,
-        "script": 0,
-        "style": 13205,
-        "image": 3802,
-        "font": 40832,
-        "other": 0,
-        "requests": 8
-      },
-      "desktop": {
-        "total": 65008,
-        "document": 7169,
-        "script": 0,
-        "style": 13205,
-        "image": 3802,
-        "font": 40832,
-        "other": 0,
-        "requests": 8
-      }
-    },
-    "/projects/": {
-      "mobile": {
-        "total": 124447,
-        "document": 12046,
-        "script": 0,
-        "style": 13747,
-        "image": 29374,
-        "font": 69280,
-        "other": 0,
-        "requests": 15
-      },
-      "desktop": {
-        "total": 129537,
-        "document": 12046,
-        "script": 0,
-        "style": 13747,
-        "image": 34464,
-        "font": 69280,
-        "other": 0,
-        "requests": 16
-      }
-    },
-    "/open-source/": {
-      "mobile": {
-        "total": 66832,
-        "document": 7832,
-        "script": 1585,
-        "style": 12781,
-        "image": 3802,
-        "font": 40832,
+        "style": 15126,
+        "image": 0,
+        "font": 102652,
         "other": 0,
         "requests": 9
       },
       "desktop": {
-        "total": 66832,
-        "document": 7832,
-        "script": 1585,
-        "style": 12781,
-        "image": 3802,
-        "font": 40832,
+        "total": 130316,
+        "document": 12538,
+        "script": 0,
+        "style": 15126,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 9
+      }
+    },
+    "/blog/": {
+      "mobile": {
+        "total": 99122,
+        "document": 6285,
+        "script": 0,
+        "style": 14437,
+        "image": 0,
+        "font": 78400,
+        "other": 0,
+        "requests": 7
+      },
+      "desktop": {
+        "total": 99122,
+        "document": 6285,
+        "script": 0,
+        "style": 14437,
+        "image": 0,
+        "font": 78400,
+        "other": 0,
+        "requests": 7
+      }
+    },
+    "/projects/": {
+      "mobile": {
+        "total": 237526,
+        "document": 15968,
+        "script": 0,
+        "style": 16120,
+        "image": 102786,
+        "font": 102652,
+        "other": 0,
+        "requests": 15
+      },
+      "desktop": {
+        "total": 547240,
+        "document": 15968,
+        "script": 0,
+        "style": 16120,
+        "image": 412500,
+        "font": 102652,
+        "other": 0,
+        "requests": 22
+      }
+    },
+    "/open-source/": {
+      "mobile": {
+        "total": 126079,
+        "document": 8160,
+        "script": 1671,
+        "style": 13596,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 9
+      },
+      "desktop": {
+        "total": 126079,
+        "document": 8160,
+        "script": 1671,
+        "style": 13596,
+        "image": 0,
+        "font": 102652,
         "other": 0,
         "requests": 9
       }
     },
     "/hornero-os/": {
       "mobile": {
-        "total": 106619,
-        "document": 10750,
-        "script": 1034,
-        "style": 14338,
-        "image": 17833,
-        "font": 62664,
+        "total": 167923,
+        "document": 9439,
+        "script": 0,
+        "style": 14387,
+        "image": 41445,
+        "font": 102652,
         "other": 0,
-        "requests": 13
+        "requests": 11
       },
       "desktop": {
-        "total": 135611,
-        "document": 10750,
-        "script": 1034,
-        "style": 14338,
-        "image": 46825,
-        "font": 62664,
+        "total": 511393,
+        "document": 9439,
+        "script": 0,
+        "style": 14387,
+        "image": 384915,
+        "font": 102652,
         "other": 0,
-        "requests": 13
+        "requests": 15
+      }
+    },
+    "/vulpi/": {
+      "mobile": {
+        "total": 657787,
+        "document": 7169,
+        "script": 0,
+        "style": 12193,
+        "image": 525877,
+        "font": 112548,
+        "other": 0,
+        "requests": 18
+      },
+      "desktop": {
+        "total": 657787,
+        "document": 7169,
+        "script": 0,
+        "style": 12193,
+        "image": 525877,
+        "font": 112548,
+        "other": 0,
+        "requests": 18
+      }
+    },
+    "/nanlabs/": {
+      "mobile": {
+        "total": 147546,
+        "document": 7331,
+        "script": 0,
+        "style": 12207,
+        "image": 25356,
+        "font": 102652,
+        "other": 0,
+        "requests": 10
+      },
+      "desktop": {
+        "total": 148835,
+        "document": 7331,
+        "script": 0,
+        "style": 12207,
+        "image": 26645,
+        "font": 102652,
+        "other": 0,
+        "requests": 11
+      }
+    },
+    "/resume/": {
+      "mobile": {
+        "total": 123895,
+        "document": 9030,
+        "script": 0,
+        "style": 12213,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 8
+      },
+      "desktop": {
+        "total": 123895,
+        "document": 9030,
+        "script": 0,
+        "style": 12213,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 8
       }
     },
     "/sponsor/": {
       "mobile": {
-        "total": 70713,
-        "document": 12277,
+        "total": 142113,
+        "document": 11891,
         "script": 0,
-        "style": 13802,
-        "image": 3802,
-        "font": 40832,
+        "style": 14250,
+        "image": 0,
+        "font": 115972,
         "other": 0,
-        "requests": 8
+        "requests": 9
       },
       "desktop": {
-        "total": 70713,
-        "document": 12277,
+        "total": 142113,
+        "document": 11891,
         "script": 0,
-        "style": 13802,
-        "image": 3802,
-        "font": 40832,
+        "style": 14250,
+        "image": 0,
+        "font": 115972,
         "other": 0,
-        "requests": 8
+        "requests": 9
       }
     },
     "/404.html": {
       "mobile": {
-        "total": 63816,
-        "document": 6987,
+        "total": 121817,
+        "document": 6522,
         "script": 0,
-        "style": 12195,
-        "image": 3802,
-        "font": 40832,
+        "style": 12643,
+        "image": 0,
+        "font": 102652,
         "other": 0,
         "requests": 8
       },
       "desktop": {
-        "total": 63816,
-        "document": 6987,
+        "total": 121817,
+        "document": 6522,
         "script": 0,
-        "style": 12195,
-        "image": 3802,
-        "font": 40832,
+        "style": 12643,
+        "image": 0,
+        "font": 102652,
         "other": 0,
         "requests": 8
+      }
+    },
+    "/es/": {
+      "mobile": {
+        "total": 352938,
+        "document": 18130,
+        "script": 0,
+        "style": 16847,
+        "image": 148817,
+        "font": 169144,
+        "other": 0,
+        "requests": 17
+      },
+      "desktop": {
+        "total": 504816,
+        "document": 18130,
+        "script": 0,
+        "style": 16847,
+        "image": 300695,
+        "font": 169144,
+        "other": 0,
+        "requests": 19
+      }
+    },
+    "/es/about/": {
+      "mobile": {
+        "total": 127372,
+        "document": 9487,
+        "script": 0,
+        "style": 15233,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 8
+      },
+      "desktop": {
+        "total": 127372,
+        "document": 9487,
+        "script": 0,
+        "style": 15233,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 8
+      }
+    },
+    "/es/agentic/": {
+      "mobile": {
+        "total": 312351,
+        "document": 8570,
+        "script": 0,
+        "style": 16033,
+        "image": 171776,
+        "font": 115972,
+        "other": 0,
+        "requests": 14
+      },
+      "desktop": {
+        "total": 312351,
+        "document": 8570,
+        "script": 0,
+        "style": 16033,
+        "image": 171776,
+        "font": 115972,
+        "other": 0,
+        "requests": 14
+      }
+    },
+    "/es/dotfiles/": {
+      "mobile": {
+        "total": 227592,
+        "document": 16228,
+        "script": 0,
+        "style": 18572,
+        "image": 90140,
+        "font": 102652,
+        "other": 0,
+        "requests": 11
+      },
+      "desktop": {
+        "total": 342398,
+        "document": 16228,
+        "script": 0,
+        "style": 18572,
+        "image": 204946,
+        "font": 102652,
+        "other": 0,
+        "requests": 12
+      }
+    },
+    "/es/agent-toolkit/": {
+      "mobile": {
+        "total": 173255,
+        "document": 12684,
+        "script": 0,
+        "style": 16033,
+        "image": 28566,
+        "font": 115972,
+        "other": 0,
+        "requests": 11
+      },
+      "desktop": {
+        "total": 173255,
+        "document": 12684,
+        "script": 0,
+        "style": 16033,
+        "image": 28566,
+        "font": 115972,
+        "other": 0,
+        "requests": 11
+      }
+    },
+    "/es/v/": {
+      "mobile": {
+        "total": 140385,
+        "document": 9680,
+        "script": 0,
+        "style": 14119,
+        "image": 13934,
+        "font": 102652,
+        "other": 0,
+        "requests": 17
+      },
+      "desktop": {
+        "total": 249003,
+        "document": 9680,
+        "script": 0,
+        "style": 14119,
+        "image": 122552,
+        "font": 102652,
+        "other": 0,
+        "requests": 19
+      }
+    },
+    "/es/create-awesome/": {
+      "mobile": {
+        "total": 208361,
+        "document": 8817,
+        "script": 0,
+        "style": 14930,
+        "image": 81962,
+        "font": 102652,
+        "other": 0,
+        "requests": 14
+      },
+      "desktop": {
+        "total": 208361,
+        "document": 8817,
+        "script": 0,
+        "style": 14930,
+        "image": 81962,
+        "font": 102652,
+        "other": 0,
+        "requests": 14
+      }
+    },
+    "/es/community/": {
+      "mobile": {
+        "total": 130561,
+        "document": 12783,
+        "script": 0,
+        "style": 15126,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 9
+      },
+      "desktop": {
+        "total": 130561,
+        "document": 12783,
+        "script": 0,
+        "style": 15126,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 9
+      }
+    },
+    "/es/blog/": {
+      "mobile": {
+        "total": 99335,
+        "document": 6498,
+        "script": 0,
+        "style": 14437,
+        "image": 0,
+        "font": 78400,
+        "other": 0,
+        "requests": 7
+      },
+      "desktop": {
+        "total": 99335,
+        "document": 6498,
+        "script": 0,
+        "style": 14437,
+        "image": 0,
+        "font": 78400,
+        "other": 0,
+        "requests": 7
+      }
+    },
+    "/es/projects/": {
+      "mobile": {
+        "total": 237827,
+        "document": 16269,
+        "script": 0,
+        "style": 16120,
+        "image": 102786,
+        "font": 102652,
+        "other": 0,
+        "requests": 15
+      },
+      "desktop": {
+        "total": 547541,
+        "document": 16269,
+        "script": 0,
+        "style": 16120,
+        "image": 412500,
+        "font": 102652,
+        "other": 0,
+        "requests": 22
+      }
+    },
+    "/es/open-source/": {
+      "mobile": {
+        "total": 126222,
+        "document": 8303,
+        "script": 1671,
+        "style": 13596,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 9
+      },
+      "desktop": {
+        "total": 126222,
+        "document": 8303,
+        "script": 1671,
+        "style": 13596,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 9
+      }
+    },
+    "/es/hornero-os/": {
+      "mobile": {
+        "total": 168167,
+        "document": 9683,
+        "script": 0,
+        "style": 14387,
+        "image": 41445,
+        "font": 102652,
+        "other": 0,
+        "requests": 11
+      },
+      "desktop": {
+        "total": 511637,
+        "document": 9683,
+        "script": 0,
+        "style": 14387,
+        "image": 384915,
+        "font": 102652,
+        "other": 0,
+        "requests": 15
+      }
+    },
+    "/es/vulpi/": {
+      "mobile": {
+        "total": 657901,
+        "document": 7283,
+        "script": 0,
+        "style": 12193,
+        "image": 525877,
+        "font": 112548,
+        "other": 0,
+        "requests": 18
+      },
+      "desktop": {
+        "total": 657901,
+        "document": 7283,
+        "script": 0,
+        "style": 12193,
+        "image": 525877,
+        "font": 112548,
+        "other": 0,
+        "requests": 18
+      }
+    },
+    "/es/nanlabs/": {
+      "mobile": {
+        "total": 147723,
+        "document": 7508,
+        "script": 0,
+        "style": 12207,
+        "image": 25356,
+        "font": 102652,
+        "other": 0,
+        "requests": 10
+      },
+      "desktop": {
+        "total": 149012,
+        "document": 7508,
+        "script": 0,
+        "style": 12207,
+        "image": 26645,
+        "font": 102652,
+        "other": 0,
+        "requests": 11
+      }
+    },
+    "/es/resume/": {
+      "mobile": {
+        "total": 124028,
+        "document": 9163,
+        "script": 0,
+        "style": 12213,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 8
+      },
+      "desktop": {
+        "total": 124028,
+        "document": 9163,
+        "script": 0,
+        "style": 12213,
+        "image": 0,
+        "font": 102652,
+        "other": 0,
+        "requests": 8
+      }
+    },
+    "/es/sponsor/": {
+      "mobile": {
+        "total": 142753,
+        "document": 12531,
+        "script": 0,
+        "style": 14250,
+        "image": 0,
+        "font": 115972,
+        "other": 0,
+        "requests": 9
+      },
+      "desktop": {
+        "total": 142753,
+        "document": 12531,
+        "script": 0,
+        "style": 14250,
+        "image": 0,
+        "font": 115972,
+        "other": 0,
+        "requests": 9
       }
     }
   }
