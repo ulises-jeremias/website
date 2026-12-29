@@ -1,0 +1,258 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { ecosystemConnections } from '@/data/ecosystems.js';
+import { pickText } from '@/data/experience.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+---
+
+<section class="eco-map" aria-labelledby="eco-map-title">
+  <div class="eco-map__inner">
+    <header class="eco-map__header">
+      <p class="eyebrow">{isEs ? 'Cómo se conectan las piezas' : 'How these ecosystems connect'}</p>
+      <h2 id="eco-map-title">
+        {isEs ? 'Arquitectura compartida entre productos' : 'Verified code-level relationships'}
+      </h2>
+      <p>
+        {isEs
+          ? 'No son repositorios aislados: comparten compilador, runtime de escritorio, motor de terminal, contratos de skills y generadores.'
+          : 'These are not isolated repositories. They share a native language runtime, desktop WebView framework, terminal engine, portable skill contracts, and project scaffolders.'}
+      </p>
+    </header>
+
+    <div class="eco-map__diagram" aria-hidden="true">
+      <svg viewBox="0 0 960 220" role="presentation" fill="none">
+        <!-- Layer connections -->
+        <path d="M160 110 C220 110, 230 52, 290 52" stroke="#6da3e6" stroke-opacity="0.55" stroke-width="1.5" />
+        <path d="M160 110 C220 110, 230 168, 290 168" stroke="#6da3e6" stroke-opacity="0.55" stroke-width="1.5" />
+        <path d="M160 110 L290 110" stroke="#6da3e6" stroke-opacity="0.55" stroke-width="1.5" />
+
+        <path d="M450 52 C510 52, 520 52, 580 52" stroke="#ff7a45" stroke-opacity="0.6" stroke-width="1.5" />
+        <path
+          d="M450 52 C510 52, 520 168, 580 168"
+          stroke="#ff7a45"
+          stroke-opacity="0.45"
+          stroke-width="1.5"
+          stroke-dasharray="4 4"
+        />
+        <path d="M450 110 C510 110, 520 52, 580 52" stroke="#846bff" stroke-opacity="0.55" stroke-width="1.5" />
+        <path d="M450 110 L580 110" stroke="#846bff" stroke-opacity="0.55" stroke-width="1.5" />
+        <path d="M450 168 L580 168" stroke="#36c9b8" stroke-opacity="0.6" stroke-width="1.5" />
+
+        <path d="M740 52 C790 52, 795 82, 820 82" stroke="#f5a623" stroke-opacity="0.6" stroke-width="1.5" />
+        <path d="M740 110 C790 110, 795 142, 820 142" stroke="#5d73f5" stroke-opacity="0.6" stroke-width="1.5" />
+
+        <!-- Col 1: Language Core -->
+        <rect x="20" y="76" width="140" height="68" rx="8" fill="#121a26" stroke="#6da3e6" />
+        <text
+          x="90"
+          y="106"
+          text-anchor="middle"
+          fill="#eef4fb"
+          font-family="Space Grotesk, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          V Language
+        </text>
+        <text x="90" y="125" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10">
+          vlang/v Core Team
+        </text>
+
+        <!-- Col 2: Native Foundations -->
+        <rect x="290" y="24" width="160" height="56" rx="8" fill="#0f141d" stroke="#ff7a45" />
+        <text
+          x="370"
+          y="49"
+          text-anchor="middle"
+          fill="#f1f4f9"
+          font-family="Chakra Petch, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          Vulpi
+        </text>
+        <text x="370" y="66" text-anchor="middle" fill="#c1ccd9" font-family="JetBrains Mono, monospace" font-size="10">
+          Native WebView shell
+        </text>
+
+        <rect x="290" y="82" width="160" height="56" rx="8" fill="#0c0e1c" stroke="#846bff" />
+        <text
+          x="370"
+          y="107"
+          text-anchor="middle"
+          fill="#f1f4f9"
+          font-family="Space Grotesk, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          Witty (witty-vt)
+        </text>
+        <text
+          x="370"
+          y="124"
+          text-anchor="middle"
+          fill="#c1ccd9"
+          font-family="JetBrains Mono, monospace"
+          font-size="10"
+        >
+          Pure-V terminal engine
+        </text>
+
+        <rect x="290" y="140" width="160" height="56" rx="8" fill="#121a26" stroke="#36c9b8" />
+        <text
+          x="370"
+          y="165"
+          text-anchor="middle"
+          fill="#eef4fb"
+          font-family="Space Grotesk, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          VSL · VTL · VQL
+        </text>
+        <text
+          x="370"
+          y="182"
+          text-anchor="middle"
+          fill="#b4c4d8"
+          font-family="JetBrains Mono, monospace"
+          font-size="10"
+        >
+          Scientific &amp; PQC cores
+        </text>
+
+        <!-- Col 3: Flagship Surfaces -->
+        <rect x="580" y="24" width="160" height="56" rx="8" fill="#151827" stroke="#f5a623" />
+        <text
+          x="660"
+          y="49"
+          text-anchor="middle"
+          fill="#f6eedc"
+          font-family="Newsreader, serif"
+          font-size="15"
+          font-weight="600"
+        >
+          Veasel Code
+        </text>
+        <text x="660" y="66" text-anchor="middle" fill="#d4c8b8" font-family="JetBrains Mono, monospace" font-size="10">
+          Desktop · TUI · CLI
+        </text>
+
+        <rect x="580" y="82" width="160" height="56" rx="8" fill="#141b24" stroke="#f2ac52" />
+        <text
+          x="660"
+          y="107"
+          text-anchor="middle"
+          fill="#e6ebf1"
+          font-family="IBM Plex Sans Condensed, sans-serif"
+          font-size="15"
+          font-weight="700"
+        >
+          HorneroOS
+        </text>
+        <text
+          x="660"
+          y="124"
+          text-anchor="middle"
+          fill="#a9b7c6"
+          font-family="JetBrains Mono, monospace"
+          font-size="10"
+        >
+          Wayland OS + horneroctl
+        </text>
+
+        <rect x="580" y="140" width="160" height="56" rx="8" fill="#121a26" stroke="#fb923c" />
+        <text
+          x="660"
+          y="165"
+          text-anchor="middle"
+          fill="#eef4fb"
+          font-family="Space Grotesk, sans-serif"
+          font-size="14"
+          font-weight="700"
+        >
+          Science Studio
+        </text>
+        <text
+          x="660"
+          y="182"
+          text-anchor="middle"
+          fill="#b4c4d8"
+          font-family="JetBrains Mono, monospace"
+          font-size="10"
+        >
+          Vulpi + 36 kernels
+        </text>
+
+        <!-- Col 4: Portable Capabilities & Architecture -->
+        <rect x="820" y="48" width="124" height="60" rx="8" fill="#11141c" stroke="#38bdf8" />
+        <text
+          x="882"
+          y="75"
+          text-anchor="middle"
+          fill="#f1f5f9"
+          font-family="Space Grotesk, sans-serif"
+          font-size="13"
+          font-weight="700"
+        >
+          Agent Toolkit
+        </text>
+        <text
+          x="882"
+          y="92"
+          text-anchor="middle"
+          fill="#94a3b8"
+          font-family="JetBrains Mono, monospace"
+          font-size="9.5"
+        >
+          130 skills · 10 tools
+        </text>
+
+        <rect x="820" y="118" width="124" height="60" rx="8" fill="#f8f9ff" stroke="#5d73f5" />
+        <text
+          x="882"
+          y="145"
+          text-anchor="middle"
+          fill="#101828"
+          font-family="Space Grotesk, sans-serif"
+          font-size="13"
+          font-weight="700"
+        >
+          NaNLABS OSS
+        </text>
+        <text
+          x="882"
+          y="162"
+          text-anchor="middle"
+          fill="#4d4d4d"
+          font-family="JetBrains Mono, monospace"
+          font-size="9.5"
+        >
+          29 public repos
+        </text>
+      </svg>
+    </div>
+
+    <ol class="eco-map__list">
+      {ecosystemConnections.map((edge) => (
+        <li>
+          <a href={localizePath(edge.href, locale)} class="eco-map__card">
+            <div class="eco-map__route">
+              <strong>{edge.from}</strong>
+              <span aria-hidden="true">→</span>
+              <span>{edge.to}</span>
+            </div>
+            <p>{pickText(edge.relationship, locale)}</p>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -7,6 +7,7 @@ import {
   getLocalizedCurrentAgenticStack,
   getLocalizedPrecedenceChain,
 } from '@/data/personal-dx-stack.js';
+import { formatEcosystemRelease } from '@/data/ecosystems.js';
 import type { Locale } from '@/i18n/types.js';
 import { localizePath } from '@/i18n/utils.js';
 
@@ -18,23 +19,26 @@ const { locale = 'en' } = Astro.props as Props;
 const stackNodes = getLocalizedCurrentAgenticStack(locale);
 const adoptionPaths = getLocalizedAdoptionPaths(locale);
 const precedenceChain = getLocalizedPrecedenceChain(locale);
+const veaselVer = formatEcosystemRelease('veasel', locale) ?? 'v0.172.2-next.0';
+const toolkitVer = formatEcosystemRelease('agent-toolkit', locale) ?? 'v1.53.0';
 
 const copy =
   locale === 'es'
     ? {
-        kicker: 'Ingeniería Agéntica · Arquitectura Actual (Dic 2026)',
+        kicker: 'Ingeniería Agéntica · Arquitectura Actual',
         title: 'Veasel Code y Agent Toolkit: ejecución local y capacidades portables',
-        lead: 'Mi flujo agéntico actual separa dos planos independientes: Veasel Code (veasel.dev) gestiona sesiones local-first, estado SQLite y tableros operativos, mientras Agent Toolkit (agent-toolkit.io) compila habilidades, agentes y MCP portables para cualquier asistente.',
+        lead: 'Mi flujo agéntico actual separa dos planos independientes: Veasel Code (veasel.dev) gestiona sesiones local-first, estado SQLite WAL, escritorio Vulpi, IDE con terminal Witty y TUI OpenTUI, mientras Agent Toolkit (agent-toolkit.io) compila habilidades, agentes y MCP portables para 10 asistentes.',
         flagshipsEyebrow: 'Plataformas activas con sitio propio',
         flagshipsTitle: 'Ecosistema central',
-        veaselEyebrow: 'veasel-labs/veasel · v0.93.1-next.0',
+        veaselEyebrow: `veasel-labs/veasel · ${veaselVer}`,
         veaselSummary:
-          'Runtime local-first con estado en SQLite, superficie desktop (Focus Session & Ops Board) y TUI Obsidian para orquestar agentes de código.',
+          'Runtime local-first en V con SQLite WAL, escritorio Vulpi (Focus Studio 3.0, CoW Rope IDE, Mission Control, World HD-2D), OpenTUI y sandboxing en 3 sistemas operativos.',
         veaselRole: 'Creador y arquitecto · veasel-labs',
-        veaselCaption: 'Capturas reales de Veasel Code (veasel.dev · MIT): Focus Session, Ops Board y TUI Obsidian.',
-        toolkitEyebrow: 'ulises-jeremias/agent-toolkit · v1.51.1',
+        veaselCaption:
+          'Capturas reales de Veasel Code (veasel.dev · MIT): Focus Studio, Code IDE, Ops Board, World y OpenTUI.',
+        toolkitEyebrow: `ulises-jeremias/agent-toolkit · ${toolkitVer}`,
         toolkitSummary:
-          'Catálogo portable de 105 skills, 18 agentes, 10 bucles y 7 plantillas MCP que compila una sola fuente hacia 9 asistentes de código, desacoplado del IDE.',
+          'Catálogo portable de 130 skills, 26 agentes, 11 plantillas de loops y 16 plantillas MCP que compila una sola fuente hacia 10 asistentes de código, desacoplado de cualquier editor.',
         toolkitRole: 'Creador y mantenedor · ulises-jeremias/agent-toolkit',
         stackEyebrow: 'Arquitectura del stack activo',
         stackTitle: 'Cómo se combinan las capas',
@@ -44,19 +48,20 @@ const copy =
         startWith: 'Explorar',
       }
     : {
-        kicker: 'Agentic Engineering · Current Architecture (Dec 2026)',
+        kicker: 'Agentic Engineering · Current Architecture',
         title: 'Veasel Code & Agent Toolkit: local-first runtime meets portable capabilities',
-        lead: 'My current agentic architecture separates two independent planes: Veasel Code (veasel.dev) owns local-first SQLite state, desktop ops boards, and TUI execution, while Agent Toolkit (agent-toolkit.io) compiles portable skills, agents, and MCP plugins across assistants.',
+        lead: 'My current agentic architecture separates two independent planes: Veasel Code (veasel.dev) owns local-first SQLite WAL state, the Vulpi desktop app (Focus Studio, Code IDE with Witty terminal, Mission Control, World), and OpenTUI, while Agent Toolkit (agent-toolkit.io) ships portable skills, agents, and MCP plugins across 10 coding tools.',
         flagshipsEyebrow: 'Active platforms with canonical websites',
         flagshipsTitle: 'Core agentic ecosystem',
-        veaselEyebrow: 'veasel-labs/veasel · v0.93.1-next.0',
+        veaselEyebrow: `veasel-labs/veasel · ${veaselVer}`,
         veaselSummary:
-          'Local-first SQLite runtime, desktop Focus Session & Ops Board, and Obsidian TUI for local-first AI agent orchestration.',
+          'Local-first V runtime with SQLite WAL, Vulpi desktop surfaces (Focus Studio 3.0, CoW Rope IDE, Mission Control, HD-2D World), OpenTUI, and 3-OS sandboxes.',
         veaselRole: 'Creator & lead architect · veasel-labs',
-        veaselCaption: 'Real Veasel Code captures (veasel.dev · MIT): Focus Session, Ops Board, and TUI Obsidian.',
-        toolkitEyebrow: 'ulises-jeremias/agent-toolkit · v1.51.1',
+        veaselCaption:
+          'Official Veasel Code captures (veasel.dev · MIT): Focus Studio, Code IDE, Ops Board, World, and OpenTUI.',
+        toolkitEyebrow: `ulises-jeremias/agent-toolkit · ${toolkitVer}`,
         toolkitSummary:
-          'Portable catalog of 105 skills, 18 agents, 10 loops, and 7 MCP templates compiled once into 9 coding assistants — decoupled from any single IDE.',
+          'Portable catalog of 130 skills, 26 agent personas, 11 loop templates, and 16 MCP templates deployed across 10 coding harnesses, decoupled from any single IDE.',
         toolkitRole: 'Creator & maintainer · ulises-jeremias/agent-toolkit',
         stackEyebrow: 'Active stack architecture',
         stackTitle: 'How the active layers work together',

@@ -1,0 +1,20 @@
+---
+import SectionLayout from '@/layouts/SectionLayout.astro';
+import { getLocalizedRouteMeta } from '@/data/routes.js';
+import ResumePageView from '@/features/resume/components/ResumePageView.astro';
+
+const route = getLocalizedRouteMeta('resume', 'es');
+if (!route) throw new Error('Resume route metadata is required');
+---
+
+<SectionLayout
+  title={route.title}
+  description={route.description}
+  currentPath={route.path}
+  locale="es"
+  world="Resume"
+  theme="resume"
+  immersive
+>
+  <ResumePageView locale="es" />
+</SectionLayout>

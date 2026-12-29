@@ -1,0 +1,154 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { careerSummary, pickText } from '@/data/experience.js';
+import { ecosystemSnapshot, getLiveRepoSnapshot } from '@/data/ecosystems.js';
+import { getLocalizedProfile } from '@/data/profile.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+const profile = getLocalizedProfile(locale);
+
+const liveTargets = [
+  {
+    id: 'veasel',
+    name: 'Veasel Code',
+    domain: 'veasel.dev',
+    href: '#ecosystem-veasel-agentic',
+    accent: '#f5a623',
+    note: isEs ? 'Runtime local-first de agentes en V' : 'Local-first V agent runtime',
+  },
+  {
+    id: 'hornero-os',
+    name: 'HorneroOS',
+    domain: 'horneroos.com',
+    href: '#ecosystem-hornero',
+    accent: '#f2ac52',
+    note: isEs ? 'Escritorio Wayland basado en Arch' : 'Arch-based Wayland desktop OS',
+  },
+  {
+    id: 'vulpi',
+    name: 'Vulpi',
+    domain: 'vulpi-apps.github.io',
+    href: '#ecosystem-vulpi',
+    accent: '#ff7a45',
+    note: isEs ? 'Framework nativo WebView en V' : 'Native WebView framework in V',
+  },
+  {
+    id: 'vsl',
+    name: 'Vlang Science',
+    domain: 'vlang-science.github.io',
+    href: '#ecosystem-v-science',
+    accent: '#36c9b8',
+    note: isEs ? 'Cómputo científico e IA en V' : 'Scientific computing & AI in V',
+  },
+  {
+    id: 'agent-toolkit',
+    name: 'Agent Toolkit',
+    domain: 'agent-toolkit.io',
+    href: '#ecosystem-veasel-agentic',
+    accent: '#38bdf8',
+    note: isEs ? '130 skills · 26 agentes · 10 herramientas' : '130 skills · 26 agents · 10 tools',
+  },
+  {
+    id: 'kestrel',
+    name: 'Kestrel',
+    domain: 'kestrel',
+    href: '#emerging-systems',
+    accent: '#52a5ff',
+    note: isEs ? 'Compilador TypeScript 7.x en V puro' : 'Pure-V TypeScript 7.x compiler & LSP',
+  },
+] as const;
+
+const liveRows = liveTargets.map((item) => {
+  const snap = getLiveRepoSnapshot(item.id);
+  return {
+    ...item,
+    release: snap?.latestRelease ?? undefined,
+    date: snap?.releaseDate ?? snap?.pushedAt ?? undefined,
+  };
+});
+
+const snapshotDate = ecosystemSnapshot.generatedAt.slice(0, 10);
+---
+
+<section class="editorial-hero" aria-labelledby="hero-title">
+  <div class="editorial-hero__inner">
+    <div class="editorial-hero__main">
+      <p class="editorial-hero__kicker">
+        <span class="editorial-hero__dot" aria-hidden="true"></span>
+        {isEs ? 'Portafolio vivo de ingeniería' : 'Living engineering portfolio'}
+        <span aria-hidden="true">·</span>
+        <span>La Plata, Argentina</span>
+      </p>
+
+      <h1 id="hero-title" class="editorial-hero__name">
+        {careerSummary.displayName}
+      </h1>
+
+      <p class="editorial-hero__role">{pickText(careerSummary.role, locale)}</p>
+
+      <p class="editorial-hero__subrole">{pickText(careerSummary.subRole, locale)}</p>
+
+      <p class="editorial-hero__thesis">{pickText(careerSummary.bio, locale)}</p>
+
+      <div class="editorial-hero__actions">
+        <a class="dn-btn dn-btn--primary" href="#ecosystems">
+          {isEs ? 'Explorar ecosistemas' : 'Explore ecosystems'}
+        </a>
+        <a class="dn-btn dn-btn--secondary" href={localizePath('/resume', locale)}>
+          {isEs ? 'Experiencia y currículum' : 'Experience & resume'}
+        </a>
+        <a class="dn-btn dn-btn--ghost" href={profile.links.github} target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+      </div>
+
+      <nav class="editorial-hero__jump" aria-label={isEs ? 'Saltar a un ecosistema' : 'Jump to an ecosystem'}>
+        <a href="#ecosystem-veasel-agentic">Veasel & Agent Toolkit</a>
+        <a href="#ecosystem-hornero">HorneroOS</a>
+        <a href="#ecosystem-vulpi">Vulpi</a>
+        <a href="#ecosystem-v-science">V & Vlang Science</a>
+        <a href="#ecosystem-create-awesome">Create Awesome</a>
+        <a href="#ecosystem-nanlabs">NaNLABS</a>
+      </nav>
+    </div>
+
+    <aside class="editorial-hero__ledger" aria-labelledby="live-ledger-title">
+      <div class="editorial-hero__ledger-head">
+        <h2 id="live-ledger-title">{isEs ? 'Actividad reciente y versiones' : 'Active systems & releases'}</h2>
+        <span class="editorial-hero__ledger-date">
+          {isEs ? 'Verificado' : 'Verified'} <time datetime={snapshotDate}>{snapshotDate}</time>
+        </span>
+      </div>
+
+      <ul class="editorial-hero__ledger-list">
+        {liveRows.map((row) => (
+          <li>
+            <a href={row.href} class="editorial-hero__ledger-item" style={`--row-accent: ${row.accent}`}>
+              <span class="editorial-hero__ledger-bar" aria-hidden="true"></span>
+              <span class="editorial-hero__ledger-copy">
+                <strong>{row.name}</strong>
+                <span>{row.note}</span>
+              </span>
+              <span class="editorial-hero__ledger-meta">
+                {row.release && <code>{row.release}</code>}
+                {row.date && <time datetime={row.date}>{row.date}</time>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="editorial-hero__ledger-foot">
+        <a href={localizePath('/open-source', locale)}>
+          {isEs ? 'Ver registro completo de evidencia →' : 'View verified open-source ledger →'}
+        </a>
+      </div>
+    </aside>
+  </div>
+</section>

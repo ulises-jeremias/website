@@ -1,0 +1,663 @@
+---
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { formatEcosystemRelease, getResolvedAsset } from '@/data/ecosystems.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+const release = formatEcosystemRelease('vulpi', locale) ?? 'v0.25.0';
+
+const logo = getResolvedAsset('vulpi-logo');
+const mascot = getResolvedAsset('vulpi-mascot');
+const hero3d = getResolvedAsset('vulpi-3d-hero');
+const arch3d = getResolvedAsset('vulpi-3d-architecture');
+const bench3d = getResolvedAsset('vulpi-3d-benchmarks');
+const sec3d = getResolvedAsset('vulpi-3d-security');
+const dezUi = getResolvedAsset('vulpi-dez-ui');
+
+const benchmarks = [
+  {
+    fw: 'Vulpi (v0.25.0)',
+    lang: 'V 0.5.3',
+    bin: '1.37 MiB',
+    dist: '1.37 MiB',
+    ws: '2.04 MiB',
+    build: '14.93 s',
+    ipc: '85.63 µs',
+  },
+  {
+    fw: 'Tauri v2 (2.13.1)',
+    lang: 'Rust 1.101',
+    bin: '3.41 MiB',
+    dist: '3.41 MiB',
+    ws: '858.20 MiB',
+    build: '91.74 s',
+    ipc: '166.69 µs',
+  },
+  {
+    fw: 'Wails (v2.10.1)',
+    lang: 'Go 1.24',
+    bin: '8.12 MiB',
+    dist: '8.12 MiB',
+    ws: '127.13 MiB',
+    build: '32.11 s',
+    ipc: 'N/A',
+  },
+  {
+    fw: 'Electron (35.7.5)',
+    lang: 'C++ / Node',
+    bin: '187.16 MiB',
+    dist: '274.43 MiB',
+    ws: '279.88 MiB',
+    build: '3.33 s',
+    ipc: '100.00 µs',
+  },
+];
+
+const maturityRows = [
+  {
+    area: isEs
+      ? 'WebViews de escritorio (WebKitGTK 4.1, WKWebView, WebView2)'
+      : 'Desktop OS WebViews (WebKitGTK 4.1, WKWebView, WebView2)',
+    level: '6 / 10',
+    status: isEs ? 'Verificado en plataforma (CI)' : 'Platform verified (CI)',
+    detail: isEs
+      ? 'Compilación, enlace y pruebas de bridge IPC activas en Linux, macOS y Windows.'
+      : 'Compile, link, and live IPC capability bridge probes passing on Linux, macOS, and Windows.',
+  },
+  {
+    area: isEs
+      ? 'CLI nativo, distribución npm/AUR/Homebrew y paquetes .deb'
+      : 'Native CLI, npm/AUR/Homebrew distribution & .deb smoke',
+    level: '5 / 10',
+    status: isEs ? 'Integración probada' : 'Integration tested',
+    detail: isEs
+      ? '32 paquetes @vulpi-apps/* sincronizados, zero-postinstall CLI y smoke tests dpkg en Ubuntu 24.04.'
+      : '32 synchronized @vulpi-apps/* npm packages, zero-postinstall CLI, and Ubuntu 24.04 dpkg smoke tests.',
+  },
+  {
+    area: isEs
+      ? 'Runtime core, 13 plugins (103 comandos), updater Ed25519 y móvil'
+      : 'Core runtime, 13 plugins (103 commands), Ed25519 updater & mobile',
+    level: '4 / 10',
+    status: isEs ? 'Pruebas unitarias y verificación formal' : 'Unit tested & formally verified',
+    detail: isEs
+      ? '96/96 estados de capacidades probados con vlib/x/verify; APK Android (0,61 MiB) e iOS Simulator (1,29 MiB) en CI.'
+      : '96/96 capability states proven with vlib/x/verify; Android APK (0.61 MiB) and iOS Simulator (1.29 MiB) built in CI.',
+  },
+  {
+    area: isEs ? 'Bandeja de sistema (Tray) y soporte CEF opcional' : 'System tray & optional managed Chromium (CEF)',
+    level: '2-3 / 10',
+    status: isEs ? 'Implementado / diseñado' : 'Implemented / scaffolded',
+    detail: isEs
+      ? 'Tray compilado con pruebas unitarias; CEF en fase de scaffolding. Por defecto 100% WebView nativo.'
+      : 'Tray unit-tested pending live GUI verification; CEF scaffolded only. Default builds remain 100% OS-native WebView.',
+  },
+];
+---
+
+<article class="vulpi-page" data-project-aesthetic="vulpi">
+  <header class="vulpi-hero">
+    <div class="vulpi-hero__copy">
+      <div class="vulpi-hero__brand">
+        <img src={logo.localPath} width="56" height="56" alt="Vulpi official logo" />
+        <div>
+          <p class="vulpi-kicker">vulpi-apps · {release}</p>
+          <h1>Vulpi</h1>
+        </div>
+        <img src={mascot.localPath} width="48" height="48" alt="Vulpi mascot" class="vulpi-hero__mascot" />
+      </div>
+
+      <p class="vulpi-hero__tagline">
+        {isEs
+          ? 'Tecnologías web. Potencia nativa. Construido en V sin empaquetar Chromium.'
+          : 'Web technologies. Native power. Built in V without bundling Chromium.'}
+      </p>
+
+      <p class="vulpi-hero__summary">
+        {isEs
+          ? 'Soy autor principal y co-creador de Vulpi (271 commits junto a los 82 de @medvednikov en 12 repositorios públicos). Vulpi combina el WebView nativo de cada sistema operativo con un backend compilado en V, IPC binario de copia cero y seguridad deny-by-default verificada formalmente.'
+          : 'I am the lead author and co-creator of Vulpi (271 commits alongside @medvednikov across 12 public repositories). Vulpi pairs native OS WebViews with a compiled V backend, zero-copy binary IPC, and formally verified deny-by-default capability security.'}
+      </p>
+
+      <div class="vulpi-actions">
+        <a
+          class="vulpi-btn vulpi-btn--primary"
+          href="https://vulpi-apps.github.io/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          vulpi-apps.github.io ↗
+        </a>
+        <a
+          class="vulpi-btn vulpi-btn--outline"
+          href="https://github.com/vulpi-apps/vulpi"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          github.com/vulpi-apps/vulpi ↗
+        </a>
+        <a class="vulpi-btn vulpi-btn--ghost" href={localizePath('/v', locale)}>
+          {isEs ? 'Ver ecosistema V →' : 'See V ecosystem →'}
+        </a>
+      </div>
+    </div>
+
+    <figure class="vulpi-hero__media">
+      <img
+        src={hero3d.localPath}
+        width={hero3d.width}
+        height={hero3d.height}
+        alt="Vulpi Obsidian Forge studio visual"
+      />
+      <figcaption>
+        {isEs
+          ? 'Identidad oficial Obsidian Forge y Foxfire Studio. Nota ADR-0005: vulpi.dev pertenece a un tercero sin relación.'
+          : 'Official Obsidian Forge & Foxfire Studio artwork. Note (ADR-0005): vulpi.dev is an unrelated third-party domain.'}
+      </figcaption>
+    </figure>
+  </header>
+
+  <section class="vulpi-section" aria-labelledby="vulpi-showcases-title">
+    <h2 id="vulpi-showcases-title">
+      {isEs ? 'Aplicaciones reales construidas sobre Vulpi' : 'Real applications built with Vulpi'}
+    </h2>
+    <p class="vulpi-section__lead">
+      {isEs
+        ? 'Vulpi existe como producto independiente, validado impulsando aplicaciones reales de escritorio en producción.'
+        : 'Vulpi stands as its own first-class framework, proven by powering real multi-surface desktop applications.'}
+    </p>
+
+    <div class="vulpi-showcase-grid">
+      <article class="vulpi-showcase-card">
+        <div class="vulpi-showcase-card__media">
+          <img
+            src="/media/brands/veasel/focus-session.webp"
+            width="720"
+            height="450"
+            alt="Veasel Desktop built on Vulpi"
+            loading="lazy"
+          />
+        </div>
+        <div class="vulpi-showcase-card__body">
+          <h3>Veasel Desktop</h3>
+          <p>
+            {isEs
+              ? 'Migrado desde Electron (-12.020 líneas) a escritorio nativo Vulpi: binario de 6,46 MiB con 311 assets Vite/React embebidos y 546/546 pruebas CI aprobadas.'
+              : 'Migrated from Electron (-12,020 lines) to native Vulpi: 6.46 MiB desktop binary with 311 embedded Vite/React assets and 546/546 desktop CI tests passing.'}
+          </p>
+          <a href={localizePath('/agentic', locale)}>{isEs ? 'Ver Veasel Labs →' : 'View Veasel Labs →'}</a>
+        </div>
+      </article>
+
+      <article class="vulpi-showcase-card">
+        <div class="vulpi-showcase-card__media">
+          <img
+            src="/media/brands/vlang-science/studio-pipeline.webp"
+            width="720"
+            height="450"
+            alt="Vlang Science Studio built on Vulpi"
+            loading="lazy"
+          />
+        </div>
+        <div class="vulpi-showcase-card__body">
+          <h3>Vlang Science Studio v0.3.0</h3>
+          <p>
+            {isEs
+              ? 'Entorno científico, cuántico y de IA de 6 pestañas en V puro sobre Vulpi v0.25+, con 36 kernels, canvas DAG y terminal Witty embebida.'
+              : 'Six-tab scientific, quantum, and AI workbench in pure V on Vulpi v0.25+, with 36 bounded kernels, DAG pipeline canvas, and embedded Witty terminal.'}
+          </p>
+          <a href={localizePath('/v', locale)}>{isEs ? 'Ver Vlang Science →' : 'View Vlang Science →'}</a>
+        </div>
+      </article>
+
+      <article class="vulpi-showcase-card">
+        <div class="vulpi-showcase-card__media">
+          <img
+            src={dezUi.localPath}
+            width="720"
+            height="450"
+            alt="Dez AI multimedia studio ported to Vulpi"
+            loading="lazy"
+          />
+        </div>
+        <div class="vulpi-showcase-card__body">
+          <h3>Dez (Tauri v2 → Vulpi)</h3>
+          <p>
+            {isEs
+              ? 'Migración real de estudio multimedia IA en Vue 3: binario reducido de 16,74 a 6,34 MiB, paquete .deb de 156,79 a 67,22 MiB y disco de workspace 14x menor.'
+              : 'Real-world Vue 3 AI multimedia studio port: stripped binary cut from 16.74 to 6.34 MiB, .deb from 156.79 to 67.22 MiB, and dev+release disk 14x smaller (7.31 GiB to 522 MiB).'}
+          </p>
+          <a href="https://github.com/vulpi-apps/dez" target="_blank" rel="noopener noreferrer">
+            vulpi-apps/dez ↗
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="vulpi-section" aria-labelledby="vulpi-bench-title">
+    <div class="vulpi-section__split">
+      <div>
+        <h2 id="vulpi-bench-title">{isEs ? 'Benchmarks reproducibles en CI' : 'Reproducible CI benchmarks'}</h2>
+        <p class="vulpi-section__lead">
+          {isEs
+            ? 'Medidos en vulpi-apps/benchmarks (Schema v3.0.0, Ubuntu 24.04 AMD EPYC 4 vCPU, Xvfb, 2026-12-28). En móvil: APK Android de 0,61 MiB y app iOS de 1,29 MiB.'
+            : 'Measured in vulpi-apps/benchmarks (Schema v3.0.0, Ubuntu 24.04 AMD EPYC 4 vCPU, Xvfb, 2026-12-28). Mobile CI: 0.61 MiB Android APK and 1.29 MiB iOS app.'}
+        </p>
+
+        <div class="vulpi-table-wrap">
+          <table class="vulpi-table">
+            <thead>
+              <tr>
+                <th>Framework</th>
+                <th>Core</th>
+                <th>Binary</th>
+                <th>Workspace</th>
+                <th>Clean Build</th>
+                <th>E2E IPC p50</th>
+              </tr>
+            </thead>
+            <tbody>
+              {benchmarks.map((row, idx) => (
+                <tr class:list={[{ 'is-highlight': idx === 0 }]}>
+                  <td>
+                    <strong>{row.fw}</strong>
+                  </td>
+                  <td>{row.lang}</td>
+                  <td>
+                    <code>{row.bin}</code>
+                  </td>
+                  <td>
+                    <code>{row.ws}</code>
+                  </td>
+                  <td>
+                    <code>{row.build}</code>
+                  </td>
+                  <td>
+                    <code>{row.ipc}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="vulpi-art-stack">
+        <figure>
+          <img
+            src={bench3d.localPath}
+            width={bench3d.width}
+            height={bench3d.height}
+            alt="Vulpi benchmarks visual"
+            loading="lazy"
+          />
+        </figure>
+        <figure>
+          <img
+            src={arch3d.localPath}
+            width={arch3d.width}
+            height={arch3d.height}
+            alt="Vulpi architecture visual"
+            loading="lazy"
+          />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="vulpi-section" aria-labelledby="vulpi-security-title">
+    <div class="vulpi-section__split">
+      <figure class="vulpi-sec-figure">
+        <img
+          src={sec3d.localPath}
+          width={sec3d.width}
+          height={sec3d.height}
+          alt="Vulpi deny-by-default security model"
+          loading="lazy"
+        />
+        <figcaption>
+          {isEs
+            ? 'Modelo de capacidades deny-by-default, confinamiento Landlock/Seccomp/Seatbelt y actualizaciones firmadas Ed25519.'
+            : 'Deny-by-default capability manifests, Landlock/Seccomp/Seatbelt sidecar confinement, and Ed25519 signed updates.'}
+        </figcaption>
+      </figure>
+
+      <div>
+        <h2 id="vulpi-security-title">
+          {isEs ? 'Modelo de seguridad y madurez honesta' : 'Security model & honest pre-release maturity'}
+        </h2>
+        <p class="vulpi-section__lead">
+          {isEs
+            ? 'Vulpi publica una matriz explícita de madurez del 1 al 10 y mantiene claramente etiquetado su estado pre-release.'
+            : 'Vulpi publishes an explicit 1-to-10 maturity scale and clearly discloses pre-release status rather than overselling readiness.'}
+        </p>
+
+        <ul class="vulpi-maturity">
+          {maturityRows.map((row) => (
+            <li>
+              <div class="vulpi-maturity__top">
+                <strong>{row.area}</strong>
+                <span>
+                  {row.level} · {row.status}
+                </span>
+              </div>
+              <p>{row.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="vulpi-attribution">
+    <p>
+      {isEs
+        ? 'Atribución de marca: la mascota de Vulpi adapta la mascota oficial de V (vlang/v-mascot, CC BY-NC 4.0) y el emblema de V (vlang/v-logo, MIT). El código de Vulpi tiene licencia MIT.'
+        : 'Brand attribution: Vulpi mascot adapts V official mascot Veasel (vlang/v-mascot, CC BY-NC 4.0) paired with the V emblem (vlang/v-logo, MIT). Vulpi source code is MIT-licensed.'}
+    </p>
+  </footer>
+</article>
+
+<style>
+  .vulpi-page {
+    background: var(--brand-vulpi-canvas);
+    color: var(--brand-vulpi-ink);
+    padding: clamp(2rem, 5vw, 3.75rem) var(--gutter) 4rem;
+  }
+
+  .vulpi-hero,
+  .vulpi-section,
+  .vulpi-attribution {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+  }
+
+  .vulpi-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3rem);
+    align-items: center;
+    padding-block-end: 3rem;
+    border-block-end: 1px solid #202b3a;
+  }
+
+  .vulpi-hero__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .vulpi-hero__mascot {
+    margin-inline-start: auto;
+  }
+
+  .vulpi-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-vulpi-fox);
+  }
+
+  .vulpi-hero h1 {
+    margin: 0.1rem 0 0;
+    font-family: var(--font-vulpi);
+    font-size: clamp(2.1rem, 4vw, 3.1rem);
+  }
+
+  .vulpi-hero__tagline {
+    margin: 1rem 0 0;
+    font-family: var(--font-vulpi);
+    font-size: 1.3rem;
+    line-height: 1.3;
+    color: var(--brand-vulpi-ink);
+  }
+
+  .vulpi-hero__summary {
+    margin: 0.8rem 0 0;
+    color: #c1ccd9;
+    line-height: 1.65;
+  }
+
+  .vulpi-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 1.4rem;
+  }
+
+  .vulpi-btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+  }
+
+  .vulpi-btn--primary {
+    background: var(--brand-vulpi-fox);
+    color: #080b10;
+  }
+
+  .vulpi-btn--outline {
+    border-color: #36475e;
+    color: var(--brand-vulpi-ink);
+    background: var(--brand-vulpi-surface);
+  }
+
+  .vulpi-btn--ghost {
+    color: var(--brand-vulpi-vblue);
+  }
+
+  .vulpi-hero__media,
+  .vulpi-art-stack figure,
+  .vulpi-sec-figure {
+    margin: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #202b3a;
+    background: var(--brand-vulpi-surface);
+  }
+
+  .vulpi-hero__media img,
+  .vulpi-art-stack img,
+  .vulpi-sec-figure img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .vulpi-hero__media figcaption,
+  .vulpi-sec-figure figcaption {
+    padding: 0.6rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #91a1b6;
+    border-block-start: 1px solid #202b3a;
+  }
+
+  .vulpi-section {
+    padding-block: 3rem;
+    border-block-end: 1px solid #202b3a;
+  }
+
+  .vulpi-section h2 {
+    margin: 0;
+    font-family: var(--font-vulpi);
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+  }
+
+  .vulpi-section__lead {
+    margin: 0.55rem 0 1.5rem;
+    max-inline-size: 62ch;
+    color: #c1ccd9;
+  }
+
+  .vulpi-showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .vulpi-showcase-card {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #202b3a;
+    background: var(--brand-vulpi-surface);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vulpi-showcase-card__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #06080d;
+  }
+
+  .vulpi-showcase-card__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .vulpi-showcase-card__body {
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+  }
+
+  .vulpi-showcase-card h3 {
+    margin: 0;
+    font-family: var(--font-vulpi);
+    font-size: 1.1rem;
+  }
+
+  .vulpi-showcase-card p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #c1ccd9;
+  }
+
+  .vulpi-showcase-card a {
+    margin-block-start: auto;
+    padding-block-start: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--brand-vulpi-fox);
+    text-decoration: none;
+  }
+
+  .vulpi-section__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .vulpi-art-stack {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .vulpi-table-wrap {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #202b3a;
+  }
+
+  .vulpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    background: var(--brand-vulpi-surface);
+  }
+
+  .vulpi-table th,
+  .vulpi-table td {
+    padding: 0.7rem 0.8rem;
+    text-align: left;
+    border-block-end: 1px solid #202b3a;
+  }
+
+  .vulpi-table th {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #91a1b6;
+    background: #141b26;
+  }
+
+  .vulpi-table tr.is-highlight {
+    background: rgb(255 122 69 / 0.1);
+  }
+
+  .vulpi-table tr.is-highlight strong {
+    color: var(--brand-vulpi-fox);
+  }
+
+  .vulpi-maturity {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .vulpi-maturity li {
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #202b3a;
+    background: var(--brand-vulpi-surface);
+  }
+
+  .vulpi-maturity__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-block-end: 0.35rem;
+  }
+
+  .vulpi-maturity__top span {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--brand-vulpi-vblue);
+  }
+
+  .vulpi-maturity p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #c1ccd9;
+  }
+
+  .vulpi-attribution {
+    padding-block-start: 1.75rem;
+    font-size: 0.78rem;
+    color: #91a1b6;
+  }
+
+  @media (max-width: 960px) {
+    .vulpi-hero,
+    .vulpi-showcase-grid,
+    .vulpi-section__split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

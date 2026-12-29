@@ -1,0 +1,1015 @@
+---
+/**
+ * EcosystemChapters — Six distinct, brand-aware product worlds on the homepage.
+ *
+ * Each chapter adopts the authentic palette, typography accent, logo, and
+ * curated official imagery of its product while living coherently inside the
+ * neutral Digital Nest portfolio structure.
+ */
+import type { Locale } from '@/i18n/types.js';
+import { localizePath } from '@/i18n/utils.js';
+import { formatEcosystemRelease, getEcosystemById, getLiveRepoSnapshot, getResolvedAsset } from '@/data/ecosystems.js';
+import { careerSummary, nanlabsAreas, pickText } from '@/data/experience.js';
+
+export interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props as Props;
+const isEs = locale === 'es';
+
+const veasel = getEcosystemById('veasel-agentic');
+const hornero = getEcosystemById('hornero');
+const vulpi = getEcosystemById('vulpi');
+const vScience = getEcosystemById('v-science');
+const createAwesome = getEcosystemById('create-awesome');
+const nanlabs = getEcosystemById('nanlabs');
+
+const veaselRelease = formatEcosystemRelease('veasel', locale);
+const toolkitRelease = formatEcosystemRelease('agent-toolkit', locale);
+const horneroShellRelease = formatEcosystemRelease('hornero-shell', locale);
+const vulpiRelease = formatEcosystemRelease('vulpi', locale);
+const vslRelease = formatEcosystemRelease('vsl', locale);
+const studioRelease = formatEcosystemRelease('vlang-science-studio', locale);
+const cnaSnap = getLiveRepoSnapshot('create-node-app');
+const cpaSnap = getLiveRepoSnapshot('create-python-app');
+const cvaSnap = getLiveRepoSnapshot('create-vlang-app');
+const craSnap = getLiveRepoSnapshot('create-rust-app');
+
+const veaselMark = getResolvedAsset('veasel-mark');
+const veaselCompanion = getResolvedAsset('veasel-companion');
+const toolkitFavicon = getResolvedAsset('agent-toolkit-favicon');
+const toolkitOg = getResolvedAsset('agent-toolkit-og');
+const horneroLogo = getResolvedAsset('hornero-logo-dark');
+const vulpiLogo = getResolvedAsset('vulpi-logo');
+const vulpiMascot = getResolvedAsset('vulpi-mascot');
+const vulpiHero3d = getResolvedAsset('vulpi-3d-hero');
+const vulpiDezUi = getResolvedAsset('vulpi-dez-ui');
+const vLogo = getResolvedAsset('v-logo');
+const vScienceLogo = getResolvedAsset('vlang-science-logo');
+const studioPipeline = getResolvedAsset('vlang-science-studio-pipeline');
+const gemmBench = getResolvedAsset('vsl-gemm-benchmark');
+const cnaLogo = getResolvedAsset('cna-logo');
+const cvaLogo = getResolvedAsset('cva-logo');
+const nanlabsLogo = getResolvedAsset('nanlabs-logo');
+const nanlabsOctonan = getResolvedAsset('nanlabs-octonan');
+
+const vScienceEmblems = [
+  {
+    id: 'vsl',
+    name: 'VSL',
+    note: '412★ · Numerics',
+    logo: '/media/brands/vlang-science/vsl-logo.svg',
+    href: 'https://vlang-science.github.io/vsl/',
+  },
+  {
+    id: 'vtl',
+    name: 'VTL',
+    note: '176★ · Tensors',
+    logo: '/media/brands/vlang-science/vtl-logo.svg',
+    href: 'https://vlang-science.github.io/vtl/',
+  },
+  {
+    id: 'studio',
+    name: 'Studio',
+    note: 'Vulpi IDE',
+    logo: '/media/brands/vlang-science/studio-logo.svg',
+    href: 'https://vlang-science.github.io/studio/',
+  },
+  {
+    id: 'langchainv',
+    name: 'LangChainV',
+    note: 'LLM Orchestration',
+    logo: '/media/brands/vlang-science/langchainv-logo.svg',
+    href: 'https://github.com/vlang-science/langchainv',
+  },
+  {
+    id: 'vql',
+    name: 'VQL',
+    note: 'Quantum',
+    logo: '/media/brands/vlang-science/vql-logo.svg',
+    href: 'https://github.com/vlang-science/vql',
+  },
+  {
+    id: 'vpqc',
+    name: 'VPQC',
+    note: 'Post-Quantum',
+    logo: '/media/brands/vlang-science/vpqc-logo.svg',
+    href: 'https://github.com/vlang-science/vpqc',
+  },
+  {
+    id: 'vdl',
+    name: 'VDL',
+    note: 'DataFrames',
+    logo: '/media/brands/vlang-science/vdl-logo.svg',
+    href: 'https://github.com/vlang-science/vdl',
+  },
+  {
+    id: 'vsciml',
+    name: 'VSciML',
+    note: 'PINNs & SciML',
+    logo: '/media/brands/vlang-science/vsciml-logo.svg',
+    href: 'https://github.com/vlang-science/vsciml',
+  },
+  {
+    id: 'vsim',
+    name: 'VSim',
+    note: 'Control & RL',
+    logo: '/media/brands/vlang-science/vsim-logo.svg',
+    href: 'https://github.com/vlang-science/vsim',
+  },
+  {
+    id: 'science-mcp',
+    name: 'Science MCP',
+    note: '32 MCP Tools',
+    logo: '/media/brands/vlang-science/science-mcp-logo.svg',
+    href: 'https://github.com/vlang-science/science-mcp',
+  },
+  {
+    id: 'llama-v',
+    name: 'llama.v',
+    note: isEs ? 'Co-mant. (@james-yusuke)' : 'Co-maint. (@james-yusuke)',
+    logo: '/media/brands/vlang-science/llama-v-logo.svg',
+    href: 'https://github.com/vlang-science/llama.v',
+  },
+  {
+    id: 'rxv',
+    name: 'RxV',
+    note: 'ReactiveX in V',
+    logo: '/media/brands/vlang-science/v-logo.svg',
+    href: 'https://ulises-jeremias.github.io/rxv/',
+  },
+] as const;
+
+const createAwesomeTabs = [
+  {
+    id: 'node',
+    label: 'Node.js',
+    color: '#f59e0b',
+    version: cnaSnap?.latestRelease ?? 'v0.17.5',
+    counts: isEs ? '16 plantillas · 58 extensiones' : '16 templates · 58 extensions',
+    command:
+      'npm create awesome-node-app@latest my-app -- --template nextjs-saas-ai --addons tailwind,drizzle,playwright',
+    site: 'https://create-awesome-node-app.vercel.app',
+    repo: 'https://github.com/Create-Node-App/create-node-app',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    color: '#60a5fa',
+    version: cpaSnap?.latestRelease ?? 'v0.3.3',
+    counts: isEs ? '9 plantillas · 29 extensiones' : '9 templates · 29 extensions',
+    command: 'uvx create-awesome-python-app my-api --template fastapi-starter --addons langgraph,rag-pgvector,otel',
+    site: 'https://create-awesome-python-app.vercel.app',
+    repo: 'https://github.com/Create-Python-App/create-python-app',
+  },
+  {
+    id: 'vlang',
+    label: 'V',
+    color: '#5394df',
+    version: cvaSnap?.latestRelease ?? 'v0.2.4',
+    counts: isEs ? '8 plantillas · 19 addons' : '8 templates · 19 addons',
+    command: 'create-vlang-app my-desktop --template vulpi --addons vulpi-react,vulpi-storage-fs,github-setup',
+    site: 'https://create-awesome-vlang-app.vercel.app',
+    repo: 'https://github.com/Create-Vlang-App/create-vlang-app',
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    color: '#f97316',
+    version: craSnap?.latestRelease ?? 'v0.4.2',
+    counts: isEs ? '7 plantillas · 18 extensiones' : '7 templates · 18 extensions',
+    command: 'create-awesome-rust-app my-svc --template axum-starter --addons axum-sqlx,axum-openapi,axum-otel',
+    site: 'https://github.com/Create-Rust-App/create-rust-app',
+    repo: 'https://github.com/Create-Rust-App/create-rust-app',
+  },
+] as const;
+---
+
+<div id="ecosystems" class="ecosystems">
+  <div class="ecosystems__intro">
+    <p class="eyebrow">{isEs ? 'Seis ecosistemas interconectados' : 'Six interconnected ecosystems'}</p>
+    <h2>
+      {isEs ? 'Trabajo destacado, en la identidad real de cada producto' : 'Featured work, inside each product brand'}
+    </h2>
+    <p class="ecosystems__lead">
+      {isEs
+        ? 'Cada bloque refleja la paleta, tipografía, logotipos y capturas reales de su sitio oficial, con distinción explícita entre proyectos propios, co-creados y trabajo corporativo público.'
+        : 'Each chapter uses the official brand palette, logos, typography cues, and real interface captures from its canonical website, keeping personal, co-created, and company-owned work distinct.'}
+    </p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- CHAPTER 1: VEASEL LABS & AGENT TOOLKIT (Twilight Workshop + Lantern)    -->
+  <!-- ======================================================================= -->
+  <section
+    id="ecosystem-veasel-agentic"
+    class="eco-band eco-veasel"
+    aria-labelledby="eco-veasel-title"
+    data-project-aesthetic="veasel"
+  >
+    <div class="eco-band__inner">
+      <header class="eco-veasel__header">
+        <div class="eco-veasel__brand-row">
+          <img
+            src={veaselMark.localPath}
+            width="44"
+            height="44"
+            alt="Veasel Labs mark"
+            class="eco-brand-mark"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p class="eco-veasel__eyebrow">{pickText(veasel.eyebrow, locale)}</p>
+            <h3 id="eco-veasel-title" class="eco-veasel__title">
+              Veasel Labs &amp; Agent Toolkit
+            </h3>
+          </div>
+          <img
+            src={veaselCompanion.localPath}
+            width="48"
+            height="48"
+            alt="Veasel pixel companion mascot"
+            class="eco-veasel__companion"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <div class="eco-veasel__meta-bar">
+          <span>
+            <strong>{isEs ? 'Rol:' : 'Role:'}</strong> {pickText(veasel.role, locale)}
+          </span>
+          {veaselRelease && <code>Veasel {veaselRelease}</code>}
+          {toolkitRelease && <code>Toolkit {toolkitRelease}</code>}
+        </div>
+      </header>
+
+      <div class="eco-veasel__layout">
+        <div class="eco-veasel__story">
+          <p class="eco-veasel__tagline">{pickText(veasel.tagline, locale)}</p>
+          <p class="eco-veasel__summary">{pickText(veasel.summary, locale)}</p>
+
+          <dl class="eco-veasel__highlights">
+            {veasel.highlights.map((item) => (
+              <div>
+                <dt>{pickText(item.label, locale)}</dt>
+                <dd>{pickText(item.detail, locale)}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div class="eco-actions">
+            <a class="eco-btn eco-btn--veasel" href={veasel.officialUrl} target="_blank" rel="noopener noreferrer">
+              veasel.dev ↗
+            </a>
+            <a class="eco-btn eco-btn--outline" href={localizePath('/agentic', locale)}>
+              {isEs ? 'Ver arquitectura' : 'Read case study'} →
+            </a>
+            <a class="eco-btn eco-btn--ghost" href={veasel.githubUrl} target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="eco-veasel__stage" data-screen-switcher>
+          <div class="eco-switcher__tabs" role="tablist" aria-label="Veasel surfaces">
+            {veasel.screens.map((screen, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={['eco-switcher__tab', { 'is-active': idx === 0 }]}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-screen-tab={screen.id}
+              >
+                {pickText(screen.label, locale)}
+              </button>
+            ))}
+          </div>
+
+          <div class="eco-switcher__viewport">
+            {veasel.screens.map((screen, idx) => {
+              const asset = getResolvedAsset(screen.assetId);
+              return (
+                <figure
+                  class:list={['eco-switcher__figure', { 'is-active': idx === 0 }]}
+                  data-screen-panel={screen.id}
+                  hidden={idx !== 0}
+                >
+                  <img
+                    src={asset.localPath}
+                    width={asset.width}
+                    height={asset.height}
+                    alt={pickText(screen.caption, locale)}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>{pickText(screen.caption, locale)}</figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <!-- Companion Architecture Card: Agent Toolkit (Clean Architectural Slate) -->
+      <aside class="eco-toolkit-strip" data-project-aesthetic="agent-toolkit">
+        <div class="eco-toolkit-strip__copy">
+          <div class="eco-toolkit-strip__head">
+            <img
+              src={toolkitFavicon.localPath}
+              width="28"
+              height="28"
+              alt="Agent Toolkit emblem"
+              loading="lazy"
+              decoding="async"
+            />
+            <strong>Agent Toolkit</strong>
+            <span>agent-toolkit.io</span>
+            {toolkitRelease && <code>{toolkitRelease}</code>}
+          </div>
+          <p>
+            {isEs
+              ? 'Biblioteca portable y CLI nativo en V desacoplado de cualquier editor: 130 skills, 26 agentes, 11 plantillas de loops y 16 plantillas MCP para Claude Code, Cursor, Codex, OpenCode, Copilot, Windsurf, Pi, Muse, Gemini CLI y Veasel.'
+              : 'Stateless portable capability library and native V CLI decoupled from any single editor: 130 skills, 26 agent personas, 11 loop templates, and 16 MCP templates across Claude Code, Cursor, Codex, OpenCode, Copilot, Windsurf, Pi, Muse, Gemini CLI, and Veasel.'}
+          </p>
+          <div class="eco-toolkit-strip__links">
+            <a href="https://www.agent-toolkit.io/" target="_blank" rel="noopener noreferrer">
+              agent-toolkit.io ↗
+            </a>
+            <a href={localizePath('/agent-toolkit', locale)}>{isEs ? 'Explorar catálogo' : 'Explore catalog'} →</a>
+            <a href="https://github.com/ulises-jeremias/agent-toolkit" target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+        <figure class="eco-toolkit-strip__media">
+          <img
+            src={toolkitOg.localPath}
+            width={toolkitOg.width}
+            height={toolkitOg.height}
+            alt="Agent Toolkit portable architecture graphic"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- CHAPTER 2: HORNERO OS & HORNEROCONFIG (Signal Bezel Broadcast Console)  -->
+  <!-- ======================================================================= -->
+  <section
+    id="ecosystem-hornero"
+    class="eco-band eco-hornero"
+    aria-labelledby="eco-hornero-title"
+    data-project-aesthetic="hornero-os"
+  >
+    <div class="eco-band__inner">
+      <div class="eco-hornero__bezel-top">
+        <div class="eco-hornero__id">
+          <img
+            src={horneroLogo.localPath}
+            width="44"
+            height="44"
+            alt="HorneroOS official mark"
+            class="eco-brand-mark"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p class="eco-hornero__eyebrow">{pickText(hornero.eyebrow, locale)}</p>
+            <h3 id="eco-hornero-title" class="eco-hornero__title">
+              HorneroOS &amp; HorneroConfig
+            </h3>
+          </div>
+        </div>
+
+        <div class="eco-hornero__readouts">
+          <span class="eco-hornero__pill eco-hornero__pill--live">OS v0.3.0</span>
+          {horneroShellRelease && <span class="eco-hornero__pill">{horneroShellRelease}</span>}
+          <span class="eco-hornero__pill">Hyprland · Niri · Qt 6</span>
+        </div>
+      </div>
+
+      <div class="eco-hornero__stage" data-screen-switcher>
+        <div class="eco-hornero__monitor">
+          {hornero.screens.map((screen, idx) => {
+            const asset = getResolvedAsset(screen.assetId);
+            return (
+              <figure
+                class:list={['eco-switcher__figure', { 'is-active': idx === 0 }]}
+                data-screen-panel={screen.id}
+                hidden={idx !== 0}
+              >
+                <img
+                  src={asset.localPath}
+                  width={asset.width}
+                  height={asset.height}
+                  alt={pickText(screen.caption, locale)}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{pickText(screen.caption, locale)}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+
+        <div class="eco-hornero__controls" role="tablist" aria-label="HorneroOS views">
+          {hornero.screens.map((screen, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class:list={['eco-hornero__ch-btn', { 'is-active': idx === 0 }]}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-screen-tab={screen.id}
+            >
+              <span class="eco-hornero__ch-num">CH 0{idx + 1}</span>
+              <span>{pickText(screen.label, locale)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="eco-hornero__bottom">
+        <div class="eco-hornero__narrative">
+          <p class="eco-hornero__tagline">{pickText(hornero.tagline, locale)}</p>
+          <p class="eco-hornero__summary">{pickText(hornero.summary, locale)}</p>
+
+          <div class="eco-actions">
+            <a class="eco-btn eco-btn--hornero" href={hornero.officialUrl} target="_blank" rel="noopener noreferrer">
+              horneroos.com ↗
+            </a>
+            <a class="eco-btn eco-btn--outline" href={localizePath('/hornero-os', locale)}>
+              {isEs ? 'Explorar HorneroOS' : 'HorneroOS case study'} →
+            </a>
+            <a class="eco-btn eco-btn--ghost" href={localizePath('/dotfiles', locale)}>
+              HorneroConfig (dotfiles) →
+            </a>
+          </div>
+        </div>
+
+        <div class="eco-hornero__matrix">
+          <div class="eco-hornero__col">
+            <h4>{isEs ? 'Publicado y soportado' : 'Released & supported'}</h4>
+            <ul>
+              <li>Desktop, Studio &amp; Gaming editions</li>
+              <li>Hyprland &amp; Niri · Hornero Shell v2.7</li>
+              <li>horneroctl V CLI · 26 Signal themes · 38 plugins</li>
+              <li>UEFI Calamares Live ISO · KVM E2E QA</li>
+            </ul>
+          </div>
+          <div class="eco-hornero__col eco-hornero__col--scope">
+            <h4>{isEs ? 'Preview y roadmap honesto' : 'Preview & planned boundaries'}</h4>
+            <ul>
+              <li>
+                {isEs
+                  ? 'Preview: kernels CachyOS opt-in y perfiles SCX'
+                  : 'Preview: opt-in CachyOS kernels & SCX profiles'}
+              </li>
+              <li>
+                {isEs ? 'Planificado: ediciones Server y Agents, labwc' : 'Planned: Server & Agents editions, labwc'}
+              </li>
+              <li>
+                {isEs
+                  ? 'Planificado: rollback completo de raíz e instalador custom'
+                  : 'Planned: full OS root rollback & custom installer'}
+              </li>
+              <li>
+                {isEs ? 'Overlay L1: ulises-jeremias/dotfiles (137★)' : 'L1 Overlay: ulises-jeremias/dotfiles (137★)'}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- CHAPTER 3: VULPI (Obsidian Forge & Foxfire Studio + 3-App Collage)      -->
+  <!-- ======================================================================= -->
+  <section
+    id="ecosystem-vulpi"
+    class="eco-band eco-vulpi"
+    aria-labelledby="eco-vulpi-title"
+    data-project-aesthetic="vulpi"
+  >
+    <div class="eco-band__inner">
+      <div class="eco-vulpi__grid">
+        <div class="eco-vulpi__visuals">
+          <figure class="eco-vulpi__hero-frame">
+            <img
+              src={vulpiHero3d.localPath}
+              width={vulpiHero3d.width}
+              height={vulpiHero3d.height}
+              alt="Vulpi Obsidian Forge official studio illustration"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              {isEs
+                ? 'Ilustración oficial de estudio Vulpi · Sin Chromium embebido'
+                : 'Official Vulpi studio visual · Zero bundled Chromium'}
+            </figcaption>
+          </figure>
+
+          <div class="eco-vulpi__apps">
+            <p class="eco-vulpi__apps-label">
+              {isEs ? 'Aplicaciones reales impulsadas por Vulpi' : 'Real production apps built with Vulpi'}
+            </p>
+            <div class="eco-vulpi__apps-row">
+              <figure>
+                <div class="eco-vulpi__app-thumb">
+                  <img
+                    src="/media/brands/veasel/focus-session.webp"
+                    width="720"
+                    height="450"
+                    alt="Veasel Desktop built on Vulpi"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>Veasel Desktop</strong> · 6.46 MiB
+                </figcaption>
+              </figure>
+              <figure>
+                <div class="eco-vulpi__app-thumb">
+                  <img
+                    src="/media/brands/vlang-science/studio-hub.webp"
+                    width="720"
+                    height="450"
+                    alt="Vlang Science Studio built on Vulpi"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>Vlang Science Studio</strong> · v0.3.0
+                </figcaption>
+              </figure>
+              <figure>
+                <div class="eco-vulpi__app-thumb">
+                  <img
+                    src={vulpiDezUi.localPath}
+                    width="720"
+                    height="450"
+                    alt="Dez AI multimedia studio ported from Tauri v2 to Vulpi"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>Dez</strong> · 6.34 MiB (14x smaller workspace)
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <div class="eco-vulpi__copy">
+          <div class="eco-vulpi__brand-head">
+            <img
+              src={vulpiLogo.localPath}
+              width="52"
+              height="52"
+              alt="Vulpi official logo"
+              loading="lazy"
+              decoding="async"
+            />
+            <div>
+              <p class="eco-vulpi__eyebrow">{pickText(vulpi.eyebrow, locale)}</p>
+              <h3 id="eco-vulpi-title" class="eco-vulpi__title">
+                Vulpi
+              </h3>
+            </div>
+            <img
+              src={vulpiMascot.localPath}
+              width="44"
+              height="44"
+              alt="Vulpi fox hoodie mascot"
+              class="eco-vulpi__mascot"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <p class="eco-vulpi__role">
+            {pickText(vulpi.role, locale)} {vulpiRelease && <code>{vulpiRelease}</code>}
+          </p>
+
+          <p class="eco-vulpi__tagline">{pickText(vulpi.tagline, locale)}</p>
+          <p class="eco-vulpi__summary">{pickText(vulpi.summary, locale)}</p>
+
+          <div class="eco-vulpi__telemetry" aria-label="Verified Vulpi CI benchmarks">
+            <div>
+              <strong>1.37 MiB</strong>
+              <span>{isEs ? 'Binario mínimo' : 'Minimal binary'}</span>
+            </div>
+            <div>
+              <strong>85.6 µs</strong>
+              <span>{isEs ? 'IPC E2E p50' : 'Live E2E IPC p50'}</span>
+            </div>
+            <div>
+              <strong>14.93 s</strong>
+              <span>{isEs ? 'Build limpio' : 'Clean build'}</span>
+            </div>
+            <div>
+              <strong>96/96</strong>
+              <span>{isEs ? 'Estados probados' : 'Verified ACL states'}</span>
+            </div>
+          </div>
+
+          <p class="eco-vulpi__note">
+            {isEs
+              ? 'Pre-release honesto (WebViews en Nivel 6 verificado en CI; móvil y runtime en Nivel 4). Mascota adaptada de vlang/v-mascot (CC BY-NC 4.0).'
+              : 'Explicit pre-release maturity (OS WebViews CI-verified at Level 6; mobile & runtime at Level 4). Mascot adapts vlang/v-mascot (CC BY-NC 4.0).'}
+          </p>
+
+          <div class="eco-actions">
+            <a class="eco-btn eco-btn--vulpi" href={vulpi.officialUrl} target="_blank" rel="noopener noreferrer">
+              vulpi-apps.github.io ↗
+            </a>
+            <a class="eco-btn eco-btn--outline" href={localizePath('/vulpi', locale)}>
+              {isEs ? 'Caso de estudio Vulpi' : 'Vulpi case study'} →
+            </a>
+            <a class="eco-btn eco-btn--ghost" href={vulpi.githubUrl} target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- CHAPTER 4: V PROGRAMMING LANGUAGE & VLANG SCIENCE (Scientific Lab)      -->
+  <!-- ======================================================================= -->
+  <section
+    id="ecosystem-v-science"
+    class="eco-band eco-vscience"
+    aria-labelledby="eco-vscience-title"
+    data-project-aesthetic="vlang-science"
+  >
+    <div class="eco-band__inner">
+      <header class="eco-vscience__header">
+        <div class="eco-vscience__brand">
+          <img
+            src={vScienceLogo.localPath}
+            width="48"
+            height="48"
+            alt="Vlang Science logo"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p class="eco-vscience__eyebrow">{pickText(vScience.eyebrow, locale)}</p>
+            <h3 id="eco-vscience-title" class="eco-vscience__title">
+              V Language &amp; Vlang Science
+            </h3>
+          </div>
+        </div>
+        <div class="eco-vscience__tags">
+          {vslRelease && <code>VSL {vslRelease}</code>}
+          {studioRelease && <code>Studio {studioRelease}</code>}
+          <span>{pickText(vScience.role, locale)}</span>
+        </div>
+      </header>
+
+      <div class="eco-vscience__split">
+        <figure class="eco-vscience__studio-frame">
+          <img
+            src={studioPipeline.localPath}
+            width={studioPipeline.width}
+            height={studioPipeline.height}
+            alt="Vlang Science Studio v0.3.0 visual pipeline running RK45 ODE, Bloch sphere, and Steane QEC kernels"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>
+            {isEs
+              ? 'Vlang Science Studio v0.3.0 sobre Vulpi: 36 kernels acotados, canvas DAG, notebooks .ipynb y terminal Witty.'
+              : 'Vlang Science Studio v0.3.0 on Vulpi: 36 bounded kernels, DAG pipeline canvas, .ipynb notebooks, and Witty terminal.'}
+          </figcaption>
+        </figure>
+
+        <div class="eco-vscience__right">
+          <p class="eco-vscience__tagline">{pickText(vScience.tagline, locale)}</p>
+          <p class="eco-vscience__summary">{pickText(vScience.summary, locale)}</p>
+
+          <figure class="eco-vscience__bench">
+            <img
+              src={gemmBench.localPath}
+              width={gemmBench.width}
+              height={gemmBench.height}
+              alt="Verified VSL vs NumPy GEMM benchmark on Ryzen 9 5900X"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              {isEs
+                ? 'Benchmark verificado en Ryzen 9 5900X: VSL pure-V BLIS AVX2+FMA dgemm (67,26 GFLOP/s) frente a NumPy.'
+                : 'Verified Ryzen 9 5900X benchmark: VSL pure-V BLIS AVX2+FMA dgemm (67.26 GFLOP/s) vs NumPy.'}
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <ul class="eco-vscience__emblems" aria-label="Vlang Science modules">
+        {vScienceEmblems.map((mod) => (
+          <li>
+            <a href={mod.href} target="_blank" rel="noopener noreferrer">
+              <img src={mod.logo} width="32" height="32" alt="" loading="lazy" decoding="async" />
+              <span>
+                <strong>{mod.name}</strong>
+                <small>{mod.note}</small>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="eco-vscience__vcore">
+        <div class="eco-vscience__vcore-id">
+          <img src={vLogo.localPath} width="36" height="36" alt="V language logo" loading="lazy" decoding="async" />
+          <div>
+            <h4>{isEs ? 'Core Team de V y contribuciones upstream' : 'V Core Team & upstream contributions'}</h4>
+            <p>
+              {isEs
+                ? '64 PRs integrados en github.com/vlang: 37 en vlang/v (creación de vlib/context, reescritura en V puro de vlib/math, vlib/simd, sync.stdatomic y caché de CI), creador y CODEOWNER de vlang/setup-v, 6 PRs de Wayland en vlang/ui y autor de RxV.'
+                : '64 merged PRs across github.com/vlang: 37 in vlang/v (created vlib/context, pure-V vlib/math, vlib/simd, sync.stdatomic, CI caching), creator and sole CODEOWNER of vlang/setup-v, 6 Wayland PRs in vlang/ui, plus creator of RxV.'}
+            </p>
+          </div>
+        </div>
+        <div class="eco-actions">
+          <a class="eco-btn eco-btn--vscience" href={vScience.officialUrl} target="_blank" rel="noopener noreferrer">
+            vlang-science.github.io ↗
+          </a>
+          <a class="eco-btn eco-btn--outline" href={localizePath('/v', locale)}>
+            {isEs ? 'Abrir laboratorio V' : 'Open V & Science lab'} →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- CHAPTER 5: CREATE AWESOME (Compact Multi-Language CLI Workbench)        -->
+  <!-- ======================================================================= -->
+  <section
+    id="ecosystem-create-awesome"
+    class="eco-band eco-ca"
+    aria-labelledby="eco-ca-title"
+    data-project-aesthetic="create-awesome"
+  >
+    <div class="eco-band__inner">
+      <div class="eco-ca__grid">
+        <div class="eco-ca__copy">
+          <div class="eco-ca__logos">
+            <img
+              src={cnaLogo.localPath}
+              width="38"
+              height="38"
+              alt="Create Awesome Node App logo"
+              loading="lazy"
+              decoding="async"
+            />
+            <img
+              src={cvaLogo.localPath}
+              width="38"
+              height="38"
+              alt="Create Vlang App logo"
+              loading="lazy"
+              decoding="async"
+            />
+            <div>
+              <p class="eco-ca__eyebrow">{pickText(createAwesome.eyebrow, locale)}</p>
+              <h3 id="eco-ca-title" class="eco-ca__title">
+                Create Awesome
+              </h3>
+            </div>
+          </div>
+
+          <p class="eco-ca__tagline">{pickText(createAwesome.tagline, locale)}</p>
+          <p class="eco-ca__summary">{pickText(createAwesome.summary, locale)}</p>
+
+          <div class="eco-ca__stats">
+            <span>
+              <strong>40</strong> {isEs ? 'plantillas' : 'templates'}
+            </span>
+            <span>
+              <strong>124</strong> {isEs ? 'extensiones' : 'extensions'}
+            </span>
+            <span>
+              <strong>32.5k/yr</strong> npm (CNA)
+            </span>
+          </div>
+
+          <div class="eco-actions">
+            <a class="eco-btn eco-btn--ca" href={localizePath('/create-awesome', locale)}>
+              {isEs ? 'Abrir constructor interactivo' : 'Open interactive CLI builder'} →
+            </a>
+            <a
+              class="eco-btn eco-btn--ghost"
+              href={createAwesome.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Node App ↗
+            </a>
+            <a
+              class="eco-btn eco-btn--ghost"
+              href="https://create-awesome-python-app.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Python ↗
+            </a>
+            <a
+              class="eco-btn eco-btn--ghost"
+              href="https://create-awesome-vlang-app.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Vlang ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="eco-ca__workbench" data-screen-switcher>
+          <div class="eco-ca__tabs" role="tablist" aria-label="Create Awesome languages">
+            {createAwesomeTabs.map((tab, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={['eco-ca__tab', { 'is-active': idx === 0 }]}
+                style={`--tab-color: ${tab.color}`}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-screen-tab={tab.id}
+              >
+                <span class="eco-ca__tab-dot" aria-hidden="true"></span>
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {createAwesomeTabs.map((tab, idx) => (
+            <div
+              class:list={['eco-ca__panel', { 'is-active': idx === 0 }]}
+              style={`--tab-color: ${tab.color}`}
+              data-screen-panel={tab.id}
+              hidden={idx !== 0}
+            >
+              <div class="eco-ca__panel-meta">
+                <strong>Create Awesome {tab.label}</strong>
+                <code>{tab.version}</code>
+                <span>{tab.counts}</span>
+              </div>
+              <pre class="eco-ca__cmd"><code>$ {tab.command}</code></pre>
+              <div class="eco-ca__panel-links">
+                <a href={tab.site} target="_blank" rel="noopener noreferrer">
+                  {isEs ? 'Sitio / documentación' : 'Website / docs'} ↗
+                </a>
+                <a href={tab.repo} target="_blank" rel="noopener noreferrer">
+                  GitHub ↗
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- CHAPTER 6: NaNLABS (Light Architectural Contrast Band — Company Work)   -->
+  <!-- ======================================================================= -->
+  <section
+    id="ecosystem-nanlabs"
+    class="eco-band eco-nanlabs"
+    aria-labelledby="eco-nanlabs-title"
+    data-project-aesthetic="nanlabs"
+  >
+    <div class="eco-band__inner">
+      <div class="eco-nanlabs__top">
+        <div class="eco-nanlabs__brand">
+          <div class="eco-nanlabs__logo-row">
+            <img
+              src={nanlabsLogo.localPath}
+              width="144"
+              height="32"
+              alt="NaNLABS official logo"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="eco-nanlabs__badge">
+              {isEs ? 'Trabajo corporativo y OSS público' : 'Employer & public company OSS'}
+            </span>
+          </div>
+          <h3 id="eco-nanlabs-title" class="eco-nanlabs__title">
+            {pickText(careerSummary.role, locale)}
+          </h3>
+          <p class="eco-nanlabs__summary">{pickText(nanlabs.summary, locale)}</p>
+        </div>
+
+        <aside class="eco-nanlabs__proof">
+          <img
+            src={nanlabsOctonan.localPath}
+            width="88"
+            height="88"
+            alt="NaNLABS OctoNaN open-source mascot"
+            loading="lazy"
+            decoding="async"
+          />
+          <dl>
+            <div>
+              <dt>{isEs ? 'Repos públicos' : 'Public repos'}</dt>
+              <dd>{careerSummary.verifiedFootprint.nanlabsPublicReposContributed}</dd>
+            </div>
+            <div>
+              <dt>{isEs ? 'Contribuidor #1' : '#1 Contributor'}</dt>
+              <dd>{careerSummary.verifiedFootprint.nanlabsTopContributorRepos}</dd>
+            </div>
+            <div>
+              <dt>{isEs ? 'PRs integrados' : 'Merged PRs'}</dt>
+              <dd>{careerSummary.verifiedFootprint.nanlabsMergedPrs}</dd>
+            </div>
+            <div>
+              <dt>Commits</dt>
+              <dd>{careerSummary.verifiedFootprint.nanlabsCommits}</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="eco-nanlabs__areas">
+        {nanlabsAreas.map((area) => (
+          <article class="eco-nanlabs__area">
+            <h4>{pickText(area.title, locale)}</h4>
+            <p>{pickText(area.summary, locale)}</p>
+            <ul>
+              {area.repos.map((repo) => (
+                <li>
+                  <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                    <code>{repo.name}</code>
+                  </a>
+                  <span>{pickText(repo.role, locale)}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <div class="eco-nanlabs__foot">
+        <p class="eco-nanlabs__privacy">{pickText(careerSummary.confidentialityNote, locale)}</p>
+        <div class="eco-actions">
+          <a class="eco-btn eco-btn--nanlabs" href={localizePath('/nanlabs', locale)}>
+            {isEs ? 'Ver detalle NaNLABS' : 'Explore NaNLABS work'} →
+          </a>
+          <a class="eco-btn eco-btn--nanlabs-outline" href={localizePath('/resume', locale)}>
+            {isEs ? 'Ver experiencia y CV' : 'Experience & resume'} →
+          </a>
+          <a
+            class="eco-btn eco-btn--nanlabs-ghost"
+            href="https://github.com/nanlabs/awesome-nan"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            awesome-nan ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-screen-switcher]').forEach((switcher) => {
+    const tabs = Array.from(switcher.querySelectorAll<HTMLButtonElement>('[data-screen-tab]'));
+    const panels = Array.from(switcher.querySelectorAll<HTMLElement>('[data-screen-panel]'));
+    if (tabs.length === 0 || panels.length === 0) return;
+
+    const activate = (id: string) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.screenTab === id;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+      for (const panel of panels) {
+        const active = panel.dataset.screenPanel === id;
+        panel.classList.toggle('is-active', active);
+        panel.hidden = !active;
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.screenTab) activate(tab.dataset.screenTab);
+      });
+    }
+  });
+</script>

@@ -89,7 +89,7 @@ const trajectory: TrajectoryStage[] = isEs
         mapLabel: 'Vlang Science & Vulpi',
         mapShort: 'V + SCIENCE',
         heading: 'Give V a scientific and desktop ecosystem',
-        body: 'I founded Vlang Science in 2019 and steward its 14 active repositories: VSL for scientific computing, VTL for tensors and autograd, and modules like Studio, VDL, VQL, and VPQC — alongside Vulpi for native WebView desktop apps in V, RxV reactive streams, and setup-v.',
+        body: 'I founded Vlang Science in 2019 and steward its 16 public repositories: VSL for scientific computing, VTL for tensors and autograd, and modules like Studio, VDL, VQL, VPQC, and VSciML, alongside Vulpi for native WebView desktop apps in V, RxV reactive streams, and setup-v.',
         links: [
           { href: localizePath('/v', locale), label: 'Explore V & Vlang Science' },
           { href: 'https://vulpi-apps.github.io', label: 'Vulpi', external: true },
@@ -112,7 +112,7 @@ const trajectory: TrajectoryStage[] = isEs
         mapLabel: 'Linux systems',
         mapShort: 'HORNERO OS',
         heading: 'Ship a reproducible Arch + Wayland Linux system',
-        body: 'HorneroConfig is my personal chezmoi overlay for Hyprland and Quickshell, paired with HorneroOS v0.3.0 — an Arch-based Wayland Linux OS with Desktop, Studio, and Gaming editions, Calamares installer, and live ISOs.',
+        body: 'HorneroConfig is my personal chezmoi overlay for Hyprland and Quickshell, paired with HorneroOS v0.3.0, an Arch-based Wayland Linux OS with Desktop, Studio, and Gaming editions, Calamares installer, and live ISOs.',
         links: [
           { href: 'https://www.horneroos.com', label: 'horneroos.com', external: true },
           { href: localizePath('/hornero-os', locale), label: 'HorneroOS' },
@@ -173,7 +173,7 @@ const values = isEs
       },
       {
         title: 'Reproducible by default',
-        body: 'Environments are declared, versioned, and rebuilt — never assembled by hand twice.',
+        body: 'Environments are declared, versioned, and rebuilt, never assembled by hand twice.',
       },
       {
         title: 'Work in public',
@@ -236,12 +236,11 @@ const roleGroups = isEs
           class="about-hero__actions"
           aria-label={isEs ? 'Explorar mi trabajo y contactarme' : 'Explore my work and contact me'}
         >
-          <a class="about-hero__primary-link" href={localizePath('/projects', locale)}>
-            {isEs ? 'Explorar proyectos' : 'Explore the work'}
+          <a class="about-hero__primary-link" href={localizePath('/resume', locale)}>
+            {isEs ? 'Experiencia y currículum' : 'Experience & resume'}
           </a>
-          <a href={localizePath('/open-source', locale)}>
-            {isEs ? 'Rastrear evidencia open-source' : 'Trace the open-source work'}
-          </a>
+          <a href={localizePath('/nanlabs', locale)}>{isEs ? 'Trabajo en NaNLABS' : 'NaNLABS open source'}</a>
+          <a href={localizePath('/projects', locale)}>{isEs ? 'Explorar proyectos' : 'Explore the work'}</a>
         </nav>
       </div>
       <AboutSystemsOrbit stages={trajectory} locale={locale} />
