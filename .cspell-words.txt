@@ -498,3 +498,4 @@ yusuke
 zizmor
 Zsigmond
 sandboxing
+nvmrc
