@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="kestrelTitle kestrelDesc">
+  <title id="kestrelTitle">Kestrel Logo</title>
+  <desc id="kestrelDesc">Kestrel emblem uniting the TypeScript blue rounded badge, the faceted V ribbon, and a sleek geometric kestrel falcon.</desc>
+  <defs>
+    <!-- TypeScript badge gradient -->
+    <linearGradient id="tsBg" x1="12%" y1="8%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#3A88DB"/>
+      <stop offset="52%" stop-color="#3178C6"/>
+      <stop offset="100%" stop-color="#225B9E"/>
+    </linearGradient>
+
+    <!-- Faceted V-logo ribbon gradients (MIT vlang/v-logo palette) -->
+    <linearGradient id="vRight" x1="25%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#5B7596"/>
+      <stop offset="100%" stop-color="#425875"/>
+    </linearGradient>
+    <linearGradient id="vLeft" x1="10%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#6E9CD9"/>
+      <stop offset="100%" stop-color="#5178AD"/>
+    </linearGradient>
+
+    <!-- Kestrel falcon plumage gradients -->
+    <linearGradient id="falconSlate" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#668DC0"/>
+      <stop offset="52%" stop-color="#425F85"/>
+      <stop offset="100%" stop-color="#293E59"/>
+    </linearGradient>
+    <linearGradient id="falconWing" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#5E85B8"/>
+      <stop offset="62%" stop-color="#3B5578"/>
+      <stop offset="100%" stop-color="#23364F"/>
+    </linearGradient>
+    <linearGradient id="falconChest" x1="30%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#F1F6FC"/>
+      <stop offset="100%" stop-color="#CEDCEB"/>
+    </linearGradient>
+    <linearGradient id="beakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+
+    <!-- Subtle depth shadows -->
+    <filter id="badgeShadow" x="-12%" y="-12%" width="128%" height="128%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#071324" flood-opacity="0.28"/>
+    </filter>
+    <filter id="vShadow" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#071324" flood-opacity="0.32"/>
+    </filter>
+    <filter id="vFoldShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="3" dy="2" stdDeviation="4" flood-color="#07111E" flood-opacity="0.50"/>
+    </filter>
+    <filter id="falconShadow" x="-18%" y="-18%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#07111E" flood-opacity="0.28"/>
+    </filter>
+
+    <!-- Clip falcon lower body & wings strictly inside the V cradle & above the V arms -->
+    <clipPath id="falconCradleClip">
+      <path d="M 0 0 H 512 V 136 L 269 136 L 204 360 L 146 136 L 0 136 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. TypeScript Rounded Square Badge -->
+  <g filter="url(#badgeShadow)">
+    <rect x="76" y="106" width="368" height="368" rx="52" fill="url(#tsBg)"/>
+    <rect x="77.5" y="107.5" width="365" height="365" rx="50.5" fill="none" stroke="#93C5FD" stroke-opacity="0.26" stroke-width="2"/>
+  </g>
+
+  <!-- Bold TypeScript TS Monogram (cleanly spaced in lower-right corner) -->
+  <g fill="#FFFFFF">
+    <!-- T -->
+    <path d="M 302 362 H 368 V 380 H 345 V 444 H 325 V 380 H 302 Z"/>
+    <!-- S -->
+    <path d="M 424 378 C 419 367 410 361 396 361 C 380 361 368 370 368 384 C 368 396 377 403 392 407 L 401 410 C 410 413 414 416 414 422 C 414 429 407 432 397 432 C 387 432 380 428 376 420 L 362 428 C 368 440 380 447 397 447 C 417 447 429 437 429 421 C 429 407 420 400 403 395 L 394 392 C 387 390 383 387 383 382 C 383 376 388 373 396 373 C 404 373 409 377 411 383 Z"/>
+  </g>
+
+  <!-- 2. Kestrel Falcon Perched Seamlessly Inside the V Cradle -->
+  <g filter="url(#falconShadow)">
+    <g clip-path="url(#falconCradleClip)">
+      <!-- Unified outer body + head + swept crest silhouette (seamless neck & head flow) -->
+      <path d="M 150 96 C 148 80 132 71 108 66 C 122 57 136 55 150 58 C 141 48 130 39 117 31 C 141 25 168 32 191 45 C 201 43 211 43 221 44 C 252 46 272 64 277 88 C 279 97 274 107 266 115 C 258 123 246 129 241 136 C 259 162 267 204 259 258 C 251 308 232 356 212 394 L 130 296 C 126 244 136 176 150 128 Z"
+            fill="url(#falconChest)" stroke="#142234" stroke-width="4.8" stroke-linejoin="round"/>
+
+      <!-- Subtle sculptural chest shadow -->
+      <path d="M 232 142 C 250 170 255 216 243 268 C 231 314 218 348 206 380 L 188 358 C 211 318 228 266 230 216 C 232 184 228 158 219 140 Z"
+            fill="#CBD9EA" opacity="0.68"/>
+
+      <!-- Left foreground sculpted wing tucked cleanly behind left V ribbon -->
+      <path d="M 178 154 C 146 156 120 186 118 232 C 117 266 126 300 146 328 L 194 288 C 206 248 208 200 198 168 C 194 159 187 154 178 154 Z"
+            fill="url(#falconWing)" stroke="#142234" stroke-width="4.8" stroke-linejoin="round"/>
+      <!-- Wing shoulder gleam -->
+      <path d="M 175 162 C 153 166 134 188 130 220 C 144 204 163 196 186 194 Z" fill="#8DB7EA" opacity="0.45"/>
+      <!-- Clean stylized flight-feather arcs -->
+      <path d="M 186 212 C 165 220 149 236 141 260" fill="none" stroke="#142234" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 184 240 C 166 250 154 266 149 288" fill="none" stroke="#142234" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Smooth slate-blue falcon hood, nape & crest (continuous organic curve into cheek) -->
+      <path d="M 134 158 C 142 126 149 108 150 96 C 148 80 132 71 108 66 C 122 57 136 55 150 58 C 141 48 130 39 117 31 C 141 25 168 32 191 45 C 201 43 211 43 221 44 C 252 46 272 64 277 88 C 260 85 243 79 226 81 C 216 82 208 92 196 100 C 186 106 176 112 169 124 C 163 136 156 150 146 164 Z"
+            fill="url(#falconSlate)"/>
+      <!-- Crisp inner nape & crest highlight -->
+      <path d="M 176 58 C 202 48 234 50 256 64 C 234 61 200 61 176 58 Z" fill="#9AC2F2" opacity="0.62"/>
+      <path d="M 180 49 C 162 36 145 32 130 33 C 146 42 158 50 167 59 Z" fill="#9AC2F2" opacity="0.52"/>
+      <!-- Re-stroke clean head/crest contour so gradient edge stays razor sharp -->
+      <path d="M 134 158 C 142 126 149 108 150 96 C 148 80 132 71 108 66 C 122 57 136 55 150 58 C 141 48 130 39 117 31 C 141 25 168 32 191 45 C 201 43 211 43 221 44 C 252 46 272 64 277 88"
+            fill="none" stroke="#142234" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <!-- Signature kestrel malar cheek stripe (clean geometric taper) -->
+      <path d="M 218 104 C 228 106 234 116 230 132 C 226 144 218 152 210 154 C 215 140 216 122 208 112 Z"
+            fill="#354E6E"/>
+
+      <!-- Sleek determined falcon eye (sculpted almond eye + confident brow) -->
+      <g>
+        <!-- Dark eye mask -->
+        <path d="M 210 85 C 226 78 244 80 253 90 C 248 102 230 104 214 98 C 209 95 208 88 210 85 Z"
+              fill="#122033"/>
+        <!-- Crisp bright sclera / pupil / catchlight -->
+        <ellipse cx="232" cy="92" rx="8.5" ry="7.2" fill="#FFFFFF"/>
+        <circle cx="234" cy="92" r="5.4" fill="#0B1320"/>
+        <circle cx="236.2" cy="89.8" r="2.2" fill="#FFFFFF"/>
+        <!-- Angled raptor brow -->
+        <path d="M 204 85 C 222 76 243 78 256 88" fill="none" stroke="#142234" stroke-width="4.8" stroke-linecap="round"/>
+      </g>
+
+      <!-- Hooked golden-amber falcon beak -->
+      <g stroke="#142234" stroke-width="4.4" stroke-linejoin="round">
+        <!-- Lower mandible -->
+        <path d="M 259 104 C 271 103 282 105 287 111 C 276 117 265 117 255 112 Z" fill="#D97706"/>
+        <!-- Upper hooked beak -->
+        <path d="M 263 87 C 287 86 304 97 306 115 C 303 123 298 128 293 129 C 293 119 285 112 271 110 L 255 108 C 254 99 257 91 263 87 Z"
+              fill="url(#beakGrad)"/>
+      </g>
+      <!-- Beak highlight & nostril -->
+      <path d="M 269 92 C 284 91 294 98 298 107 C 289 102 279 99 269 98 Z" fill="#FEF3C7" opacity="0.88"/>
+      <circle cx="272" cy="95" r="2" fill="#92400E"/>
+    </g>
+  </g>
+
+  <!-- 3. Faceted V-Logo Ribbon (MIT vlang/v-logo clean borderless origami geometry) -->
+  <g filter="url(#vShadow)">
+    <!-- Back-right V arm -->
+    <path d="M 254 429 L 362 135 C 364 129 361 125 355 126 L 274 134 C 268 135 262 139 260 145 L 162 426 C 160 432 163 436 169 436 L 246 436 C 250 436 253 433 254 429 Z"
+          fill="url(#vRight)"/>
+    <!-- Crisp origami inner fold shadow -->
+    <g filter="url(#vFoldShadow)">
+      <path d="M 240 432 L 194 299 L 202 294 L 249 429 Z" fill="#E6EEF8" opacity="0.22"/>
+    </g>
+    <!-- Front-left V arm -->
+    <path d="M 55 126 L 136 134 C 142 135 148 139 150 145 L 251 429 C 252 433 250 436 246 436 L 169 436 C 163 436 157 432 155 426 L 48 135 C 46 129 49 125 55 126 Z"
+          fill="url(#vLeft)"/>
+  </g>
+</svg>
