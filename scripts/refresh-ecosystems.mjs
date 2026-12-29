@@ -63,6 +63,15 @@ const TRACKED_REPOS = [
   { id: 'unlp-accesible', repo: 'UNLP-Accesible/unlp-accesible', ecosystem: 'emerging' },
 ];
 
+const RETIRED_HOMEPAGES = new Set(['https://ulises-jeremias.github.io/dotfiles']);
+
+function sanitizeHomepage(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed || RETIRED_HOMEPAGES.has(trimmed)) return null;
+  return raw.trim();
+}
+
 function loadExisting() {
   if (!existsSync(snapshotPath)) return null;
   try {
@@ -119,7 +128,7 @@ async function fetchRepoSnapshot(entry, token) {
     stars: typeof repoData.stargazers_count === 'number' ? repoData.stargazers_count : 0,
     archived: Boolean(repoData.archived),
     pushedAt: typeof repoData.pushed_at === 'string' ? repoData.pushed_at.slice(0, 10) : null,
-    homepage: repoData.homepage || null,
+    homepage: sanitizeHomepage(repoData.homepage),
     latestRelease,
     releaseDate,
     releaseUrl,
