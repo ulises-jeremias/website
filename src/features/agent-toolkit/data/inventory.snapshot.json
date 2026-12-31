@@ -10,19 +10,19 @@
     "plugins/",
     "mcp/registry/"
   ],
-  "commit": "6576f83",
-  "commitFull": "6576f838bee2dd82d250c90dd6f3e5a98ebdbd60",
-  "verifiedAt": "2026-10-09",
-  "version": "1.43.0",
+  "commit": "3498bf6",
+  "commitFull": "3498bf6d4df444fad08ab3abcceebadd861fc216",
+  "verifiedAt": "2026-12-29",
+  "version": "1.53.0",
   "counts": {
-    "skills": 105,
-    "agents": 18,
-    "loops": 10,
+    "skills": 132,
+    "agents": 26,
+    "loops": 11,
     "profiles": 9,
-    "packs": 7,
-    "plugins": 5,
-    "mcp": 7,
-    "skillDomains": 14
+    "packs": 8,
+    "plugins": 7,
+    "mcp": 17,
+    "skillDomains": 16
   },
   "skillDomains": [
     {
@@ -43,6 +43,10 @@
     },
     {
       "id": "core",
+      "count": 11
+    },
+    {
+      "id": "creative",
       "count": 8
     },
     {
@@ -51,15 +55,15 @@
     },
     {
       "id": "delivery",
-      "count": 21
+      "count": 22
     },
     {
       "id": "design",
-      "count": 12
+      "count": 14
     },
     {
       "id": "forge",
-      "count": 7
+      "count": 8
     },
     {
       "id": "integrations",
@@ -75,7 +79,11 @@
     },
     {
       "id": "quality",
-      "count": 9
+      "count": 11
+    },
+    {
+      "id": "social",
+      "count": 10
     },
     {
       "id": "tooling",
@@ -87,6 +95,7 @@
     "agentic-security",
     "architecture",
     "code-quality",
+    "creative-studio",
     "delivery-discipline",
     "design-engineering",
     "engineering-workflow",
@@ -97,20 +106,46 @@
     "agent-toolkit-complete",
     "agent-toolkit-core",
     "agent-toolkit-craft",
-    "agent-toolkit-forge"
+    "agent-toolkit-creative-studio",
+    "agent-toolkit-forge",
+    "agent-toolkit-social-studio"
   ],
-  "mcp": ["chrome-devtools", "clickup", "figma", "github", "linear", "notion", "slack"],
+  "mcp": [
+    "blender",
+    "buffer",
+    "chrome-devtools",
+    "clickup",
+    "comfyui",
+    "figma",
+    "gimp",
+    "github",
+    "inkscape",
+    "kdenlive",
+    "krita",
+    "linear",
+    "notion",
+    "obs",
+    "reaper",
+    "slack",
+    "x"
+  ],
   "agentIds": [
     "agentic-security-reviewer",
     "architect",
     "assistant",
+    "audio-engineer",
     "build-error-resolver",
     "client-workflow-bootstrap",
     "code-reviewer",
+    "community-manager",
+    "creative-director",
     "data-engineer",
     "designer",
     "e2e-runner",
     "implementer",
+    "media-qa-reviewer",
+    "motion-designer",
+    "oss-growth-researcher",
     "planner",
     "platform-engineer",
     "qa-engineer",
@@ -118,7 +153,9 @@
     "reviewer",
     "security-engineer",
     "security-reviewer",
-    "tdd-guide"
+    "tdd-guide",
+    "video-editor",
+    "visual-designer"
   ],
   "loopIds": [
     "changelog-drafter",
@@ -127,6 +164,7 @@
     "dep-sweeper",
     "issue-triage",
     "oss-daily-briefing",
+    "oss-growth-radar",
     "oss-pr-monitor",
     "oss-triage",
     "post-merge-cleanup",
@@ -232,6 +270,11 @@
         "description": "Curated for code-quality per #390: MegaLinter + CodeQL + CI."
       },
       {
+        "id": "creative-studio",
+        "name": "Creative Studio Pack",
+        "description": "Advisory bundle for AI-native creative production (video, motion, image,"
+      },
+      {
         "id": "delivery-discipline",
         "name": "Delivery Discipline Pack",
         "description": "Ticket hygiene, traceability, and process compliance for engineering teams."
@@ -261,7 +304,7 @@
       {
         "id": "agent-toolkit-complete",
         "name": "agent-toolkit-complete",
-        "description": "Full stable skill catalog coverage for consumers who want everything ("
+        "description": "Full stable skill catalog coverage for consumers who want everything (#50)"
       },
       {
         "id": "agent-toolkit-core",
@@ -274,12 +317,32 @@
         "description": "Writing quality and change-safety toolkit: cut AI tells (unslop), remove code slop (deslop), and prove blast radius before shipping."
       },
       {
+        "id": "agent-toolkit-creative-studio",
+        "name": "agent-toolkit-creative-studio",
+        "description": "AI-native creative production: portable skills and agents that drive real applications (Kdenlive, Blender, GIMP/Krita/Inkscape, OBS, REAPER, FFmpeg) through reviewed, pinned MCP in"
+      },
+      {
         "id": "agent-toolkit-forge",
         "name": "agent-toolkit-forge",
         "description": "GitHub and GitLab automation skills: PR workflows, CI fixes, comment resolution, and contribution planning."
+      },
+      {
+        "id": "agent-toolkit-social-studio",
+        "name": "agent-toolkit-social-studio",
+        "description": "AI-native Social Studio and OSS Growth suite: project-aware Community Manager and OSS Growth Researcher personas for public GitHub milestone discovery, trend and competitor intelli"
       }
     ],
     "mcp": [
+      {
+        "id": "blender",
+        "name": "Blender",
+        "description": "Create and edit Blender scenes, animation, materials and renders while preserving .blend sources (official Blender Lab MCP preferred)"
+      },
+      {
+        "id": "buffer",
+        "name": "Buffer (Official Remote MCP)",
+        "description": "Schedule, inspect, and manage multi-channel social queues via Buffer GraphQL and the official hosted remote MCP server (https://mcp.buffer.com/mcp)"
+      },
       {
         "id": "chrome-devtools",
         "name": "Chrome DevTools",
@@ -291,14 +354,39 @@
         "description": "View and create tasks, manage lists and spaces, add comments, read and write Docs"
       },
       {
+        "id": "comfyui",
+        "name": "ComfyUI",
+        "description": "Run local ComfyUI generation workflows (image/video models) through the official Comfy-Org MCP server"
+      },
+      {
         "id": "figma",
         "name": "Figma",
         "description": "Fetch design context, file structure, component metadata, and screenshots for design-to-code"
       },
       {
+        "id": "gimp",
+        "name": "GIMP",
+        "description": "Layer-aware raster editing in GIMP 3.2 (adjustments, transforms, selections, layers, text, filters) with XCF preservation"
+      },
+      {
         "id": "github",
         "name": "GitHub",
         "description": "Access GitHub repositories, issues, PRs, code, and CI via the official GitHub MCP server"
+      },
+      {
+        "id": "inkscape",
+        "name": "Inkscape",
+        "description": "Vector editing and SVG pipelines in Inkscape (headless batch mode plus a live D-Bus bridge with undoable edits)"
+      },
+      {
+        "id": "kdenlive",
+        "name": "Kdenlive",
+        "description": "Inspect, edit and render native Kdenlive projects (timeline cuts, titles, subtitles, effects, renders with validation)"
+      },
+      {
+        "id": "krita",
+        "name": "Krita",
+        "description": "Digital painting and illustration in Krita (brush engine, layers, selections, filters) with KRA preservation"
       },
       {
         "id": "linear",
@@ -311,9 +399,24 @@
         "description": "Read and write Notion pages and databases, query blocks, and create content"
       },
       {
+        "id": "obs",
+        "name": "OBS Studio",
+        "description": "Control OBS scenes, sources, audio and recordings through obs-websocket v5 with dry-run previews"
+      },
+      {
+        "id": "reaper",
+        "name": "REAPER",
+        "description": "Drive real REAPER DAW sessions (tracks, items, FX, renders) through a ReaScript bridge while preserving native .rpp projects"
+      },
+      {
         "id": "slack",
         "name": "Slack",
         "description": "Read channel history, post messages, add reactions, and browse Slack workspaces"
+      },
+      {
+        "id": "x",
+        "name": "X (xurl MCP)",
+        "description": "Bridge stdio MCP to the official X API v2 hosted MCP endpoint (https://api.x.com/mcp) with OAuth 2.0 PKCE token caching and refresh via xdevplatform/xurl"
       }
     ]
   }
