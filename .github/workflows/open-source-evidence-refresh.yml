@@ -68,12 +68,19 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           branch="chore/github-evidence-refresh"
           stamp="$(date -u +%Y-%m-%d)"
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          existing="$(gh pr list --state open --head "$branch" --json number --jq '.[0].number' || true)"
+          if [ -z "$existing" ] && git ls-remote --exit-code --heads "$remote" "$branch" >/dev/null 2>&1; then
+            git push "$remote" --delete "$branch"
+          fi
           git checkout -b "$branch"
           git add src/data/generated/github-evidence.json src/data/generated/ecosystem-snapshots.json
           git commit -m "chore(data): refresh Open Source evidence cache ($stamp)"
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
-
-          existing="$(gh pr list --state open --head "$branch" --json number --jq '.[0].number' || true)"
+          if [ -n "$existing" ]; then
+            git push "$remote" --force "HEAD:refs/heads/${branch}"
+          else
+            git push "$remote" "HEAD:refs/heads/${branch}"
+          fi
           body="$(mktemp)"
           cat > "$body" <<EOF
           ## Generated data refresh
@@ -89,8 +96,7 @@ jobs:
           EOF
 
           if [ -n "$existing" ]; then
-            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-              --force "HEAD:refs/heads/${branch}"
+            gh pr edit "$existing" --body-file "$body"
             echo "Updated existing PR #$existing"
           else
             gh pr create \

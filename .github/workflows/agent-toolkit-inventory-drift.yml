@@ -107,6 +107,9 @@ jobs:
             git merge --no-edit refs/remotes/origin/main
             cp "$snapshot" src/features/agent-toolkit/data/inventory.snapshot.json
           else
+            if git ls-remote --exit-code --heads "$remote" "$branch" >/dev/null 2>&1; then
+              git push "$remote" --delete "$branch"
+            fi
             git checkout -b "$branch"
           fi
 
