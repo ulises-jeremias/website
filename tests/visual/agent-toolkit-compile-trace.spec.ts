@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import inventorySnapshot from '../../src/features/agent-toolkit/data/inventory.snapshot.json' with { type: 'json' };
+
+const expectedAgentsStatus = `Agents — ${inventorySnapshot.counts.agents}`;
 
 test.describe('Agent Toolkit capability nexus states', () => {
   test('switches capability families and updates inspector and status readout', async ({ page }) => {
@@ -11,7 +14,7 @@ test.describe('Agent Toolkit capability nexus states', () => {
     await page.locator('label[for="atk-family-agents"]').click();
     await expect(page.locator('#atk-family-agents')).toBeChecked();
     await expect(page.locator('[data-family-panel="agents"]')).toBeVisible();
-    await expect(page.locator('[data-atk-family-status]')).toHaveText('Agents — 18');
+    await expect(page.locator('[data-atk-family-status]')).toHaveText(expectedAgentsStatus);
 
     await page.locator('label[for="atk-family-mcp"]').click();
     await expect(page.locator('#atk-family-mcp')).toBeChecked();
@@ -31,7 +34,7 @@ test.describe('Agent Toolkit capability nexus states', () => {
     await expect(skills).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#atk-family-agents')).toBeChecked();
-    await expect(page.locator('[data-atk-family-status]')).toHaveText('Agents — 18');
+    await expect(page.locator('[data-atk-family-status]')).toHaveText(expectedAgentsStatus);
   });
 
   test.describe('without JavaScript', () => {

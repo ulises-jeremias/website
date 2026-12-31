@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import inventorySnapshot from '../../src/features/agent-toolkit/data/inventory.snapshot.json' with { type: 'json' };
+
+const expectedAgentsStatus = `Agents — ${inventorySnapshot.counts.agents}`;
 
 test.describe('PR6b Agent Toolkit capability-nexus convergence', () => {
   test('keeps the nexus SVG visual-only with native radio state', async ({ page }) => {
@@ -42,7 +45,7 @@ test.describe('PR6b Agent Toolkit capability-nexus convergence', () => {
       'stroke-width',
       '3.5',
     );
-    await expect(page.locator('[data-atk-family-status]')).toHaveText('Agents — 18');
+    await expect(page.locator('[data-atk-family-status]')).toHaveText(expectedAgentsStatus);
 
     await page.locator('label[for="atk-family-loops"]').click();
     await expect(page.locator('#atk-family-loops')).toBeChecked();
