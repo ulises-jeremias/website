@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Veasel Twilight Lantern Crest">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#14192B" stroke="#F5A623" stroke-width="3"/>
-  <rect x="7" y="7" width="50" height="50" rx="10" fill="#0D101D" stroke="#2A3558" stroke-width="1.5"/>
-  <!-- Crisp pixel-bevel V monogram -->
-  <path d="M15 17h9l8 22 8-22h9L36 49h-8z" fill="#F4EFE6"/>
-  <path d="M15 17h4.5l7 19.5L24 39z" fill="#FBBF49"/>
-  <!-- Twilight lantern rune spark -->
-  <rect x="46" y="42" width="8" height="8" rx="2" fill="#34D399"/>
-  <rect x="48" y="44" width="4" height="4" rx="1" fill="#FFEBA8"/>
-  <!-- Tiny twilight star dot -->
-  <rect x="13" y="45" width="3" height="3" fill="#38BDF8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="Veasel Twilight Lantern Crest" role="img" viewBox="0 0 64 64"><rect width="60" height="60" x="2" y="2" fill="#14192B" stroke="#F5A623" stroke-width="3" rx="14"/><rect width="50" height="50" x="7" y="7" fill="#0D101D" stroke="#2A3558" stroke-width="1.5" rx="10"/><path fill="#F4EFE6" d="M15 17h9l8 22 8-22h9L36 49h-8z"/><path fill="#FBBF49" d="M15 17h4.5l7 19.5L24 39z"/><rect width="8" height="8" x="46" y="42" fill="#34D399" rx="2"/><rect width="4" height="4" x="48" y="44" fill="#FFEBA8" rx="1"/><rect width="3" height="3" x="13" y="45" fill="#38BDF8"/></svg>
