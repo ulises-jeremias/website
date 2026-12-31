@@ -1,9 +1,12 @@
 # Link checker configuration (used by MegaLinter's lychee).
 # LinkedIn rejects automated traffic with HTTP 999, ORCID blocks headless clients
-# with HTTP 403, and DOI resolvers redirect to academic publishers (Springer, UNLP)
-# that return 503 or incomplete TLS chains to headless fetchers.
+# with HTTP 403, DOI resolvers redirect to academic publishers (Springer, UNLP)
+# that return 503 or incomplete TLS chains to headless fetchers, and remote
+# HTTP MCP endpoints reject unauthenticated GET/HEAD probes with 401/405.
 exclude = [
   'https://(www\.)?linkedin\.com/',
   'https://orcid\.org/',
   'https://doi\.org/',
+  'https://api\.x\.com/mcp$',
+  'https://mcp\.buffer\.com/mcp$',
 ]

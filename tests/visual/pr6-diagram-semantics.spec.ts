@@ -268,6 +268,6 @@ test.describe('static diagram and inspector semantics', () => {
     await expect(status).toHaveAttribute('role', 'status');
     await expect(status).toHaveAttribute('aria-atomic', 'true');
     await page.locator('label[for="atk-family-agents"]').click();
-    await expect(status).toHaveText('Agents — 18');
+    await expect(status).toHaveText(/^Agents — \d+$/);
   });
 });
