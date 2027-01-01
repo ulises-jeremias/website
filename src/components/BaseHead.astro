@@ -35,6 +35,7 @@ import {
  * @property {string} [ogLocale]
  * @property {string} [alternateOgLocale]
  * @property {{ en: string; es: string; xDefault: string }} [alternates]
+ * @property {string} [markdownUrl]
  */
 const {
   title,
@@ -52,12 +53,14 @@ const {
   ogLocale,
   alternateOgLocale,
   alternates,
+  markdownUrl,
 } = /** @type {Props} */ (Astro.props);
 
 const resolvedOgLocale = ogLocale ?? getSiteOgLocale(locale);
 const resolvedAltOgLocale = alternateOgLocale ?? getSiteOgLocale(locale === 'en' ? 'es' : 'en');
 const resolvedOgImageAlt = ogImageAlt ?? getDefaultOgImageAlt(locale);
 const siteBase = Astro.site?.toString() ?? PRODUCTION_SITE_URL;
+const siteOrigin = new URL(siteBase).origin;
 const absoluteOg = ogImage.startsWith('http')
   ? ogImage
   : new URL(ogImage.startsWith('/') ? ogImage : `/${ogImage}`, siteBase).toString();
@@ -78,6 +81,17 @@ const dict = t(locale);
 <link rel="preload" href="/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="alternate" type="application/rss+xml" title={`${SITE_AUTHOR} · ${dict.nav.blog}`} href="/rss.xml" />
+{markdownUrl && !noIndex && (
+  <>
+    <link rel="alternate" type="text/markdown" href={markdownUrl} title={`${title} (Markdown)`} />
+    <link
+      rel="describedby"
+      type="text/markdown"
+      href={`${siteOrigin}/llms.txt`}
+      title="ulises-jeremias.dev llms.txt index"
+    />
+  </>
+)}
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 {canonical && <link rel="canonical" href={canonical} />}

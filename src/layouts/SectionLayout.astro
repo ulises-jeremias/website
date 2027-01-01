@@ -12,6 +12,7 @@
  */
 
 import BaseLayout from './BaseLayout.astro';
+import AgentDocsBar from '@/shared/components/AgentDocsBar.astro';
 import SiteHeader from '@/shared/components/SiteHeader.astro';
 import SiteFooter from '@/shared/components/SiteFooter.astro';
 import { getCanonicalUrl } from '@/data/routes.js';
@@ -125,6 +126,8 @@ const shellStyle = headerAccent ? `--header-accent: ${headerAccent}` : undefined
         <slot />
       </div>
     </main>
+
+    {!noIndex && <AgentDocsBar locale={resolvedLocale} routePath={Astro.url.pathname} />}
 
     <SiteFooter locale={resolvedLocale} />
   </div>

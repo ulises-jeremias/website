@@ -1,7 +1,9 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import JsonLd from '@/shared/components/JsonLd.astro';
+import { getMarkdownUrl } from '@/data/llms.js';
 import { buildPageSeo } from '@/data/seo.js';
+import { PRODUCTION_SITE_URL } from '@/data/site.js';
 import type { Locale } from '@/i18n/types.js';
 import { getLocaleFromPath } from '@/i18n/utils.js';
 import '../styles/index.css';
@@ -45,6 +47,9 @@ const {
 } = /** @type {Props} */ (Astro.props);
 
 const resolvedLocale = locale ?? getLocaleFromPath(path);
+const markdownUrl = noIndex
+  ? undefined
+  : getMarkdownUrl(Astro.url.pathname, Astro.site?.toString() ?? PRODUCTION_SITE_URL);
 
 const seo = buildPageSeo({
   path,
@@ -85,6 +90,7 @@ const mergedJsonLd = [...seo.jsonLd.filter((node) => !pageTypes.has(node['@type'
       ogLocale={seo.locale}
       alternateOgLocale={seo.alternateLocale}
       alternates={seo.alternates}
+      markdownUrl={markdownUrl}
     />
     {mergedJsonLd.length > 0 && <JsonLd data={mergedJsonLd} />}
     <slot name="head" />

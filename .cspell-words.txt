@@ -278,6 +278,8 @@ Límite
 limpiamente
 lintable
 Linuxbrew
+llms
+llmstxt
 lncs
 logits
 logomark
@@ -320,6 +322,7 @@ multicanal
 multicuenta
 mypy
 Nacional
+ndash
 netrc
 networkidle
 nextjs
