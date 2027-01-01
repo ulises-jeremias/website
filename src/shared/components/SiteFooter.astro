@@ -93,10 +93,18 @@ const socialLinks = [
         ))}
       </div>
       <div class="site-footer__meta">
-        <a class="site-footer__source" href={sourceHref} target="_blank" rel="noopener noreferrer">
-          {dict.shell.footerViewSource}
-          <span class="sr-only"> {dict.shell.opensInNewTab}</span>
-        </a>
+        <div class="site-footer__meta-links">
+          <a class="site-footer__source" href={sourceHref} target="_blank" rel="noopener noreferrer">
+            {dict.shell.footerViewSource}
+            <span class="sr-only"> {dict.shell.opensInNewTab}</span>
+          </a>
+          <a class="site-footer__source" href="/llms.txt">
+            llms.txt
+          </a>
+          <a class="site-footer__source" href="/llms-full.txt">
+            llms-full.txt
+          </a>
+        </div>
         <span>La Plata, Buenos Aires, Argentina</span>
       </div>
     </nav>
@@ -293,6 +301,13 @@ const socialLinks = [
   .site-footer__source {
     color: var(--nest-blue);
     text-decoration: none;
+  }
+
+  .site-footer__meta-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
   }
 
   .site-footer__source:hover {
